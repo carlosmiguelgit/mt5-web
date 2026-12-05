@@ -126,25 +126,25 @@ body{display:flex;align-items:center;justify-content:center;overflow:hidden}
     <img class="dlogo" src="img/exness.png" alt="exness">
     <div class="dname">LIFECHANGER-HFT-BOT</div>
     <div class="dlogin">75101773 - Exness-MT5Real12</div>
-    <a class="dlink">Controle de contas</a>
+    <a class="dlink">Manage accounts</a>
   </div>
   <div class="dsep"></div>
   <nav class="dmenu">
-    <a><span class="di" data-i="d_trade"></span>Negocia&ccedil;&atilde;o</a>
-    <a><span class="di" data-i="d_news"></span>Not&iacute;cias</a>
-    <a><span class="di" data-i="d_mail"></span>Caixa de E-mails<span class="dnum">8</span></a>
-    <a><span class="di" data-i="d_journal"></span>Di&aacute;rio</a>
-    <a><span class="di" data-i="d_settings"></span>Configura&ccedil;&otilde;es</a>
-    <a><span class="di" data-i="d_cal"></span>Calend&aacute;rio econ&ocirc;mico<span class="dads">Ads</span></a>
-    <a><span class="di" data-i="d_people"></span>Comunidade de Traders</a>
+    <a><span class="di" data-i="d_trade"></span>Trade</a>
+    <a><span class="di" data-i="d_news"></span>News</a>
+    <a><span class="di" data-i="d_mail"></span>Mailbox<span class="dnum">8</span></a>
+    <a><span class="di" data-i="d_journal"></span>Journal</a>
+    <a><span class="di" data-i="d_settings"></span>Settings</a>
+    <a><span class="di" data-i="d_cal"></span>Economic Calendar<span class="dads">Ads</span></a>
+    <a><span class="di" data-i="d_people"></span>Community</a>
     <a><span class="di" data-i="d_mql5"></span>MQL5 Algo Trading</a>
-    <a><span class="di" data-i="d_guide"></span>Guia do usu&aacute;rio</a>
-    <a><span class="di" data-i="d_about"></span>Sobre</a>
+    <a><span class="di" data-i="d_guide"></span>User Guide</a>
+    <a><span class="di" data-i="d_about"></span>About</a>
   </nav><div class="sheet" id="sheet-saldo"><div class="sheetp">
 <div class="shandle"></div>
-<div class="shead"><span>Saldo</span><button class="sx" id="sheet-x"><span class="mi mi_close"></span></button></div>
-<div class="srow"><span class="mi mi_dep"></span>Dep&oacute;sito</div>
-<div class="srow"><span class="mi mi_wd"></span>Saque</div>
+<div class="shead"><span>Balance</span><button class="sx" id="sheet-x"><span class="mi mi_close"></span></button></div>
+<div class="srow"><span class="mi mi_dep"></span>Deposit</div>
+<div class="srow"><span class="mi mi_wd"></span>Withdrawal</div>
 </div></div>
 <style>
 /* sheet parented into .device by JS */.sheet{position:absolute;top:0;left:0;right:0;bottom:0;z-index:38;display:none}
@@ -174,7 +174,7 @@ document.addEventListener("click",function(e){
 <section class="screen" id="sc-quotes">
   <header class="hdr">
     <button class="ico" data-drawer data-i="menu"></button>
-    <div class="hdr-t">Cota&ccedil;&otilde;es</div>
+    <div class="hdr-t">Quotes</div>
     <div class="hdr-a"><button class="ico" data-i="plus"></button><button class="ico" data-i="pencil"></button></div>
   </header>
   <div class="qlist" id="qlist"></div>
@@ -194,14 +194,14 @@ document.addEventListener("click",function(e){
   <div class="chartwrap">
     <canvas id="cv"></canvas>
     <div class="toast" id="toast"></div>
-    <div class="cinfo" id="cinfo"><b>BCHUSDz <i>H1</i></b><span>Bitcoin Cash vs US Dollar</span><span>Mercado Fechado</span></div>
+    <div class="cinfo" id="cinfo"><b>BCHUSDz <i>H1</i></b><span>Bitcoin Cash vs US Dollar</span><span>Market closed</span></div>
   </div>
 </section>
 
 <section class="screen hidden" id="sc-trade">
   <header class="hdr">
     <button class="ico" data-drawer data-i="menu"></button>
-    <div class="hdr-t">Negocia&ccedil;&atilde;o</div>
+    <div class="hdr-t">Trade</div>
     <div class="hdr-a"><button class="ico" data-i="wallet"></button><button class="ico" data-i="arrows"></button><button class="ico" data-i="neworder"></button></div>
   </header>
   <div class="acc" id="acc"></div>
@@ -212,31 +212,31 @@ document.addEventListener("click",function(e){
 <section class="screen hidden" id="sc-history">
   <header class="hdr">
     <button class="ico" data-drawer data-i="menu"></button>
-    <div class="hdr-t">Hist&oacute;rico<small>Todos ativos</small></div>
+    <div class="hdr-t">History<small>All symbols</small></div>
     <div class="hdr-a"><button class="ico" data-i="swap"></button><button class="ico" data-i="arrows"></button><button class="ico" data-i="calendar"></button><button class="ico" data-i="report"></button></div>
   </header>
-  <div class="htabs"><button class="on">POSI&Ccedil;&Otilde;ES</button><button>ORDENS</button><button>OPERA&Ccedil;&Otilde;ES</button></div>
-  <div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>Hist&oacute;rico vazio</p></div>
+  <div class="htabs"><button class="on">POSITIONS</button><button>ORDERS</button><button>DEALS</button></div>
+  <div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No history</p></div>
 </section>
 
 <section class="screen hidden" id="sc-msg">
   <header class="hdr">
     <button class="ico" data-drawer data-i="menu"></button>
-    <div class="hdr-t">Mensagens</div>
+    <div class="hdr-t">Messages</div>
     <div class="hdr-a"><span class="mqid">MQID</span><button class="ico" data-i="search"></button></div>
   </header>
-  <div class="empty"><div class="empty-ic" data-i="chat_big"></div><p>Sem mensagens</p></div>
-  <div class="mfoot"><button class="bp">REGISTRAR-SE</button><button class="bs">INICIAR SESS&Atilde;O</button></div>
+  <div class="empty"><div class="empty-ic" data-i="chat_big"></div><p>No messages</p></div>
+  <div class="mfoot"><button class="bp">SIGN UP</button><button class="bs">LOG IN</button></div>
 </section>
 
 <section class="screen hidden" id="sc-accounts">
   <header class="hdr">
     <button class="ico" id="acc-back" data-i="menu"></button>
-    <div class="hdr-t">Contas</div>
+    <div class="hdr-t">Accounts</div>
     <div class="hdr-a"><button class="ico" data-i="cross"></button><button class="ico" data-i="plus"></button><button class="ico" data-i="dots"></button></div>
   </header>
   <div class="acard">
-    <div class="achip">Somente leitura</div>
+    <div class="achip">Read only</div>
     <div class="aclogo">exness</div>
     <div class="acname">LIFECHANGER-HFT-BOT</div>
     <div class="acbroker">Exness Technologies Ltd</div>
@@ -251,11 +251,11 @@ document.addEventListener("click",function(e){
 </section>
 
 <nav class="tabbar">
-  <button class="tab on" data-t="quotes"><span data-i="tab_quotes"></span>Cota&ccedil;&otilde;es</button>
-  <button class="tab" data-t="chart"><span data-i="tab_chart"></span>Gr&aacute;ficos</button>
+  <button class="tab on" data-t="quotes"><span data-i="tab_quotes"></span>Quotes</button>
+  <button class="tab" data-t="chart"><span data-i="tab_chart"></span>Charts</button>
   <button class="tab" data-t="trade"><span data-i="ml"></span><span class="pill">0.00</span></button>
-  <button class="tab" data-t="history"><span data-i="tab_history"></span>Hist&oacute;rico</button>
-  <button class="tab" data-t="msg"><span data-i="tab_msg"></span>Mensagens</button>
+  <button class="tab" data-t="history"><span data-i="tab_history"></span>History</button>
+  <button class="tab" data-t="msg"><span data-i="tab_msg"></span>Messages</button>
 </nav>
 <style>
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:20;opacity:0;pointer-events:none;transition:opacity .18s}
@@ -468,7 +468,7 @@ function renderQuotes(){
   document.getElementById("qlist").innerHTML=h;
 }
 renderQuotes();
-var ACC=[["Saldo:","0.00"],["Capital:","0.00"],["Margem Dispon&iacute;vel:","0.00"]];
+var ACC=[["Balance:","0.00"],["Equity:","0.00"],["Free margin:","0.00"]];
 (function(){
   var h="";
   for(var i=0;i<ACC.length;i++) h+='<div class="arow"><b>'+ACC[i][0]+'</b><i class="dots"></i><span>'+ACC[i][1]+'</span></div>';
@@ -616,7 +616,7 @@ function connectMain(){
   mainWS.onmessage=function(ev){
     lastMsg=Date.now();
     var m=JSON.parse(ev.data), st=m.stream, d=m.data, bin=st.split("@")[0].toUpperCase();
-    if(!LIVE){ LIVE=true; var mk=document.getElementById("ci3"); if(mk) mk.textContent="Mercado Aberto"; }
+    if(!LIVE){ LIVE=true; var mk=document.getElementById("ci3"); if(mk) mk.textContent="Market open"; }
     if(st.indexOf("bookTicker")>=0) onBook(bin,d); else onTicker(bin,d);
   };
   mainWS.onclose=function(){ wsTry++; setTimeout(connectMain,1500); };
@@ -839,7 +839,7 @@ document.getElementById("qlist").addEventListener("click", function(e){
 });
 document.getElementById("btn-per").addEventListener("click", function(){ setTimeout(function(){ loadChart(ACT); },0); });
 var oldInit=document.getElementById("cinfo");
-oldInit.innerHTML='<b id="ci1">BCHUSDz <i>H1</i></b><span id="ci2">Bitcoin Cash vs US Dollar</span><span id="ci3">Mercado Fechado</span>';
+oldInit.innerHTML='<b id="ci1">BCHUSDz <i>H1</i></b><span id="ci2">Bitcoin Cash vs US Dollar</span><span id="ci3">Market closed</span>';
 loadStats(); connectMain(); loadChart(0);
 window.addEventListener("resize", function(){ drawChart(); });
 </script>
@@ -911,7 +911,7 @@ function renderTicket(){
   document.getElementById("tk-title").innerHTML=x.s+"<small>"+x.desc+"</small>";
   var b=bidOf(TK.sym), a=askOf(TK.sym), dp=x.dp;
   var h="";
-  h+='<div class="tk-sel">Execução de Mercado</div>';
+  h+='<div class="tk-sel">Market Execution</div>';
   h+='<div class="vol">';
   ["-0.5","-0.1","-0.01"].forEach(function(v){h+='<span data-dv="'+v+'">'+v+'</span>';});
   h+='<b>'+TK.vol.toFixed(2)+'</b>';
@@ -922,9 +922,9 @@ function renderTicket(){
   h+='<div><div class="lab"><i data-sl="-1">−</i>SL<i data-sl="1">+</i></div><div class="bar" style="background:#e8a33d"></div></div>';
   h+='<div><div class="lab"><i data-tp="-1">−</i>TP<i data-tp="1">+</i></div><div class="bar" style="background:#3ba55d"></div></div>';
   h+='</div>';
-  h+='<div class="tk-fill"><span>Política de preenchimento</span><b>Preencher ou Eliminar</b></div>';
+  h+='<div class="tk-fill"><span>Fill policy</span><b>Fill or Kill</b></div>';
   h+='<div class="tk-chart"><canvas id="tkcv"></canvas></div>';
-  h+='<div class="tk-warn">Atenção! A posição será executada nas condições de mercado, a diferença com o preço requisitado pode ser significativa!</div>';
+  h+='<div class="tk-warn">Attention! The position will be executed at market conditions, the difference with the requested price may be significant!</div>';
   h+='<div class="tk-ft"><button data-side="-1"><b>SELL</b><small>PELO MERCADO</small></button><div class="sep"></div><button data-side="1"><b>BUY</b><small>PELO MERCADO</small></button></div>';
   document.getElementById("tk-body").innerHTML=h;
   drawTicket();
@@ -1000,14 +1000,14 @@ function renderTrade(){
   var cap=ACC.bal+fl, mfree=cap-marg, niv=marg>0?(cap/marg*100):0;
   var h="";
   h+='<div class="hdr"><button class="ico" data-drawer data-i="menu"></button>';
-  h+='<div class="tradetitle"><div class="hdr-t">Negociação</div><div class="tsub" id="trsub" style="color:'+(fl>=0?"#4597ff":"#ff5858")+'">'+fnum(fl,2)+' USD</div></div>';
+  h+='<div class="tradetitle"><div class="hdr-t">Trade</div><div class="tsub" id="trsub" style="color:'+(fl>=0?"#4597ff":"#ff5858")+'">'+fnum(fl,2)+' USD</div></div>';
   h+='<div class="hdr-a"><button class="ico" id="tr-wallet" data-i="wallet"></button><button class="ico" id="tr-arrows" data-i="arrows"></button><button class="ico" id="tr-new" data-i="neworder"></button></div></div>';
   h+='<div style="padding:4px 12px 8px">';
-  [["Saldo:",ACC.bal],["Capital:",cap],["Margem:",marg],["Margem Disponível:",mfree],["Nível de margem (%):",niv]].forEach(function(r){
+  [["Balance:",ACC.bal],["Equity:",cap],["Margin:",marg],["Free margin:",mfree],["Margin level (%):",niv]].forEach(function(r){
     h+='<div style="display:flex;align-items:baseline;font-size:15px;padding:6px 0"><span>'+r[0]+'</span><span style="flex:1;border-bottom:1px dotted #4a4d52;margin:0 7px 4px"></span><b style="font-size:15px;font-weight:700">'+fnum(r[1],2)+'</b></div>';
   });
   h+='</div>';
-  h+='<div class="sectbar">Posições<i>&#8943;</i></div>';
+  h+='<div class="sectbar">Positions<i>&#8943;</i></div>';
   h+='<div style="flex:1;overflow-y:auto;scrollbar-width:none">';
   if(!ACC.pos.length){ h+=''; }
   else ACC.pos.forEach(function(p,i){
@@ -1025,7 +1025,7 @@ function renderTrade(){
          '<div class="cell">Swap:<b>0.00</b></div>'+
          '<div class="cell">T/P:<b>'+(p.tp?fnum(p.tp,x.dp):"&#8211;")+'</b></div>'+
          '<div class="cell"></div>'+
-         '</div><div class="tacts"><button class="tcl" data-close="'+i+'">Fechar posição</button><button class="tmod" data-mod="'+i+'">Modificar</button></div></div>';
+         '</div><div class="tacts"><button class="tcl" data-close="'+i+'">Close position</button><button class="tmod" data-mod="'+i+'">Modify</button></div></div>';
     }
   });
   h+='</div>';
@@ -1072,26 +1072,26 @@ function openPosDetail(p){
      '<div class="cell">Swap:<b>0.00</b></div>'+
      '<div class="cell">T/P:<b>'+(p.tp?fnum(p.tp,x.dp):"&#8211;")+'</b></div><div class="cell"></div>'+
      '</div>';
-  h+='<div class="mrow red" id="do-close" data-pi="'+i+'"><span class="mi mk_ex"></span>Fechar posição</div>';
-  h+='<div class="mrow" id="do-via" data-pi="'+i+'"><span class="mi mk_via"></span>Fechar via</div>';
-  h+='<div class="mrow" id="do-mod" data-pi="'+i+'"><span class="mi mk_mod"></span>Modificar posição</div>';
-  h+='<div class="mrow" id="do-new" data-pi="'+i+'"><span class="mi mk_new"></span>Nova ordem</div>';
-  h+='<div class="mrow" id="do-chart" data-pi="'+i+'"><span class="mi mk_gra"></span>Gráfico</div>';
-  h+='<div class="mrow" id="do-mass"><span class="mi mk_mas"></span>Operações em massa<span class="chev">&#8250;</span></div>';
+  h+='<div class="mrow red" id="do-close" data-pi="'+i+'"><span class="mi mk_ex"></span>Close position</div>';
+  h+='<div class="mrow" id="do-via" data-pi="'+i+'"><span class="mi mk_via"></span>Close by</div>';
+  h+='<div class="mrow" id="do-mod" data-pi="'+i+'"><span class="mi mk_mod"></span>Modify position</div>';
+  h+='<div class="mrow" id="do-new" data-pi="'+i+'"><span class="mi mk_new"></span>New order</div>';
+  h+='<div class="mrow" id="do-chart" data-pi="'+i+'"><span class="mi mk_gra"></span>Chart</div>';
+  h+='<div class="mrow" id="do-mass"><span class="mi mk_mas"></span>Bulk operations<span class="chev">&#8250;</span></div>';
   h+='</div>';
   openSheet(h);
 }
 function openMassMenu(){
-  var h='<div class="psh"><div class="psh-h"><div class="tl"><div class="ts1">Operações em massa</div></div><span class="x" id="sh-close">&#10005;</span></div>';
-  h+='<div class="mrow" id="do-close-all"><span class="mi mk_ex"></span>Fechar todas as posições</div>';
-  h+='<div class="mrow" id="do-close-plus"><span class="mi mk_ex"></span>Fechar as lucrativas</div>';
-  h+='<div class="mrow" id="do-close-minus"><span class="mi mk_ex"></span>Fechar as deficitárias</div>';
+  var h='<div class="psh"><div class="psh-h"><div class="tl"><div class="ts1">Bulk operations</div></div><span class="x" id="sh-close">&#10005;</span></div>';
+  h+='<div class="mrow" id="do-close-all"><span class="mi mk_ex"></span>Close all positions</div>';
+  h+='<div class="mrow" id="do-close-plus"><span class="mi mk_ex"></span>Close profitable</div>';
+  h+='<div class="mrow" id="do-close-minus"><span class="mi mk_ex"></span>Close losing</div>';
   h+='</div>';
   openSheet(h);
 }
 function openViaMenu(p){
   var i=ACC.pos.indexOf(p);
-  var h='<div class="psh"><div class="psh-h"><div class="tl"><div class="ts1">Fechar via</div><div class="ts2">'+p.sym+', '+(p.dir>0?"buy":"sell")+' '+p.vol.toFixed(2)+'</div></div><span class="x" id="sh-close">&#10005;</span></div>';
+  var h='<div class="psh"><div class="psh-h"><div class="tl"><div class="ts1">Close by</div><div class="ts2">'+p.sym+', '+(p.dir>0?"buy":"sell")+' '+p.vol.toFixed(2)+'</div></div><span class="x" id="sh-close">&#10005;</span></div>';
   h+='<div class="mrow" id="do-via-mt5" data-pi="'+i+'"><span class="mi mk_ex"></span>MetaTrader 5 (Android)</div>';
   h+='</div>';
   openSheet(h);
@@ -1102,7 +1102,7 @@ function openModify(p){
   var x=SYMS[ST[p.sym].i], dp=x.dp;
   var h='<div class="shh">Modificar '+p.sym+'<span class="x" id="sh-close">✕</span></div>';
   h+='<div class="shk"><span>Volume</span><b>'+p.vol.toFixed(2)+'</b></div>';
-  h+='<div class="shk"><span>Preço de abertura</span><b>'+fnum(p.entry,dp)+'</b></div>';
+  h+='<div class="shk"><span>Open price</span><b>'+fnum(p.entry,dp)+'</b></div>';
   h+='<div class="shk"><span>Stop Loss</span><b style="color:#e8a33d">'+(MOD.sl?fnum(MOD.sl,dp):"—")+'</b></div>';
   h+='<div style="display:flex;gap:8px;margin:2px 0 8px">';
   h+='<button class="shbtn" data-mod="sl-1" style="margin:0">−</button><button class="shbtn" data-mod="sl+1" style="margin:0">+</button></div>';
@@ -1132,13 +1132,13 @@ function renderTabs(){
   var h="";
   h+='<div class="hdr" style="height:58px;padding-top:4px">';
   h+='<button class="ico" data-drawer data-i="menu"></button>';
-  h+='<div style="margin-left:5px"><div class="hdr-t">Histórico</div><div style="font-size:12.5px;color:#979EA5">Todos ativos</div></div>';
+  h+='<div style="margin-left:5px"><div class="hdr-t">History</div><div style="font-size:12.5px;color:#979EA5">All symbols</div></div>';
   h+='<div class="hdr-a"><button class="ico" data-i="swap"></button><button class="ico" data-i="arrows"></button><button class="ico" data-i="calendar"></button><button class="ico" data-i="report"></button></div></div>';
-  h+='<div class="htabs"><button class="htab'+(HTAB==="pos"?" on":"")+'" data-ht="pos">POSIÇÕES</button><button class="htab'+(HTAB==="ord"?" on":"")+'" data-ht="ord">ORDENS</button><button class="htab'+(HTAB==="his"?" on":"")+'" data-ht="his">OPERAÇÕES</button></div>';
+  h+='<div class="htabs"><button class="htab'+(HTAB==="pos"?" on":"")+'" data-ht="pos">POSITIONS</button><button class="htab'+(HTAB==="ord"?" on":"")+'" data-ht="ord">ORDERS</button><button class="htab'+(HTAB==="his"?" on":"")+'" data-ht="his">DEALS</button></div>';
   h+='<div style="padding:5px 12px 7px;border-bottom:1px solid #2a2a2c">';
-  var rows=[["Lucro:",lucro],["Depósito",HBASE],["Swap:",ACC.swap],["Comissão:",ACC.comm],["Saldo:",HBASE+lucro]];
+  var rows=[["Profit:",lucro],["Deposit",HBASE],["Swap:",ACC.swap],["Commission:",ACC.comm],["Balance:",HBASE+lucro]];
   for(i=0;i<rows.length;i++){ var r=rows[i];
-    var col=(r[0]==="Lucro:")?(lucro>=0?"#3d7dff":"#ff5a5e"):"#fff";
+    var col=(r[0]==="Profit:")?(lucro>=0?"#3d7dff":"#ff5a5e"):"#fff";
     h+='<div style="display:flex;align-items:baseline;font-size:14.5px;padding:5px 0;font-weight:700"><span>'+r[0]+'</span><span style="flex:1;border-bottom:1px dotted #4a4d52;margin:0 7px 4px"></span><span style="color:'+col+'">'+fnum(r[1],2)+'</span></div>';
   }
   h+='</div>';
@@ -1146,14 +1146,14 @@ function renderTabs(){
   if(HTAB==="pos"){
     if(ACC.pos.length){ for(i=0;i<ACC.pos.length;i++){ var p=ACC.pos[i], pl=posPL(p);
       h+='<div class="hrow" data-pos="'+i+'"><div class="posbars" style="background:'+(p.dir>0?"#3d7dff":"#e05252")+'"></div><div class="posmid"><div class="possym">'+p.sym+'</div><div class="possub">'+p.vol.toFixed(2)+' '+(p.dir>0?"BUY":"SELL")+'</div></div><div class="pospl" style="color:'+(pl>=0?"#3d7dff":"#ff5a5e")+'">'+fnum(pl,2)+'</div></div>'; } }
-    else h+='<div class="hrow" style="cursor:default"><div style="flex:1;min-width:0"><div class="possym">Saldo</div><div class="possub">D-trial-USD-a2a3cc5351bb4f</div></div><div style="text-align:right"><div class="possub" style="margin-bottom:2px">'+balDate()+'</div><div class="pospl" style="color:#3d7dff">'+fnum(HBASE+lucro,2)+'</div></div></div>';
+    else h+='<div class="hrow" style="cursor:default"><div style="flex:1;min-width:0"><div class="possym">Balance</div><div class="possub">D-trial-USD-a2a3cc5351bb4f</div></div><div style="text-align:right"><div class="possub" style="margin-bottom:2px">'+balDate()+'</div><div class="pospl" style="color:#3d7dff">'+fnum(HBASE+lucro,2)+'</div></div></div>';
   } else if(HTAB==="ord"){
-    h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>Nenhuma ordem pendente</p></div>';
+    h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No pending orders</p></div>';
   } else {
-    if(!ACC.hist.length) h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>Nenhuma operação</p></div>';
+    if(!ACC.hist.length) h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No deals</p></div>';
     for(i=0;i<ACC.hist.length;i++){ var dd=ACC.hist[i];
       h+='<div class="hrow" data-his="'+i+'"><div class="posbars" style="background:'+(dd.dir>0?"#3d7dff":"#e05252")+'"></div><div class="posmid"><div class="possym">'+dd.sym+'</div><div class="possub">'+dd.dt+' · '+dd.vol.toFixed(2)+' '+(dd.dir>0?"BUY":"SELL")+'</div></div><div class="pospl" style="color:'+(dd.pl>=0?"#3d7dff":"#ff5a5e")+'">'+fnum(dd.pl,2)+'</div></div>'; }
-    h+='<div class="hrow" style="cursor:default;background:#151517"><div class="posmid"><div class="possym">Saldo</div><div class="possub">'+balDate()+' · D-trial-USD-a2a3cc5351bb4f</div></div><div class="pospl" style="color:#3d7dff">'+fnum(HBASE+lucro,2)+'</div></div>';
+    h+='<div class="hrow" style="cursor:default;background:#151517"><div class="posmid"><div class="possym">Balance</div><div class="possub">'+balDate()+' · D-trial-USD-a2a3cc5351bb4f</div></div><div class="pospl" style="color:#3d7dff">'+fnum(HBASE+lucro,2)+'</div></div>';
   }
   h+='</div>';
   sc.innerHTML=h;
@@ -1163,17 +1163,17 @@ function renderTabs(){
   sc.querySelectorAll("[data-pos]").forEach(function(r){ r.onclick=function(){ openPosDetail(ACC.pos[+r.getAttribute("data-pos")]); }; });
   sc.querySelectorAll("[data-his]").forEach(function(r){ r.onclick=function(){ var dd=ACC.hist[+r.getAttribute("data-his")]; var x=SYMS[ST[dd.sym].i];
     openSheet('<div class="shh">'+dd.sym+'<span class="x" id="sh-close">✕</span></div>'+
-      '<div class="shk"><span>Operação</span><b>'+dd.id+'</b></div>'+
+      '<div class="shk"><span>Deal</span><b>'+dd.id+'</b></div>'+
       '<div class="shk"><span>Tipo</span><b>'+(dd.dir>0?"BUY":"SELL")+'</b></div>'+
       '<div class="shk"><span>Volume</span><b>'+dd.vol.toFixed(2)+'</b></div>'+
-      '<div class="shk"><span>Preço de abertura</span><b>'+fnum(dd.entry,x.dp)+'</b></div>'+
-      '<div class="shk"><span>Preço de fechamento</span><b>'+fnum(dd.close,x.dp)+'</b></div>'+
-      '<div class="shk"><span>Data/hora</span><b>'+dd.dt+'</b></div>'+
-      '<div class="shk"><span>Lucro</span><b style="color:'+(dd.pl>=0?"#3d7dff":"#ff5a5e")+'">'+fnum(dd.pl,2)+'</b></div>'+
-      '<div class="shk"><span>Depósito</span><b>0.00</b></div>'+
+      '<div class="shk"><span>Open price</span><b>'+fnum(dd.entry,x.dp)+'</b></div>'+
+      '<div class="shk"><span>Close price</span><b>'+fnum(dd.close,x.dp)+'</b></div>'+
+      '<div class="shk"><span>Date/time</span><b>'+dd.dt+'</b></div>'+
+      '<div class="shk"><span>Profit</span><b style="color:'+(dd.pl>=0?"#3d7dff":"#ff5a5e")+'">'+fnum(dd.pl,2)+'</b></div>'+
+      '<div class="shk"><span>Deposit</span><b>0.00</b></div>'+
       '<div class="shk"><span>Swap</span><b>'+fnum(dd.swap,2)+'</b></div>'+
-      '<div class="shk"><span>Comissão</span><b>'+fnum(dd.comm,2)+'</b></div>'+
-      '<div class="shk"><span>Saldo</span><b>'+fnum(dd.bal,2)+'</b></div>'); }; });
+      '<div class="shk"><span>Commission</span><b>'+fnum(dd.comm,2)+'</b></div>'+
+      '<div class="shk"><span>Balance</span><b>'+fnum(dd.bal,2)+'</b></div>'); }; });
 }
 function balDate(){
   var d=new Date();
