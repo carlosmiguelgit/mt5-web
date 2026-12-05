@@ -1218,7 +1218,7 @@ function updRows(){
 }
 setInterval(function(){ updPill(); updRows(); updTradebar(); },600); updPill();
 
-function isStandalone(){ try{ return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true; }catch(e){ return false; } }
+function isStandalone(){ try{ if(/[?&]app=1/.test(location.search)) return true; return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true; }catch(e){ return false; } }
 function fitDev(){var d=document.querySelector(".device");if(!d)return;var sa=isStandalone();if(sa)d.classList.add("full");var m=sa?0:16;var s=Math.min(1,(window.innerHeight-m)/970,(window.innerWidth-m)/436);d.style.transform="scale("+s+")";d.style.transformOrigin="center center";if(sa)document.body.style.background="#000";}
 window.addEventListener("resize",fitDev);fitDev();
 </script>
