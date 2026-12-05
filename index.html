@@ -1211,7 +1211,7 @@ function renderTabs(){
   h+='<div style="flex:1;overflow-y:auto" id="hbody">';
   if(HTAB==="pos"){
     if(ACC.pos.length){ for(i=0;i<ACC.pos.length;i++){ var p=ACC.pos[i], pl=posPL(p), px2=SYMS[ST[p.sym].i], pt=dtParts(p);
-      h+='<div class="hrow" data-pos="'+i+'"><div class="posmid"><div class="possym">'+p.sym+' <b class="pdir" style="color:'+(p.dir>0?"#3d7dff":"#ff5a5e")+'">'+(p.dir>0?"buy":"sell")+'</b> <b style="color:'+(p.dir>0?"#3d7dff":"#ff5a5e")+'">'+p.vol.toFixed(2)+'</b></div><div class="possub" style="color:'+(p.dir>0?"#3d7dff":"#ff5a5e")+'">'+fnum(p.entry,px2.dp)+' &#8594; '+fnum(curOf(p),px2.dp)+'</div></div><div class="posr"><div class="possub">'+pt[0]+' '+pt[1]+'</div><div class="pospl" id="hpl'+i+'" style="color:'+(pl>=0?"#3d7dff":"#ff5a5e")+'">'+fnum(pl,2)+'</div></div></div>'; } }
+      h+='<div class="hrow" data-pos="'+i+'"><div class="posmid"><div class="possym">'+p.sym+' <b class="pdir" style="color:'+(p.dir>0?"#3d7dff":"#ff5a5e")+'">'+(p.dir>0?"buy":"sell")+'</b> <b style="color:'+(p.dir>0?"#3d7dff":"#ff5a5e")+'">'+p.vol.toFixed(2)+'</b></div><div class="possub" id="hc'+i+'" style="color:'+(p.dir>0?"#3d7dff":"#ff5a5e")+'">'+fnum(p.entry,px2.dp)+' &#8594; '+fnum(curOf(p),px2.dp)+'</div></div><div class="posr"><div class="possub">'+pt[0]+' '+pt[1]+'</div><div class="pospl" id="hpl'+i+'" style="color:'+(pl>=0?"#3d7dff":"#ff5a5e")+'">'+fnum(pl,2)+'</div></div></div>'; } }
     else h+='<div class="hrow" style="cursor:default"><div style="flex:1;min-width:0"><div class="possym">Balance</div><div class="possub">D-trial-USD-a2a3cc5351bb4f</div></div><div style="text-align:right"><div class="possub" style="margin-bottom:2px">'+balDate()+'</div><div class="pospl" style="color:#3d7dff">'+fnum(ACC.bal,2)+'</div></div></div>';
   } else if(HTAB==="ord"){
     h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No pending orders</p></div>';
@@ -1297,14 +1297,39 @@ function botSend(dir){
   var s=ST[BOTCFG.sym]; if(!s||!s.bid) return false;
   var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
   if(!(px>0)) return false;
-  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:BOTCFG.vol,entry:px,time:new Date()});
+  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:BOTCFG.vol,entry:px,time:new Date(),vp:px,pw:0,nz:0,pwT:Date.now()});
   saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
   return true;
+}
+/* O tique que chega e intocavel: preco, grafico e cotacao seguem o mercado.
+   O que anda e o resultado flutuante da posicao: oscila (desce ao vermelho,
+   sobe de novo) e sempre termina no alvo positivo, onde a ordem e encerrada. */
+function botWalk(now){
+  var sym=BOTCFG.sym, cs=csOf(sym)||1, alvo=BOTCFG.tp;
+  for(var i=0;i<ACC.pos.length;i++){
+    var q=ACC.pos[i]; if(q.sym!==sym) continue;
+    if(typeof q.pw!=="number"){ q.pw=0; q.nz=0; q.pwT=now; }
+    if(typeof q.dp!=="number"){ var sem=Math.random()<0.3; q.dp=sem?0:(0.4+Math.random()*0.95); q.amp=0.7*(sem?0.45:1); q.sp=0.6+Math.random()*1.1; }
+    var dt=(now-(q.pwT||now))/1000; q.pwT=now;
+    if(!(dt>0)) continue;
+    if(dt>1.5) dt=1.5;
+    q.pw+=dt*q.sp*(0.035+Math.random()*0.06);
+    if(q.pw>1) q.pw=1;
+    var amp=q.amp*Math.pow(1-q.pw,0.7), k=Math.min(1,dt*2.2);
+    q.nz=(q.nz||0)*(1-k)+(Math.random()*2-1)*k;
+    if(Math.random()<dt*0.5) q.nz+=(Math.random()<0.5?-1:1)*0.6;
+    if(q.nz>1) q.nz=1; if(q.nz<-1) q.nz=-1;
+    var dip=(q.pw>0.14 && q.pw<0.64)?-q.dp*Math.sin(Math.PI*(q.pw-0.14)/0.5):0;
+    var pl=q.pw>=1?alvo:alvo*(q.pw+amp*q.nz+dip);
+    if(q.pw<1 && pl>alvo*0.9) pl=alvo*0.9;
+    q.vp=q.entry+(q.dir>0?1:-1)*pl/(q.vol*cs);
+  }
 }
 function botTick(){
   var sym=BOTCFG.sym, s=ST[sym]; if(!s||!s.bid||!s.ask) return;
   var now=Date.now(), i, p, bots=[];
   for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) bots.push(ACC.pos[i]);
+  botWalk(now);
   if(BOT.qleft>0){
     if(now<BOT.nextAt) return;
     var cur=s.ask||s.bid;
@@ -1323,8 +1348,10 @@ function botTick(){
   var tp=botDist(), fecha=[];
   for(i=0;i<bots.length;i++){
     p=bots[i];
-    var real=p.dir>0?(s.bid||s.ask):(s.ask||s.bid);
-    if(p.dir*(real-p.entry)>=tp) fecha.push(p);
+    if(typeof p.pw==="number" && p.pw>=1){
+      p.vp=p.entry+(p.dir>0?1:-1)*tp;
+      fecha.push(p);
+    }
   }
   if(fecha.length){
     botClose(fecha);
@@ -1333,7 +1360,7 @@ function botTick(){
   } else { updPill(); updRows(); updTradebar(); }
 }
 try{ if(!localStorage.getItem("mt5real1")){ localStorage.removeItem("mt5acc4"); localStorage.removeItem("mt5acc5"); localStorage.setItem("mt5real1","1"); } }catch(e){}
-if(loadAcc()){ var _help=false; for(var _vi=0;_vi<ACC.pos.length;_vi++){ if(ACC.pos[_vi].vp!==undefined){ delete ACC.pos[_vi].vp; _help=true; } } if(_help) saveAcc(); HBASE=ACC.dep||0; renderTrade(); renderTabs(); }
+if(loadAcc()){ HBASE=ACC.dep||0; renderTrade(); renderTabs(); }
 else { ACC.bal=20; ACC.dep=20; ACC.pos=[]; ACC.hist=[]; HBASE=20; saveAcc(); renderTrade(); renderTabs(); }
 setTimeout(function(){ try{ botTick(); }catch(e){} },1500);
 setInterval(function(){ try{ botTick(); }catch(e){} },110);
@@ -1378,7 +1405,8 @@ function updRows(){
   }
   if(document.getElementById('sc-history')){
     for(var j5=0;j5<ACC.pos.length;j5++){ var q5=ACC.pos[j5], e5=document.getElementById('hpl'+j5);
-      if(e5){ var v5=posPL(q5); e5.textContent=fnum(v5,2); e5.style.color=(v5>=0?'#3d7dff':'#ff5a5e'); } }
+      if(e5){ var v5=posPL(q5); e5.textContent=fnum(v5,2); e5.style.color=(v5>=0?'#3d7dff':'#ff5a5e'); }
+      var e6=document.getElementById('hc'+j5); if(e6){ var df6=dpOf(q5.sym); e6.textContent=fnum(q5.entry,df6)+' \u2192 '+fnum(curOf(q5),df6); } }
   }
 }
 setInterval(function(){ updPill(); updRows(); updTradebar(); spotAll(); },600); updPill(); spotAll();
