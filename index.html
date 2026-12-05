@@ -1243,15 +1243,13 @@ function updRows(){
     var eq2=ACC.bal+fl, fr2=eq2-mrg, lv2=mrg>0?(eq2/mrg*100):0;
     var sv=function(id,v){ var e=document.getElementById(id); if(e) e.textContent=fnum(v,2); };
     sv('tpv-bal',ACC.bal); sv('tpv-eq',eq2); sv('tpv-mar',mrg); sv('tpv-free',fr2); sv('tpv-lvl',lv2);
+    var sb=document.getElementById('trsub'); if(sb){ sb.textContent=fnum(fl,2)+' USD'; sb.style.color=(fl>=0?'#4597ff':'#ff5858'); }
+    for(var j3=0;j3<ACC.pos.length;j3++){ var q3=ACC.pos[j3], cu3=q3.dir>0?bidOf(q3.sym):askOf(q3.sym), dp3=dpOf(q3.sym);
+      var te=document.getElementById('tpx'+j3); if(te) te.textContent=fnum(q3.entry,dp3)+' \u2192 '+fnum(cu3,dp3); }
   }
   if(document.getElementById('sc-history')){
     for(var j5=0;j5<ACC.pos.length;j5++){ var q5=ACC.pos[j5], e5=document.getElementById('hpl'+j5);
       if(e5){ var v5=posPL(q5); e5.textContent=fnum(v5,2); e5.style.color=(v5>=0?'#3d7dff':'#ff5a5e'); } }
-  }
-  if(false){
-    var sb=document.getElementById('trsub'); if(sb){ sb.textContent=fnum(fl,2)+' USD'; sb.style.color=(fl>=0?'#4597ff':'#ff5858'); }
-    for(var j3=0;j3<ACC.pos.length;j3++){ var q3=ACC.pos[j3], cu3=q3.dir>0?bidOf(q3.sym):askOf(q3.sym), dp3=dpOf(q3.sym);
-      var te=document.getElementById('tpx'+j3); if(te) te.textContent=fnum(q3.entry,dp3)+' \u2192 '+fnum(cu3,dp3); }
   }
 }
 setInterval(function(){ updPill(); updRows(); updTradebar(); },600); updPill();
