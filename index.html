@@ -925,7 +925,7 @@ function renderTicket(){
   h+='<div class="tk-fill"><span>Fill policy</span><b>Fill or Kill</b></div>';
   h+='<div class="tk-chart"><canvas id="tkcv"></canvas></div>';
   h+='<div class="tk-warn">Attention! The position will be executed at market conditions, the difference with the requested price may be significant!</div>';
-  h+='<div class="tk-ft"><button data-side="-1"><b>SELL</b><small>PELO MERCADO</small></button><div class="sep"></div><button data-side="1"><b>BUY</b><small>PELO MERCADO</small></button></div>';
+  h+='<div class="tk-ft"><button data-side="-1"><b>SELL</b><small>MARKET</small></button><div class="sep"></div><button data-side="1"><b>BUY</b><small>MARKET</small></button></div>';
   document.getElementById("tk-body").innerHTML=h;
   drawTicket();
 }
