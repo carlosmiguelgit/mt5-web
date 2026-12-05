@@ -30,12 +30,28 @@ Duplo clique em `servir.cmd` (abre `http://127.0.0.1:8765`), ou:
 python -m http.server 8765 --bind 127.0.0.1
 ```
 
-## Instalar no celular (ícone igual ao do MetaTrader)
+## App Android (ícone na tela inicial)
+
+O app é um invólucro WebView (Java, sem Gradle) que abre a página publicada em tela
+cheia, com o ícone original do MetaTrader:
+
+- Fonte: `D:\mt5app` (`MainActivity.java`, `AndroidManifest.xml`, `res/`, `build.ps1`)
+- APK assinado: `D:\mt5app\mt5web.apk`
+- URL aberta: `https://mt5-web-zeta.vercel.app/?app=1` (o `app=1` faz o layout
+  preencher a tela, sem a moldura de celular do preview de desktop)
+- Instalar: `adb install -r mt5web.apk`
+
+Rebuild (JDK 17 + Android SDK build-tools 34):
+
+```
+powershell -File D:\mt5app\build.ps1
+```
+
+## Instalar no celular como PWA (navegador com suporte a PWA)
 
 1. Abra a URL publicada no Chrome do celular.
 2. Menu → **Instalar aplicativo** (ou *Adicionar à tela inicial*).
-3. O ícone entra na tela inicial e o app abre em tela cheia, sem barra de endereço
-   (`display: standalone`, sem a moldura de celular do preview de desktop).
+3. O ícone entra na tela inicial e o app abre em tela cheia, sem barra de endereço.
 
 Os ícones foram gerados a partir do launcher original do APK
 (`res/mipmap-xxxhdpi/ic_launcher_foreground.png`): 192, 512 e 512 *maskable*,
