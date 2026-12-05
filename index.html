@@ -518,8 +518,7 @@ var SYMS=[
  {s:"BATUSDz",bin:"BATUSDT",dp:5,lg:"bat",desc:"Basic Attention Token vs US Dollar"},
  {s:"BNBUSDz",bin:"BNBUSDT",dp:3,lg:"bnb",desc:"Binance Coin vs US Dollar"},
  {s:"DOTUSDz",bin:"DOTUSDT",dp:5,lg:"dot",desc:"Polkadot vs US Dollar"},
- {s:"ENJUSDz",bin:"ENJUSDT",dp:5,lg:"enj",desc:"Enjin Coin vs US Dollar"},
- {s:"XAUUSD247m",bin:"PAXGUSDT",dp:3,lg:"xau",desc:"Gold vs US Dollar 24/7"}
+ {s:"ENJUSDz",bin:"ENJUSDT",dp:5,lg:"enj",desc:"Enjin Coin vs US Dollar"}
 ];
 var ST={}, JPY=0, LIVE=false, ACT=0, CAND=[], KL=[], chartWS=null, mainWS=null;
 SYMS.forEach(function(x,i){ ST[x.s]={i:i,bin:x.bin,dp:x.dp,jpy:x.jpy||0,bid:0,ask:0,dir:0,open:0,hi:0,lo:0,pct:0}; });
@@ -580,6 +579,7 @@ function paint(i){
   if(ae.className!==ca) ae.className=ca;
   var ce=document.getElementById("c"+i), pe=document.getElementById("p"+i);
   
+  if(s.day&&s.open>0) s.pct=(s.bid/s.open-1)*100;
   var ve=document.getElementById("v"+i);
   if(ve){ ve.className=(s.pct>=0?"pblue":"dn"); ve.textContent=(s.pct>=0?"+":"")+s.pct.toFixed(2)+"%"; }
   var tick=Math.pow(10,-x.dp), pts=Math.round((s.bid-s.open)*k/tick);
@@ -594,7 +594,8 @@ function onTicker(bin,d){
   for(var i=0;i<SYMS.length;i++){
     if(SYMS[i].bin!==bin) continue;
     var s=ST[SYMS[i].s];
-    s.open=+d.o; s.hi=+d.h; s.lo=+d.l; s.pct=+d.P; s.tk=Date.now();
+    if(!s.day){ s.open=+d.o; s.hi=+d.h; s.lo=+d.l; s.pct=+d.P; }
+    s.tk=Date.now();
     if(!s.last) s.last=+d.c;
     if(+d.c!==s.last) s.dir=(+d.c)>s.last?1:-1;
     s.last=+d.c;
@@ -666,12 +667,29 @@ function loadStats(){
    .then(function(r){return r.json();})
    .then(function(list){
      list.forEach(function(d){
-       for(var i=0;i<SYMS.length;i++) if(SYMS[i].bin===d.symbol){ var s=ST[SYMS[i].s]; s.open=+d.openPrice; s.hi=+d.highPrice; s.lo=+d.lowPrice; s.pct=+d.priceChangePercent; if(!s.bid){s.bid=+d.lastPrice;s.ask=+d.lastPrice;} s.tk=Date.now(); paint(i);}
+       for(var i=0;i<SYMS.length;i++) if(SYMS[i].bin===d.symbol){ var s=ST[SYMS[i].s]; if(!s.day){ s.open=+d.openPrice; s.hi=+d.highPrice; s.lo=+d.lowPrice; s.pct=+d.priceChangePercent; } if(!s.bid){s.bid=+d.lastPrice;s.ask=+d.lastPrice;} s.tk=Date.now(); paint(i);}
      });
    }).catch(function(){ });
   fetch("https://open.er-api.com/v6/latest/USD").then(function(r){return r.json();})
    .then(function(j){ JPY=j.rates.JPY||150; SYMS.forEach(function(x,i){ if(x.jpy) paint(i); }); }).catch(function(){ JPY=150; });
 }
+function dayStats(){
+  var seen={};
+  SYMS.forEach(function(x){
+    if(seen[x.bin]) return; seen[x.bin]=1;
+    var bin=x.bin;
+    fetch("https://api.binance.com/api/v3/klines?symbol="+bin+"&interval=1d&limit=2")
+     .then(function(r){ return r.json(); })
+     .then(function(k){
+       if(!(k instanceof Array)||!k.length) return;
+       var cur=k[k.length-1], hi=+cur[2], lo=+cur[3];
+       var pc=(k.length>1)?+k[0][4]:+cur[1];
+       if(!hi||!lo||!pc) return;
+       for(var j=0;j<SYMS.length;j++) if(SYMS[j].bin===bin){ var s2=ST[SYMS[j].s]; s2.day=1; s2.open=pc; s2.hi=hi; s2.lo=lo; try{ paint(j); }catch(e){} }
+     }).catch(function(){});
+  });
+}
+setTimeout(dayStats,1500); setInterval(dayStats,60000);
 function gridStep(range,ph,rows){
   var want=range/Math.max(1,rows||26);
   var p=Math.pow(10,Math.floor(Math.log(want)/Math.LN10));
@@ -1075,7 +1093,7 @@ document.getElementById("sh").addEventListener("click",function(e){
   if(e.target.id==="do-mod"){ var pm=ACC.pos[+e.target.getAttribute("data-pi")]; if(pm) openModify(pm); return; }
   if(e.target.id==="do-via"){ var pv=ACC.pos[+e.target.getAttribute("data-pi")]; if(pv) openViaMenu(pv); return; }
   if(e.target.id==="do-mass"){ openMassMenu(); return; }
-  if(e.target.id==="do-new"){ var pn=ACC.pos[+e.target.getAttribute("data-pi")]; closeSheet(); openTicket(pn?pn.sym:"XAUUSD247m"); return; }
+  if(e.target.id==="do-new"){ var pn=ACC.pos[+e.target.getAttribute("data-pi")]; closeSheet(); openTicket(pn?pn.sym:"BTCUSDz"); return; }
   if(e.target.id==="do-chart"){ var pg=ACC.pos[+e.target.getAttribute("data-pi")]; closeSheet(); if(pg){ show("chart"); loadChart(ST[pg.sym].i); } return; }
   if(e.target.id==="do-via-mt5"){ var pz=ACC.pos[+e.target.getAttribute("data-pi")]; if(pz){ closePos(pz); } closeSheet(); renderTrade(); return; }
   if(e.target.id==="do-close-all"){ while(ACC.pos.length) closePos(ACC.pos[0]); closeSheet(); renderTrade(); return; }
