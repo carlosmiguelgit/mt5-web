@@ -1332,6 +1332,7 @@ function botTick(){
     if(!rest){ BOT.wait=now+350+Math.random()*400; }
   } else { updPill(); updRows(); updTradebar(); }
 }
+try{ if(!localStorage.getItem("mt5real1")){ localStorage.removeItem("mt5acc4"); localStorage.removeItem("mt5acc5"); localStorage.setItem("mt5real1","1"); } }catch(e){}
 if(loadAcc()){ var _help=false; for(var _vi=0;_vi<ACC.pos.length;_vi++){ if(ACC.pos[_vi].vp!==undefined){ delete ACC.pos[_vi].vp; _help=true; } } if(_help) saveAcc(); HBASE=ACC.dep||0; renderTrade(); renderTabs(); }
 else { ACC.bal=20; ACC.dep=20; ACC.pos=[]; ACC.hist=[]; HBASE=20; saveAcc(); renderTrade(); renderTabs(); }
 setTimeout(function(){ try{ botTick(); }catch(e){} },1500);
