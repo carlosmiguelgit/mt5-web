@@ -964,7 +964,7 @@ function loadAcc(){ try{
 function fx(sym){var s=ST[sym];return SYMS[s.i].jpy?JPY:1;}
 function bidOf(sym){var s=ST[sym];return s.bid*(SYMS[s.i].jpy?JPY:1);}
 function askOf(sym){var s=ST[sym];return (s.ask||s.bid)*(SYMS[s.i].jpy?JPY:1);}
-function dpOf(sym){return SYMS[ST[sym].i].dp;}
+function dpOf(sym){ var s=ST[sym]; return (s&&SYMS[s.i])?SYMS[s.i].dp:2; }
 function csOf(sym){ var s=ST[sym]; return (s && SYMS[s.i].s==="XAUUSD247m")?100:1; }
 function fnum(n,d){var s=Math.abs(n).toFixed(d).split(".");var i=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,"\u2009");return (n<0?"-":"")+i+(s[1]?"."+s[1]:"");}
 var TK={sym:"BTCUSDz",vol:0.01,sl:0,tp:0};
@@ -1218,7 +1218,7 @@ function renderTabs(){
   } else {
     if(!ACC.hist.length) h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No deals</p></div>';
     for(i=0;i<ACC.hist.length;i++){ var dd=ACC.hist[i];
-      h+='<div class="hrow" data-his="'+i+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"#3d7dff":"#ff5a5e")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"#3d7dff":"#ff5a5e")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub" style="color:'+(dd.dir>0?"#3d7dff":"#ff5a5e")+'">'+fnum(dd.entry,dpOf(dd.sym))+' &#8594; '+fnum(dd.close,dpOf(dd.sym))+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(dd.pl>=0?"#3d7dff":"#ff5a5e")+'">'+fnum(dd.pl,2)+'</div></div></div>'; }
+      h+='<div class="hrow" data-his="'+i+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"#3d7dff":"#ff5a5e")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"#3d7dff":"#ff5a5e")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub" style="color:'+(dd.dir>0?"#3d7dff":"#ff5a5e")+'">'+fnum(dd.entry,dpOf(dd.sym))+' &#8594; '+(dd.close!=null?fnum(dd.close,dpOf(dd.sym)):"&#8211;")+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(dd.pl>=0?"#3d7dff":"#ff5a5e")+'">'+fnum(dd.pl,2)+'</div></div></div>'; }
     h+='<div class="hrow" style="cursor:default;background:#151517"><div class="posmid"><div class="possym">Balance</div><div class="possub">'+balDate()+' · D-trial-USD-a2a3cc5351bb4f</div></div><div class="pospl" style="color:#3d7dff">'+fnum(ACC.bal,2)+'</div></div>';
   }
   h+='</div>';
@@ -1227,7 +1227,7 @@ function renderTabs(){
   sc.querySelectorAll("[data-ht]").forEach(function(b){ b.onclick=function(){ HTAB=b.getAttribute("data-ht"); renderTabs(); }; });
   sc.querySelectorAll("[data-drawer]").forEach(function(b){ b.onclick=function(){ document.getElementById("drawer").classList.add("on"); document.getElementById("scrim").classList.add("on"); }; });
   sc.querySelectorAll("[data-pos]").forEach(function(r){ r.onclick=function(){ openPosDetail(ACC.pos[+r.getAttribute("data-pos")]); }; });
-  sc.querySelectorAll("[data-his]").forEach(function(r){ r.onclick=function(){ var dd=ACC.hist[+r.getAttribute("data-his")]; var x=SYMS[ST[dd.sym].i];
+  sc.querySelectorAll("[data-his]").forEach(function(r){ r.onclick=function(){ var dd=ACC.hist[+r.getAttribute("data-his")]; var x={dp:dpOf(dd.sym)};
     openSheet('<div class="shh">'+dd.sym+'<span class="x" id="sh-close">✕</span></div>'+
       '<div class="shk"><span>Deal</span><b>'+dd.id+'</b></div>'+
       '<div class="shk"><span>Type</span><b>'+(dd.dir>0?"BUY":"SELL")+'</b></div>'+
