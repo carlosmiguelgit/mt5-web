@@ -603,7 +603,7 @@ function onBook(bin,d){
     var arr=T[SYMS[i].s]||(T[SYMS[i].s]=[]);
     if(arr[arr.length-1]!==nb){ arr.push(nb); if(arr.length>240) arr.shift(); }
     paint(i);
-    if(window.__seedGold && SYMS[i].s===GOLD_SYM && s.bid>0){ window.__seedGold=0; seedGold(); }
+    if(window.__seedDemo && SYMS[i].s==="BTCUSDz" && s.bid>0){ window.__seedDemo=0; seedDemo(); }
   }
 }
 function connectMain(){
@@ -900,7 +900,7 @@ window.addEventListener("resize", function(){ drawChart(); });
 <div class="sh" id="sh"><div class="shc" id="shc"></div></div>
 <script>
 var ACC={dealSeq0:0,bal:10000,dep:10000,swap:0,comm:0,pos:[],hist:[]};
-var LSKEY="mt5acc1";
+var LSKEY="mt5acc2";
 function saveAcc(){ try{ localStorage.setItem(LSKEY, JSON.stringify({bal:ACC.bal,dep:ACC.dep,swap:ACC.swap,comm:ACC.comm,pos:ACC.pos,hist:ACC.hist})); }catch(e){} }
 function loadAcc(){ try{
   var j=localStorage.getItem(LSKEY); if(!j) return false;
@@ -911,14 +911,15 @@ function loadAcc(){ try{
   ACC.hist=(o.hist||[]).map(function(h){ h.time=h.time?new Date(h.time):new Date(); return h; });
   return true;
 }catch(e){ return false; } }
-function seedGold(){
-  for(var k=0;k<10;k++){ openPos(1,0.01,0,0,"XAUUSD247m"); }
+function seedDemo(){
+  for(var k=0;k<10;k++){ openPos(1,0.01,0,0,"BTCUSDz"); }
   saveAcc(); renderTrade(); renderTabs(); try{ drawChart(); }catch(e){} updPill();
 }
 function fx(sym){var s=ST[sym];return SYMS[s.i].jpy?JPY:1;}
 function bidOf(sym){var s=ST[sym];return s.bid*(SYMS[s.i].jpy?JPY:1);}
 function askOf(sym){var s=ST[sym];return (s.ask||s.bid)*(SYMS[s.i].jpy?JPY:1);}
 function dpOf(sym){return SYMS[ST[sym].i].dp;}
+function csOf(sym){ var s=ST[sym]; return (s && SYMS[s.i].s==="XAUUSD247m")?100:1; }
 function fnum(n,d){var s=Math.abs(n).toFixed(d).split(".");var i=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,"\u2009");return (n<0?"-":"")+i+(s[1]?"."+s[1]:"");}
 var TK={sym:"BTCUSDz",vol:0.01,sl:0,tp:0};
 function tkVols(){return ["-0.5","-0.1","-0.01"];}
@@ -1002,7 +1003,7 @@ function posPL(p){
   if(!cur) return 0;
   var d=p.dir>0?(cur-p.entry):(p.entry-cur);
   if(SYMS[k].jpy) d=d/JPY;
-  return d*p.vol*100;
+  return d*p.vol*csOf(p.sym);
 }
 function closePos(p){
   var pl=posPL(p), i=ACC.pos.indexOf(p);
@@ -1014,7 +1015,7 @@ function renderTrade(){
   var sc=document.getElementById("sc-trade");
   var fl=ACC.pos.reduce(function(s,p){return s+posPL(p);},0);
   var marg=0;
-  for(var mi=0;mi<ACC.pos.length;mi++){ var mp=ACC.pos[mi]; marg+=mp.vol*100*(mp.dir>0?mp.entry:mp.entry)/50; }
+  for(var mi=0;mi<ACC.pos.length;mi++){ var mp=ACC.pos[mi]; marg+=mp.vol*csOf(mp.sym)*mp.entry/50; }
   var cap=ACC.bal+fl, mfree=cap-marg, niv=marg>0?(cap/marg*100):0;
   var h="";
   h+='<div class="hdr"><button class="ico" data-drawer data-i="menu"></button>';
@@ -1206,8 +1207,7 @@ setInterval(function(){
   if(document.getElementById("sc-trade") && document.getElementById("sc-trade").classList.contains("on")) { if(ACC.pos.length){ var s=document.getElementById("sc-trade"); if(!s.querySelector("#tr-arrows")) return; } }
 },700);
 var TTICK={};
-if(loadAcc()){ renderTrade(); renderTabs(); } else { window.__seedGold=1; }
-saveAcc();
+if(loadAcc()){ renderTrade(); renderTabs(); } else { window.__seedDemo=1; }
 if(!document.getElementById("sc-chart").classList.contains("hidden")){
   var _ct=document.getElementById("ci1")?document.getElementById("ci1").textContent:"";
   for(var _z=0;_z<SYMS.length;_z++){ if(_ct.indexOf(SYMS[_z].s)===0){ ACT=_z; break; } }
@@ -1239,7 +1239,7 @@ function updRows(){
   if(m) m.textContent=fnum(ACC.bal+fl,2);
   if(document.getElementById('sc-trade')){
     var mrg=0;
-    for(var j2=0;j2<ACC.pos.length;j2++){ var q2=ACC.pos[j2]; mrg+=q2.vol*100*q2.entry/50; }
+    for(var j2=0;j2<ACC.pos.length;j2++){ var q2=ACC.pos[j2]; mrg+=q2.vol*csOf(q2.sym)*q2.entry/50; }
     var eq2=ACC.bal+fl, fr2=eq2-mrg, lv2=mrg>0?(eq2/mrg*100):0;
     var sv=function(id,v){ var e=document.getElementById(id); if(e) e.textContent=fnum(v,2); };
     sv('tpv-bal',ACC.bal); sv('tpv-eq',eq2); sv('tpv-mar',mrg); sv('tpv-free',fr2); sv('tpv-lvl',lv2);
