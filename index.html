@@ -563,6 +563,13 @@ function spotAll(){
     if(el.classList.contains('off')!==off) el.classList.toggle('off', off);
   }
 }
+var paintQ={};
+function askPaint(i){
+  if(paintQ[i]) return;
+  paintQ[i]=1;
+  var raf=window.requestAnimationFrame||function(f){ return setTimeout(f,16); };
+  raf(function(){ paintQ[i]=0; try{ paint(i); }catch(e){} });
+}
 function paint(i){
   var x=SYMS[i], s=ST[x.s], k=s.jpy?JPY:1;
   if(!s.bid) return;
@@ -599,7 +606,7 @@ function onTicker(bin,d){
     if(!s.last) s.last=+d.c;
     if(+d.c!==s.last) s.dir=(+d.c)>s.last?1:-1;
     s.last=+d.c;
-    paint(i);
+    askPaint(i);
   }
 }
 function onBook(bin,d){
@@ -614,14 +621,14 @@ function onBook(bin,d){
     var T=window.TTICK||(window.TTICK={});
     var arr=T[SYMS[i].s]||(T[SYMS[i].s]=[]);
     if(arr[arr.length-1]!==nb){ arr.push(nb); if(arr.length>240) arr.shift(); }
-    paint(i);
+    askPaint(i);
     if(window.__seedN>0 && SYMS[i].s==="BTCUSDz" && s.bid>0){ window.__seedN--; seedDemo(); if(window.__seedN===0){ saveAcc(); updPill(); } }
   }
 }
 function connectMain(){
   if(mainWS){ try{ mainWS.onclose=null; mainWS.onerror=null; mainWS.close(); }catch(e){} }
   var names=[], seen={};
-  SYMS.forEach(function(x){ if(!seen[x.bin]){seen[x.bin]=1; names.push(x.bin.toLowerCase()+"@bookTicker"); names.push(x.bin.toLowerCase()+"@ticker");} });
+  SYMS.forEach(function(x){ if(!seen[x.bin]){seen[x.bin]=1; if(x.bin!=="BTCUSDT") names.push(x.bin.toLowerCase()+"@bookTicker"); names.push(x.bin.toLowerCase()+"@ticker");} });
   var host=WS_HOSTS[wsTry%WS_HOSTS.length];
   var url=host+"/stream?streams="+names.join("/");
   try{ mainWS=new WebSocket(url); }catch(e){ wsTry++; setTimeout(connectMain,1500); return; }
@@ -634,6 +641,16 @@ function connectMain(){
   };
   mainWS.onclose=function(){ wsTry++; setTimeout(connectMain,1500); };
   mainWS.onerror=function(){ try{mainWS.close();}catch(e){} };
+}
+var btcWS=null, btcLast=0, btcTry=0;
+function connectBtc(){
+  try{ if(btcWS){ btcWS.onclose=null; btcWS.onerror=null; btcWS.close(); } }catch(e){}
+  var host=WS_HOSTS[btcTry%WS_HOSTS.length];
+  try{ btcWS=new WebSocket(host+"/ws/btcusdt@bookTicker"); }catch(e){ btcTry++; setTimeout(connectBtc,700); return; }
+  btcLast=Date.now();
+  btcWS.onmessage=function(ev){ btcLast=Date.now(); try{ onBook("BTCUSDT",JSON.parse(ev.data)); }catch(e){} };
+  btcWS.onclose=function(){ btcTry++; setTimeout(connectBtc,700); };
+  btcWS.onerror=function(){ try{ btcWS.close(); }catch(e){} };
 }
 var WS_HOSTS=["wss://stream.binance.com:9443","wss://data-stream.binance.vision"];
 var wsTry=0, lastMsg=0, restBusy=false;
@@ -660,6 +677,7 @@ setInterval(function(){
   var idle=Date.now()-lastMsg;
   if(idle>6000){ try{ if(mainWS) mainWS.close(); }catch(e){} connectMain(); }
   if(idle>3500) pollPrices();
+  if(Date.now()-btcLast>3000){ btcTry++; connectBtc(); }
 },2000);
 function loadStats(){
   var syms=[]; SYMS.forEach(function(x){ if(syms.indexOf(x.bin)<0) syms.push(x.bin); });
@@ -872,7 +890,7 @@ document.getElementById("qlist").addEventListener("click", function(e){
 document.getElementById("btn-per").addEventListener("click", function(){ setTimeout(function(){ loadChart(ACT); },0); });
 var oldInit=document.getElementById("cinfo");
 oldInit.innerHTML='<b id="ci1">BCHUSDz <i>H1</i></b><span id="ci2">Bitcoin Cash vs US Dollar</span><span id="ci3">Market closed</span>';
-loadStats(); connectMain(); loadChart(0);
+loadStats(); connectMain(); connectBtc(); loadChart(0);
 window.addEventListener("resize", function(){ drawChart(); });
 </script>
 <style>
