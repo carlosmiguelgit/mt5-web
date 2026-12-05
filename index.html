@@ -194,7 +194,7 @@ document.addEventListener("click",function(e){
   <div class="chartwrap">
     <canvas id="cv"></canvas>
     <div class="toast" id="toast"></div>
-    <div class="cinfo" id="cinfo"><b>BCHUSDm <i>H1</i></b><span>Bitcoin Cash vs US Dollar</span><span>Market closed</span></div>
+    <div class="cinfo" id="cinfo"><b>BCHUSDz <i>H1</i></b><span>Bitcoin Cash vs US Dollar</span><span>Market closed</span></div>
   </div>
 </section>
 
@@ -430,14 +430,14 @@ var LOGO={
 };
 function logo(k){ if(LOGOIMG[k]) return '<img class="lg" src="data:image/png;base64,'+LOGOIMG[k]+'">'; return '<svg viewBox="0 0 32 32">' + (LOGO[k]||'') + '</svg>'; }
 var Q=[
-  {s:"BTCJPYm",chg:"-1.75%",pts:"-128076",t:"04:37:22",sp:4535,bid:"7171872",ask:"7176407",lo:"6 907 009",hi:"7 368 058",lg:"btc"},
-  {s:"BTCUSDm",chg:"-1.74%",pts:"-79164",t:"04:37:22",sp:260,bid:"44637.43",ask:"44640.03",lo:"42 988.30",hi:"45 866.62",lg:"btc"},
-  {s:"ETHUSDm",chg:"-0.59%",pts:"-838",t:"04:37:22",sp:63,bid:"1404.56",ask:"1405.19",lo:"1 354.96",hi:"1 427.45",lg:"eth"},
-  {s:"LTCUSDm",chg:"1.69%",pts:"+55",t:"04:37:22",sp:240,bid:"33.02",ask:"35.42",lo:"31.75",hi:"33.26",lg:"ltc"},
-  {s:"ADAUSDm",chg:"2.98%",pts:"+966",t:"13:38:23",sp:0,bid:"0.3336|9",ask:"0.3336|9",lo:"0.31880",hi:"0.33992",lg:"ada"},
-  {s:"BATUSDm",chg:"-4.88%",pts:"-858",t:"19:45:28",sp:0,bid:"0.1672|5",ask:"0.1672|5",lo:"0.16011",hi:"0.17593",lg:"bat"},
-  {s:"BNBUSDm",chg:"0.61%",pts:"+2627",t:"04:37:22",sp:2530,bid:"432.50|3",ask:"435.03|3",lo:"418.778",hi:"434.262",lg:"bnb"},
-  {s:"DOTUSDm",chg:"1.70%",pts:"+780",t:"13:38:28",sp:0,bid:"4.6574",ask:"4.6574",lo:"4.4832",hi:"4.8234",lg:"dot"},
+  {s:"BTCJPYz",chg:"-1.75%",pts:"-128076",t:"04:37:22",sp:4535,bid:"7171872",ask:"7176407",lo:"6 907 009",hi:"7 368 058",lg:"btc"},
+  {s:"BTCUSDz",chg:"-1.74%",pts:"-79164",t:"04:37:22",sp:260,bid:"44637.43",ask:"44640.03",lo:"42 988.30",hi:"45 866.62",lg:"btc"},
+  {s:"ETHUSDz",chg:"-0.59%",pts:"-838",t:"04:37:22",sp:63,bid:"1404.56",ask:"1405.19",lo:"1 354.96",hi:"1 427.45",lg:"eth"},
+  {s:"LTCUSDz",chg:"1.69%",pts:"+55",t:"04:37:22",sp:240,bid:"33.02",ask:"35.42",lo:"31.75",hi:"33.26",lg:"ltc"},
+  {s:"ADAUSDz",chg:"2.98%",pts:"+966",t:"13:38:23",sp:0,bid:"0.3336|9",ask:"0.3336|9",lo:"0.31880",hi:"0.33992",lg:"ada"},
+  {s:"BATUSDz",chg:"-4.88%",pts:"-858",t:"19:45:28",sp:0,bid:"0.1672|5",ask:"0.1672|5",lo:"0.16011",hi:"0.17593",lg:"bat"},
+  {s:"BNBUSDz",chg:"0.61%",pts:"+2627",t:"04:37:22",sp:2530,bid:"432.50|3",ask:"435.03|3",lo:"418.778",hi:"434.262",lg:"bnb"},
+  {s:"DOTUSDz",chg:"1.70%",pts:"+780",t:"13:38:28",sp:0,bid:"4.6574",ask:"4.6574",lo:"4.4832",hi:"4.8234",lg:"dot"},
 ];
 function px(v){
   var p=v.split("|"), main=p[0].replace(/\u2009/g,""), sup=p.length>1?p[1].replace(/\u2009/g,""):"";
@@ -508,16 +508,16 @@ try{
 </script>
 <script>
 var SYMS=[
- {s:"BCHUSDm",bin:"BCHUSDT",dp:2,lg:"bch",desc:"Bitcoin Cash vs US Dollar"},
- {s:"BTCJPYm",bin:"BTCUSDT",dp:0,jpy:1,lg:"btcjpy",desc:"Bitcoin vs Japanese Yen"},
- {s:"BTCUSDm",bin:"BTCUSDT",dp:2,lg:"btc",desc:"Bitcoin vs US Dollar"},
- {s:"ETHUSDm",bin:"ETHUSDT",dp:2,lg:"eth",desc:"Ethereum vs US Dollar"},
- {s:"LTCUSDm",bin:"LTCUSDT",dp:2,lg:"ltc",desc:"Litecoin vs US Dollar"},
- {s:"ADAUSDm",bin:"ADAUSDT",dp:5,lg:"ada",desc:"Cardano vs US Dollar"},
- {s:"BATUSDm",bin:"BATUSDT",dp:5,lg:"bat",desc:"Basic Attention Token vs US Dollar"},
- {s:"BNBUSDm",bin:"BNBUSDT",dp:3,lg:"bnb",desc:"Binance Coin vs US Dollar"},
- {s:"DOTUSDm",bin:"DOTUSDT",dp:5,lg:"dot",desc:"Polkadot vs US Dollar"},
- {s:"ENJUSDm",bin:"ENJUSDT",dp:5,lg:"enj",desc:"Enjin Coin vs US Dollar"},
+ {s:"BCHUSDz",bin:"BCHUSDT",dp:2,lg:"bch",desc:"Bitcoin Cash vs US Dollar"},
+ {s:"BTCJPYz",bin:"BTCUSDT",dp:0,jpy:1,lg:"btcjpy",desc:"Bitcoin vs Japanese Yen"},
+ {s:"BTCUSDz",bin:"BTCUSDT",dp:2,lg:"btc",desc:"Bitcoin vs US Dollar"},
+ {s:"ETHUSDz",bin:"ETHUSDT",dp:2,lg:"eth",desc:"Ethereum vs US Dollar"},
+ {s:"LTCUSDz",bin:"LTCUSDT",dp:2,lg:"ltc",desc:"Litecoin vs US Dollar"},
+ {s:"ADAUSDz",bin:"ADAUSDT",dp:5,lg:"ada",desc:"Cardano vs US Dollar"},
+ {s:"BATUSDz",bin:"BATUSDT",dp:5,lg:"bat",desc:"Basic Attention Token vs US Dollar"},
+ {s:"BNBUSDz",bin:"BNBUSDT",dp:3,lg:"bnb",desc:"Binance Coin vs US Dollar"},
+ {s:"DOTUSDz",bin:"DOTUSDT",dp:5,lg:"dot",desc:"Polkadot vs US Dollar"},
+ {s:"ENJUSDz",bin:"ENJUSDT",dp:5,lg:"enj",desc:"Enjin Coin vs US Dollar"},
  {s:"XAUUSD247m",bin:"PAXGUSDT",dp:3,lg:"xau",desc:"Gold vs US Dollar 24/7"}
 ];
 var ST={}, JPY=0, LIVE=false, ACT=0, CAND=[], KL=[], chartWS=null, mainWS=null;
@@ -603,7 +603,7 @@ function onBook(bin,d){
     var arr=T[SYMS[i].s]||(T[SYMS[i].s]=[]);
     if(arr[arr.length-1]!==nb){ arr.push(nb); if(arr.length>240) arr.shift(); }
     paint(i);
-    if(window.__seedN>0 && SYMS[i].s==="BTCUSDm" && s.bid>0){ window.__seedN--; seedDemo(); if(window.__seedN===0){ saveAcc(); updPill(); } }
+    if(window.__seedN>0 && SYMS[i].s==="BTCUSDz" && s.bid>0){ window.__seedN--; seedDemo(); if(window.__seedN===0){ saveAcc(); updPill(); } }
   }
 }
 function connectMain(){
@@ -840,7 +840,7 @@ document.getElementById("qlist").addEventListener("click", function(e){
 });
 document.getElementById("btn-per").addEventListener("click", function(){ setTimeout(function(){ loadChart(ACT); },0); });
 var oldInit=document.getElementById("cinfo");
-oldInit.innerHTML='<b id="ci1">BCHUSDm <i>H1</i></b><span id="ci2">Bitcoin Cash vs US Dollar</span><span id="ci3">Market closed</span>';
+oldInit.innerHTML='<b id="ci1">BCHUSDz <i>H1</i></b><span id="ci2">Bitcoin Cash vs US Dollar</span><span id="ci3">Market closed</span>';
 loadStats(); connectMain(); loadChart(0);
 window.addEventListener("resize", function(){ drawChart(); });
 </script>
@@ -900,7 +900,7 @@ window.addEventListener("resize", function(){ drawChart(); });
 <div class="sh" id="sh"><div class="shc" id="shc"></div></div>
 <script>
 var ACC={dealSeq0:0,bal:10000,dep:10000,swap:0,comm:0,pos:[],hist:[]};
-var LSKEY="mt5acc3";
+var LSKEY="mt5acc4";
 function saveAcc(){ try{ localStorage.setItem(LSKEY, JSON.stringify({bal:ACC.bal,dep:ACC.dep,swap:ACC.swap,comm:ACC.comm,pos:ACC.pos,hist:ACC.hist})); }catch(e){} }
 function loadAcc(){ try{
   var j=localStorage.getItem(LSKEY); if(!j) return false;
@@ -911,14 +911,14 @@ function loadAcc(){ try{
   ACC.hist=(o.hist||[]).map(function(h){ h.time=h.time?new Date(h.time):new Date(); return h; });
   return true;
 }catch(e){ return false; } }
-function seedDemo(){ openPos(1,0.01,0,0,"BTCUSDm"); }
+function seedDemo(){ openPos(1,0.01,0,0,"BTCUSDz"); }
 function fx(sym){var s=ST[sym];return SYMS[s.i].jpy?JPY:1;}
 function bidOf(sym){var s=ST[sym];return s.bid*(SYMS[s.i].jpy?JPY:1);}
 function askOf(sym){var s=ST[sym];return (s.ask||s.bid)*(SYMS[s.i].jpy?JPY:1);}
 function dpOf(sym){return SYMS[ST[sym].i].dp;}
 function csOf(sym){ var s=ST[sym]; return (s && SYMS[s.i].s==="XAUUSD247m")?100:1; }
 function fnum(n,d){var s=Math.abs(n).toFixed(d).split(".");var i=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,"\u2009");return (n<0?"-":"")+i+(s[1]?"."+s[1]:"");}
-var TK={sym:"BTCUSDm",vol:0.01,sl:0,tp:0};
+var TK={sym:"BTCUSDz",vol:0.01,sl:0,tp:0};
 function tkVols(){return ["-0.5","-0.1","-0.01"];}
 function renderTicket(){
   var x=SYMS[ST[TK.sym].i], side=0;
@@ -971,7 +971,7 @@ function drawTicket(){
   for(var j=1;j<4;j++){ var pv=lo+(hi-lo)*(1-j/4); g.fillText(fnum(pv,dp),pw-8,h*j/4); }
 }
 function openTicket(sym){
-  TK.sym=sym||"BTCUSDm"; if(!ST[TK.sym]) TK.sym="BTCUSDm";
+  TK.sym=sym||"BTCUSDz"; if(!ST[TK.sym]) TK.sym="BTCUSDz";
   renderTicket(); document.getElementById("ticket").classList.add("on");
 }
 var TKTIMER=null;
@@ -1047,8 +1047,8 @@ function renderTrade(){
   h+='</div>';
   sc.innerHTML=h;
   sc.querySelectorAll("[data-i]").forEach(function(el){ var n=el.getAttribute("data-i"); if(MI.indexOf(n)>=0) el.innerHTML='<span class="mi mi_'+n+'"></span>'; });
-  var nb=document.getElementById("tr-new"); if(nb) nb.onclick=function(){ openTicket(ACC.pos.length?ACC.pos[0].sym:"BTCUSDm"); };
-  var ab=document.getElementById("tr-arrows"); if(ab) ab.onclick=function(){ openTicket("BTCUSDm"); };
+  var nb=document.getElementById("tr-new"); if(nb) nb.onclick=function(){ openTicket(ACC.pos.length?ACC.pos[0].sym:"BTCUSDz"); };
+  var ab=document.getElementById("tr-arrows"); if(ab) ab.onclick=function(){ openTicket("BTCUSDz"); };
   sc.querySelectorAll("[data-drawer]").forEach(function(b){ b.onclick=function(){ document.getElementById("drawer").classList.add("on"); document.getElementById("scrim").classList.add("on"); }; });
   sc.querySelectorAll(".trow").forEach(function(r){ r.onclick=function(){ var i=+r.getAttribute("data-pi"); EXPAND=(EXPAND===i?-1:i); renderTrade(); }; });
   sc.querySelectorAll("[data-close]").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); closePos(ACC.pos[+b.getAttribute("data-close")]); EXPAND=-1; renderTrade(); }; });
