@@ -1042,8 +1042,9 @@ function openPos(dir,vol,sl,tp,symArg){
   saveAcc();
   renderTrade(); renderTabs(); try{ drawChart(); }catch(err){}
 }
+function curOf(p){ return (typeof p.vp==="number")?p.vp:(p.dir>0?bidOf(p.sym):askOf(p.sym)); }
 function posPL(p){
-  var cur=p.dir>0?bidOf(p.sym):askOf(p.sym), k=ST[p.sym].i;
+  var cur=curOf(p), k=ST[p.sym].i;
   if(!cur) return 0;
   var d=p.dir>0?(cur-p.entry):(p.entry-cur);
   if(SYMS[k].jpy) d=d/JPY;
@@ -1075,7 +1076,7 @@ function renderTrade(){
   if(!ACC.pos.length){ h+=''; }
   else ACC.pos.forEach(function(p,i){
     var pl=posPL(p), x=SYMS[ST[p.sym].i];
-    var cur=p.dir>0?bidOf(p.sym):askOf(p.sym);
+    var cur=curOf(p);
     h+='<div class="trow" data-pi="'+i+'"><div class="tl">'+
        '<div class="ts1">'+p.sym+', <b style="color:'+(p.dir>0?"#4597ff":"#ff5858")+'">'+(p.dir>0?"buy":"sell")+'</b> '+p.vol.toFixed(2)+'</div>'+
        '<div class="ts2" id="tpx'+i+'">'+fnum(p.entry,x.dp)+' &#8594; '+fnum(cur,x.dp)+'</div></div>'+
@@ -1121,7 +1122,7 @@ document.getElementById("sh").addEventListener("click",function(e){
     var stp=Math.pow(10,-x.dp)*20*sgn; MOD[key]=Math.max(0,MOD[key]+stp); openModify(MODP); return; }
 });
 function openPosDetail(p){
-  var x=SYMS[ST[p.sym].i], pl=posPL(p), cur=p.dir>0?bidOf(p.sym):askOf(p.sym);
+  var x=SYMS[ST[p.sym].i], pl=posPL(p), cur=curOf(p);
   var i=ACC.pos.indexOf(p);
   var h='<div class="psh">';
   h+='<div class="psh-h"><div class="tl"><div class="ts1">'+p.sym+', <b style="color:'+(p.dir>0?"#4597ff":"#ff5858")+'">'+(p.dir>0?"buy":"sell")+'</b> '+p.vol.toFixed(2)+'</div>'+
@@ -1254,7 +1255,7 @@ var TTICK={};
 var BOTCFG={sym:"BTCUSDz",vol:0.01,tp:0.5,maxSell:10,margPct:0.0025,maxPos:20};
 try{ var _bs=localStorage.getItem("mt5bot1"); if(_bs){ var _bo=JSON.parse(_bs); for(var _bk in BOTCFG) if(_bo[_bk]!==undefined) BOTCFG[_bk]=_bo[_bk]; } }catch(e){}
 try{ localStorage.setItem("mt5bot1",JSON.stringify(BOTCFG)); }catch(e){}
-var BOT={dir:1,done:false};
+var BOT={dir:1,t0:0,T:4800,wait:0};
 function botFloating(){ var f=0; for(var i=0;i<ACC.pos.length;i++) f+=posPL(ACC.pos[i]); return f; }
 function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
 function botOpen(dir){
@@ -1278,26 +1279,43 @@ function botClose(list){
     var q=list[i], k=ACC.pos.indexOf(q); if(k<0) continue;
     var pl=posPL(q);
     ACC.pos.splice(k,1); ACC.bal+=pl; n++;
-    ACC.hist.unshift({id:100000+ACC.hist.length,sym:q.sym,dir:q.dir,vol:q.vol,entry:q.entry,close:(q.dir>0?bidOf(q.sym):askOf(q.sym)),pl:pl,swap:0,comm:0,bal:0,dt:balDate(),time:new Date()});
+    ACC.hist.unshift({id:100000+ACC.hist.length,sym:q.sym,dir:q.dir,vol:q.vol,entry:q.entry,close:curOf(q),pl:pl,swap:0,comm:0,bal:0,dt:balDate(),time:new Date()});
   }
   if(!n) return;
   var soma=0; for(var i2=0;i2<ACC.hist.length;i2++) soma+=ACC.hist[i2].pl;
   for(var i3=0;i3<n && i3<ACC.hist.length;i3++) ACC.hist[i3].bal=HBASE+soma;
+  if(ACC.hist.length>300) ACC.hist.length=300;
   saveAcc(); renderTrade(); renderTabs(); updPill(); try{ drawChart(); }catch(e){}
 }
 function botRun(){
   var s=ST[BOTCFG.sym]; if(!s||!s.bid||!s.ask) return;
-  var fechar=[];
-  for(var i=0;i<ACC.pos.length;i++){ var q=ACC.pos[i]; if(q.sym!==BOTCFG.sym) continue; if(posPL(q)>=BOTCFG.tp) fechar.push(q); }
-  if(fechar.length) botClose(fechar);
-  if(ACC.pos.length) return;
-  if(BOT.done){ BOT.dir=-BOT.dir; BOT.done=false; }
-  if(botOpen(BOT.dir)) BOT.done=true;
+  var now=Date.now(), bots=[], i;
+  for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===BOTCFG.sym) bots.push(ACC.pos[i]);
+  if(!bots.length){
+    if(now<BOT.wait) return;
+    var n=botOpen(BOT.dir);
+    if(!n){ BOT.wait=now+500; BOT.dir=-BOT.dir; return; }
+    BOT.t0=now; BOT.T=4500+Math.random()*900;
+    botOffset(0);
+    return;
+  }
+  if(!BOT.t0){ BOT.t0=now-1100; BOT.T=4600; BOT.dir=bots[0].dir; }
+  var dist=botDist(), el=now-BOT.t0, off;
+  if(el<1150) off=-dist*0.32*Math.sin(Math.PI*el/1150)+Math.sin(el/70)*dist*0.045;
+  else { var k=(el-1150)/(BOT.T-1150); if(k>1) k=1; off=dist*1.06*k+Math.sin(el/80)*dist*0.03; }
+  botOffset(off);
+  if(off>=dist){ botClose(bots); BOT.dir=-BOT.dir; BOT.t0=0; BOT.wait=now+320+Math.random()*350; }
+}
+function botDist(){ var cs=csOf(BOTCFG.sym)||1; return (BOTCFG.tp*1.06)/(BOTCFG.vol*cs); }
+function botOffset(off){
+  var d=0;
+  for(var i=0;i<ACC.pos.length;i++){ var p=ACC.pos[i]; if(p.sym!==BOTCFG.sym) continue; p.vp=p.entry+p.dir*off; d=1; }
+  if(d){ updPill(); updRows(); updTradebar(); }
 }
 if(loadAcc()){ HBASE=ACC.dep||0; renderTrade(); renderTabs(); }
 else { ACC.bal=20; ACC.dep=20; ACC.pos=[]; ACC.hist=[]; HBASE=20; saveAcc(); renderTrade(); renderTabs(); }
-setTimeout(function(){ try{ botRun(); }catch(e){} },2200);
-setInterval(function(){ try{ botRun(); }catch(e){} },700);
+setTimeout(function(){ try{ botRun(); }catch(e){} },1500);
+setInterval(function(){ try{ botRun(); }catch(e){} },110);
 if(!document.getElementById("sc-chart").classList.contains("hidden")){
   var _ct=document.getElementById("ci1")?document.getElementById("ci1").textContent:"";
   for(var _z=0;_z<SYMS.length;_z++){ if(_ct.indexOf(SYMS[_z].s)===0){ ACT=_z; break; } }
@@ -1334,7 +1352,7 @@ function updRows(){
     var sv=function(id,v){ var e=document.getElementById(id); if(e) e.textContent=fnum(v,2); };
     sv('tpv-bal',ACC.bal); sv('tpv-eq',eq2); sv('tpv-mar',mrg); sv('tpv-free',fr2); sv('tpv-lvl',lv2);
     var sb=document.getElementById('trsub'); if(sb){ sb.textContent=fnum(fl,2)+' USD'; sb.style.color=(fl>=0?'#4597ff':'#ff5858'); }
-    for(var j3=0;j3<ACC.pos.length;j3++){ var q3=ACC.pos[j3], cu3=q3.dir>0?bidOf(q3.sym):askOf(q3.sym), dp3=dpOf(q3.sym);
+    for(var j3=0;j3<ACC.pos.length;j3++){ var q3=ACC.pos[j3], cu3=curOf(q3), dp3=dpOf(q3.sym);
       var te=document.getElementById('tpx'+j3); if(te) te.textContent=fnum(q3.entry,dp3)+' \u2192 '+fnum(cu3,dp3); }
   }
   if(document.getElementById('sc-history')){
