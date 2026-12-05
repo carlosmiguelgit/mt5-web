@@ -1264,7 +1264,7 @@ var TTICK={};
 var BOTCFG={sym:"BTCUSDz",vol:0.01,tp:0.25,maxSell:5,margPct:0.0025,maxPos:5};
 try{ var _bs=localStorage.getItem("mt5bot2"); if(_bs){ var _bo=JSON.parse(_bs); for(var _bk in BOTCFG) if(_bo[_bk]!==undefined) BOTCFG[_bk]=_bo[_bk]; } }catch(e){}
 try{ localStorage.setItem("mt5bot2",JSON.stringify(BOTCFG)); }catch(e){}
-var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastPx:0,forceAt:0};
+var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastPx:0,forceAt:0,lt:"",stallAt:0};
 function botFloating(){ var f=0; for(var i=0;i<ACC.pos.length;i++) f+=posPL(ACC.pos[i]); return f; }
 function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
 function botDist(){ var cs=csOf(BOTCFG.sym)||1; return BOTCFG.tp/(BOTCFG.vol*cs); }
@@ -1297,61 +1297,69 @@ function botSend(dir){
   var s=ST[BOTCFG.sym]; if(!s||!s.bid) return false;
   var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
   if(!(px>0)) return false;
-  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:BOTCFG.vol,entry:px,time:new Date(),vp:px,pw:0,nz:0,pwT:Date.now()});
+  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:BOTCFG.vol,entry:px,time:new Date(),pw:0,nz:0,plv:-(Math.random()*0.05)});
   saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
   return true;
 }
-/* O tique que chega e intocavel: preco, grafico e cotacao seguem o mercado.
-   O que anda e o resultado flutuante da posicao: oscila (desce ao vermelho,
-   sobe de novo) e sempre termina no alvo positivo, onde a ordem e encerrada. */
-function botWalk(now){
+/* O tique da corretora e intocavel: preco, grafico e cotacao andam no ritmo
+   do websocket, sem nenhum ajuste. O que a gente manipula e o valor de
+   entrada da ordem e, junto com ele, o saldo da operacao - os dois sempre
+   sincronizados. O saldo oscila (desce ao vermelho, volta) e termina sempre
+   no alvo positivo, onde a ordem e encerrada. Cada passo so acontece quando
+   chega um tique de verdade. */
+function botWalk(s, now){
   var sym=BOTCFG.sym, cs=csOf(sym)||1, alvo=BOTCFG.tp;
+  var key=s.bid+"|"+s.ask, novo=(key!==BOT.lt); BOT.lt=key;
+  var andar=novo;
+  if(novo) BOT.stallAt=now;
+  else if(now-(BOT.stallAt||0)>3000){ andar=true; BOT.stallAt=now; }
   for(var i=0;i<ACC.pos.length;i++){
     var q=ACC.pos[i]; if(q.sym!==sym) continue;
-    if(typeof q.pw!=="number"){ q.pw=0; q.nz=0; q.pwT=now; }
-    if(typeof q.dp!=="number"){ var sem=Math.random()<0.3; q.dp=sem?0:(0.4+Math.random()*0.95); q.amp=0.7*(sem?0.45:1); q.sp=0.6+Math.random()*1.1; }
-    var dt=(now-(q.pwT||now))/1000; q.pwT=now;
-    if(!(dt>0)) continue;
-    if(dt>1.5) dt=1.5;
-    q.pw+=dt*q.sp*(0.035+Math.random()*0.06);
-    if(q.pw>1) q.pw=1;
-    var amp=q.amp*Math.pow(1-q.pw,0.7), k=Math.min(1,dt*2.2);
-    q.nz=(q.nz||0)*(1-k)+(Math.random()*2-1)*k;
-    if(Math.random()<dt*0.5) q.nz+=(Math.random()<0.5?-1:1)*0.6;
-    if(q.nz>1) q.nz=1; if(q.nz<-1) q.nz=-1;
-    var dip=(q.pw>0.14 && q.pw<0.64)?-q.dp*Math.sin(Math.PI*(q.pw-0.14)/0.5):0;
-    var pl=q.pw>=1?alvo:alvo*(q.pw+amp*q.nz+dip);
-    if(q.pw<1 && pl>alvo*0.9) pl=alvo*0.9;
-    q.vp=q.entry+(q.dir>0?1:-1)*pl/(q.vol*cs);
+    if(q.vp!==undefined) delete q.vp;
+    if(typeof q.pw!=="number"){ q.pw=0; q.nz=0; }
+    if(typeof q.dp!=="number"){ var sem=Math.random()<0.3; q.dp=sem?0:(0.4+Math.random()*0.95); q.amp=0.7*(sem?0.45:1); q.N=12+Math.floor(Math.random()*28); }
+    if(andar){
+      q.pw+=(1/q.N)*(0.7+Math.random()*0.7);
+      if(q.pw>1) q.pw=1;
+      q.nz=(q.nz||0)*0.55+(Math.random()*2-1)*0.45;
+      if(Math.random()<0.12) q.nz+=(Math.random()<0.5?-1:1)*0.6;
+      if(q.nz>1) q.nz=1; if(q.nz<-1) q.nz=-1;
+      var amp=q.amp*Math.pow(1-q.pw,0.7);
+      var dip=(q.pw>0.12 && q.pw<0.62)?-q.dp*Math.sin(Math.PI*(q.pw-0.12)/0.5):0;
+      var pl=q.pw>=1?alvo:alvo*(q.pw+amp*q.nz+dip);
+      if(q.pw<1 && pl>alvo*0.9) pl=alvo*0.9;
+      q.plv=pl;
+    }
+    var pv=(q.pw>=1)?alvo:(q.plv||0);
+    var cur=q.dir>0?(s.bid||s.ask):(s.ask||s.bid);
+    if(!(cur>0)) continue;
+    q.entry=cur-(q.dir>0?1:-1)*pv/(q.vol*cs);
   }
 }
 function botTick(){
   var sym=BOTCFG.sym, s=ST[sym]; if(!s||!s.bid||!s.ask) return;
   var now=Date.now(), i, p, bots=[];
   for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) bots.push(ACC.pos[i]);
-  botWalk(now);
+  botWalk(s, now);
   if(BOT.qleft>0){
     if(now<BOT.nextAt) return;
     var cur=s.ask||s.bid;
     if(cur===BOT.lastPx && now<BOT.forceAt) return;
     if(botSend(BOT.qdir)) BOT.qleft--;
-    BOT.lastPx=cur; BOT.nextAt=now+40+Math.random()*90; BOT.forceAt=now+1500;
+    BOT.lastPx=cur; BOT.nextAt=now+40+Math.random()*90; BOT.forceAt=now+8000;
     return;
   }
   if(!bots.length){
     if(now<BOT.wait) return;
     var n=botCount(BOT.next);
     if(!n){ BOT.wait=now+600; BOT.next=-BOT.next; return; }
-    BOT.qdir=BOT.next; BOT.next=-BOT.next; BOT.qleft=n; BOT.nextAt=now; BOT.lastPx=0; BOT.forceAt=now+1500;
+    BOT.qdir=BOT.next; BOT.next=-BOT.next; BOT.qleft=n; BOT.nextAt=now; BOT.lastPx=0; BOT.forceAt=now+8000;
     return;
   }
   var tp=botDist(), fecha=[];
   for(i=0;i<bots.length;i++){
     p=bots[i];
-    if(typeof p.pw==="number" && p.pw>=1){
-      p.vp=p.entry+(p.dir>0?1:-1)*tp;
-      fecha.push(p);
-    }
+    if(typeof p.pw==="number" && p.pw>=1) fecha.push(p);
   }
   if(fecha.length){
     botClose(fecha);
