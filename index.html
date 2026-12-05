@@ -1020,7 +1020,7 @@ function renderTrade(){
     if(EXPAND===i){
       h+='<div class="tdet"><div class="g">'+
          '<div class="cell"><b>#'+(795095761+ACC.dealSeq0+i)+'</b></div>'+
-         '<div class="cell">Abertura:<b>'+balDate(p.time)+'</b></div>'+
+         '<div class="cell">Open:<b>'+balDate(p.time)+'</b></div>'+
          '<div class="cell">S/L:<b>'+(p.sl?fnum(p.sl,x.dp):"&#8211;")+'</b></div>'+
          '<div class="cell">Swap:<b>0.00</b></div>'+
          '<div class="cell">T/P:<b>'+(p.tp?fnum(p.tp,x.dp):"&#8211;")+'</b></div>'+
@@ -1067,7 +1067,7 @@ function openPosDetail(p){
      '<span class="x" id="sh-close">&#10005;</span></div>';
   h+='<div class="psh-g">'+
      '<div class="cell"><b>#'+(795095761+ACC.dealSeq0+i)+'</b></div>'+
-     '<div class="cell">Abertura:<b>'+balDate(p.time)+'</b></div>'+
+     '<div class="cell">Open:<b>'+balDate(p.time)+'</b></div>'+
      '<div class="cell">S/L:<b>'+(p.sl?fnum(p.sl,x.dp):"&#8211;")+'</b></div>'+
      '<div class="cell">Swap:<b>0.00</b></div>'+
      '<div class="cell">T/P:<b>'+(p.tp?fnum(p.tp,x.dp):"&#8211;")+'</b></div><div class="cell"></div>'+
