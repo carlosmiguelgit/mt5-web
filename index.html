@@ -27,7 +27,7 @@ html,body{height:100%;background:#111;font-family:RobotoM,"Segoe UI",Roboto,sans
 body{display:flex;align-items:center;justify-content:center;overflow:hidden}
 .cond{font-family:RobotoCD,RobotoCD,"Arial Narrow",Roboto,sans-serif}
 .device{width:436px;height:970px;background:var(--bg);position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:38px;box-shadow:0 0 0 10px #1a1a1c,0 24px 70px rgba(0,0,0,.85)}
-.device.full{border-radius:0!important;box-shadow:none!important}
+.device.full{width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0!important;box-shadow:none!important;transform:none!important}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:2;padding-bottom:114px}
 .screen.hidden{display:none}
 .hdr{flex:none;height:53px;display:flex;align-items:center;padding:0 4px 0 4px}
@@ -1219,7 +1219,7 @@ function updRows(){
 setInterval(function(){ updPill(); updRows(); updTradebar(); },600); updPill();
 
 function isStandalone(){ try{ if(/[?&]app=1/.test(location.search)) return true; return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true; }catch(e){ return false; } }
-function fitDev(){var d=document.querySelector(".device");if(!d)return;var sa=isStandalone();if(sa)d.classList.add("full");var m=sa?0:16;var s=Math.min(1,(window.innerHeight-m)/970,(window.innerWidth-m)/436);d.style.transform="scale("+s+")";d.style.transformOrigin="center center";if(sa)document.body.style.background="#000";}
+function fitDev(){var d=document.querySelector(".device");if(!d)return;var sa=isStandalone();if(sa){d.classList.add("full");d.style.transform="none";document.body.style.background="#000";return;}d.classList.remove("full");var s=Math.min(1,(window.innerHeight-16)/970,(window.innerWidth-16)/436);d.style.transform="scale("+s+")";d.style.transformOrigin="center center";}
 window.addEventListener("resize",fitDev);fitDev();
 </script>
 <script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
