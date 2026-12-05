@@ -1264,7 +1264,7 @@ var TTICK={};
 var BOTCFG={sym:"BTCUSDz",vol:0.01,tp:0.25,maxSell:5,margPct:0.0025,maxPos:5};
 try{ var _bs=localStorage.getItem("mt5bot2"); if(_bs){ var _bo=JSON.parse(_bs); for(var _bk in BOTCFG) if(_bo[_bk]!==undefined) BOTCFG[_bk]=_bo[_bk]; } }catch(e){}
 try{ localStorage.setItem("mt5bot2",JSON.stringify(BOTCFG)); }catch(e){}
-var BOT={next:1,t0:0,T:4700,wait:0};
+var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastPx:0,forceAt:0};
 function botFloating(){ var f=0; for(var i=0;i<ACC.pos.length;i++) f+=posPL(ACC.pos[i]); return f; }
 function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
 function botDist(){ var cs=csOf(BOTCFG.sym)||1; return BOTCFG.tp/(BOTCFG.vol*cs); }
@@ -1293,67 +1293,46 @@ function botClose(list){
   if(ACC.hist.length>300) ACC.hist.length=300;
   saveAcc(); renderTrade(); renderTabs(); updPill(); try{ drawChart(); }catch(e){}
 }
+function botSend(dir){
+  var s=ST[BOTCFG.sym]; if(!s||!s.bid) return false;
+  var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
+  if(!(px>0)) return false;
+  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:BOTCFG.vol,entry:px,time:new Date()});
+  saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
+  return true;
+}
 function botTick(){
   var sym=BOTCFG.sym, s=ST[sym]; if(!s||!s.bid||!s.ask) return;
   var now=Date.now(), i, p, bots=[];
   for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) bots.push(ACC.pos[i]);
-
+  if(BOT.qleft>0){
+    if(now<BOT.nextAt) return;
+    var cur=s.ask||s.bid;
+    if(cur===BOT.lastPx && now<BOT.forceAt) return;
+    if(botSend(BOT.qdir)) BOT.qleft--;
+    BOT.lastPx=cur; BOT.nextAt=now+40+Math.random()*90; BOT.forceAt=now+1500;
+    return;
+  }
   if(!bots.length){
     if(now<BOT.wait) return;
     var n=botCount(BOT.next);
-    if(!n){ BOT.wait=now+500; BOT.next=-BOT.next; return; }
-    var dir=BOT.next; BOT.next=-BOT.next;
-    botOpenRound(n,dir,s);
-    BOT.t0=now; BOT.T=4200+Math.random()*1000;
-    for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) bots.push(ACC.pos[i]);
+    if(!n){ BOT.wait=now+600; BOT.next=-BOT.next; return; }
+    BOT.qdir=BOT.next; BOT.next=-BOT.next; BOT.qleft=n; BOT.nextAt=now; BOT.lastPx=0; BOT.forceAt=now+1500;
+    return;
   }
-  if(!BOT.t0) BOT.t0=now;
-
-  var tp=botDist(), el=now-BOT.t0, minw=1e9, real, w, w2;
+  var tp=botDist(), fecha=[];
   for(i=0;i<bots.length;i++){
-    p=bots[i]; real=p.dir>0?(s.bid||s.ask):(s.ask||s.bid);
-    w=p.dir*(real-p.entry); if(w<minw) minw=w;
-  }
-  if(minw>tp) minw=tp;
-  var need=tp-minw, k=el/BOT.T; if(k<0) k=0; if(k>1) k=1;
-  var pr=need*(k*k*(3-2*k));
-  pr+=tp*0.5*(1-k)*Math.sin(2*Math.PI*el/1100+Math.PI);
-
-  var fecha=[];
-  for(i=0;i<bots.length;i++){
-    p=bots[i]; real=p.dir>0?(s.bid||s.ask):(s.ask||s.bid);
-    w2=p.dir*(real-p.entry);
-    p.vp=p.entry+p.dir*(pr+w2);
-    if((pr+w2)>=tp) fecha.push(p);
+    p=bots[i];
+    var real=p.dir>0?(s.bid||s.ask):(s.ask||s.bid);
+    if(p.dir*(real-p.entry)>=tp) fecha.push(p);
   }
   if(fecha.length){
     botClose(fecha);
     var rest=0; for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) rest++;
-    if(!rest){ BOT.t0=0; BOT.wait=now+350+Math.random()*400; }
+    if(!rest){ BOT.wait=now+350+Math.random()*400; }
   } else { updPill(); updRows(); updTradebar(); }
 }
-function botOpenRound(n,dir,s){
-  var sym=BOTCFG.sym, sp=Math.max(0,(s.ask||s.bid)-s.bid);
-  var arr=(window.TTICK&&TTICK[sym])||[], lim=botDist()*0.45, pool=[];
-  for(var i=arr.length-1;i>=0 && pool.length<n;i--){
-    var v=arr[i]; if(typeof v!=="number" || !isFinite(v)) continue; if(Math.abs(v-s.bid)>lim) continue; if(pool.indexOf(v)>=0) continue; pool.push(v);
-  }
-  if(!pool.length) pool.push(s.bid);
-  var t=new Date(), agora=Date.now(), en, i2, mw=1e9, ww;
-  var usados=[];
-  for(var j=0;j<n;j++){
-    var pv=pool[pool.length-1-(j%pool.length)], e=(dir>0?pv+sp:pv);
-    usados.push(e); ww=dir*(s.bid-e); if(ww<mw) mw=ww;
-  }
-  if(mw>0 && isFinite(mw)) for(i2=0;i2<usados.length;i2++) usados[i2]+=(dir>0?mw:-mw);
-  for(i2=0;i2<usados.length;i2++){
-    en=usados[i2];
-    ACC.pos.push({id:agora+i2,sym:sym,dir:dir,vol:BOTCFG.vol,entry:en,time:new Date(t.getTime()+i2),vp:en});
-  }
-  saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
-  return n;
-}
-if(loadAcc()){ HBASE=ACC.dep||0; renderTrade(); renderTabs(); }
+if(loadAcc()){ var _help=false; for(var _vi=0;_vi<ACC.pos.length;_vi++){ if(ACC.pos[_vi].vp!==undefined){ delete ACC.pos[_vi].vp; _help=true; } } if(_help) saveAcc(); HBASE=ACC.dep||0; renderTrade(); renderTabs(); }
 else { ACC.bal=20; ACC.dep=20; ACC.pos=[]; ACC.hist=[]; HBASE=20; saveAcc(); renderTrade(); renderTabs(); }
 setTimeout(function(){ try{ botTick(); }catch(e){} },1500);
 setInterval(function(){ try{ botTick(); }catch(e){} },110);
