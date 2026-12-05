@@ -48,6 +48,7 @@ body{display:flex;align-items:center;justify-content:center;overflow:hidden}
 .qchg{font-size:12.5px;margin-left:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .qchg .pts{margin-left:7px;color:#979EA5}
 .qrow .logo{transform:scale(1.14);transform-origin:center}
+.qsym.off{color:#6a6a6f}
 .qsym{font-size:16.5px;font-weight:600;font-family:AvenirCD,RobotoCD,sans-serif;color:#fff;line-height:1.25;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qmet{font-size:12px;color:var(--sec);display:flex;align-items:center;gap:2px;line-height:1.25;font-variant-numeric:tabular-nums}
 .qmet svg{width:12px;height:12px;fill:#979EA5;margin:0 3px}
@@ -540,7 +541,7 @@ function rowHTML(x,i){
    '<div class="logo">'+logo(x.lg)+'</div>'+
    '<div class="qmid">'+
     '<div class="qchg" id="c'+i+'"><span id="v'+i+'">0.00%</span><span class="pts" id="p'+i+'">0</span></div>'+
-    '<div class="qsym cond">'+x.s+'</div>'+
+    '<div class="qsym cond" id="n'+i+'">'+x.s+'</div>'+
     '<div class="qmet"><span id="t'+i+'">--:--:--</span><span data-spr class="mi mi_spread"></span><span id="sp'+i+'">0</span></div>'+
    '</div>'+
    '<div class="qcols">'+
@@ -553,6 +554,16 @@ function buildList(){
   document.getElementById("qlist").innerHTML=h;
 }
 buildList();
+function spotAll(){
+  var now=Date.now();
+  for(var i=0;i<SYMS.length;i++){
+    var s=ST[SYMS[i].s], el=document.getElementById('n'+i);
+    if(!el) continue;
+    var lim=(SYMS[i].s===GOLD_SYM)?26000:4000;
+    var off=!(s.tk && (now-s.tk)<lim);
+    if(el.classList.contains('off')!==off) el.classList.toggle('off', off);
+  }
+}
 function paint(i){
   var x=SYMS[i], s=ST[x.s], k=s.jpy?JPY:1;
   if(!s.bid) return;
@@ -583,7 +594,7 @@ function onTicker(bin,d){
   for(var i=0;i<SYMS.length;i++){
     if(SYMS[i].bin!==bin) continue;
     var s=ST[SYMS[i].s];
-    s.open=+d.o; s.hi=+d.h; s.lo=+d.l; s.pct=+d.P;
+    s.open=+d.o; s.hi=+d.h; s.lo=+d.l; s.pct=+d.P; s.tk=Date.now();
     if(!s.last) s.last=+d.c;
     if(+d.c!==s.last) s.dir=(+d.c)>s.last?1:-1;
     s.last=+d.c;
@@ -598,7 +609,7 @@ function onBook(bin,d){
     if(s.pbid && nb!==s.pbid) s.bdir=nb>s.pbid?1:-1;
     if(s.pask && na!==s.pask) s.adir=na>s.pask?1:-1;
     s.pbid=nb; s.pask=na;
-    s.bid=nb; s.ask=na;
+    s.bid=nb; s.ask=na; s.tk=Date.now();
     var T=window.TTICK||(window.TTICK={});
     var arr=T[SYMS[i].s]||(T[SYMS[i].s]=[]);
     if(arr[arr.length-1]!==nb){ arr.push(nb); if(arr.length>240) arr.shift(); }
@@ -638,6 +649,7 @@ function pollPrices(){
          if(p!==s.last) s.dir=p>s.last?1:-1;
          s.last=p;
          if(!s.bid){ s.bid=p; s.ask=p; }
+         s.tk=Date.now();
          paint(i);
        }
      });
@@ -654,7 +666,7 @@ function loadStats(){
    .then(function(r){return r.json();})
    .then(function(list){
      list.forEach(function(d){
-       for(var i=0;i<SYMS.length;i++) if(SYMS[i].bin===d.symbol){ var s=ST[SYMS[i].s]; s.open=+d.openPrice; s.hi=+d.highPrice; s.lo=+d.lowPrice; s.pct=+d.priceChangePercent; if(!s.bid){s.bid=+d.lastPrice;s.ask=+d.lastPrice;} paint(i);}
+       for(var i=0;i<SYMS.length;i++) if(SYMS[i].bin===d.symbol){ var s=ST[SYMS[i].s]; s.open=+d.openPrice; s.hi=+d.highPrice; s.lo=+d.lowPrice; s.pct=+d.priceChangePercent; if(!s.bid){s.bid=+d.lastPrice;s.ask=+d.lastPrice;} s.tk=Date.now(); paint(i);}
      });
    }).catch(function(){ });
   fetch("https://open.er-api.com/v6/latest/USD").then(function(r){return r.json();})
@@ -803,7 +815,8 @@ function goldSync(){
     var mid=(s.bid+s.ask)/2, novo=j.price-(mid-GOLD_OFF), d=novo-GOLD_OFF;
     GOLD_OFF=novo;
     if(d){ for(var i=0;i<CAND.length;i++){ CAND[i].o+=d; CAND[i].h+=d; CAND[i].l+=d; CAND[i].c+=d; } }
-    s.bid+=d; s.ask+=d; try{ drawChart(); }catch(e){}
+    s.bid+=d; s.ask+=d; s.tk=Date.now(); try{ paint(ST[GOLD_SYM].i); }catch(e){}
+    try{ drawChart(); }catch(e){}
   }).catch(function(){});
 }
 setTimeout(goldSync,1200); setInterval(goldSync,20000);
@@ -1249,7 +1262,7 @@ function updRows(){
       if(e5){ var v5=posPL(q5); e5.textContent=fnum(v5,2); e5.style.color=(v5>=0?'#3d7dff':'#ff5a5e'); } }
   }
 }
-setInterval(function(){ updPill(); updRows(); updTradebar(); },600); updPill();
+setInterval(function(){ updPill(); updRows(); updTradebar(); spotAll(); },600); updPill(); spotAll();
 
 function isStandalone(){ try{ if(/[?&]app=1/.test(location.search)) return true; return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true; }catch(e){ return false; } }
 function fitDev(){var d=document.querySelector(".device");if(!d)return;var sa=isStandalone();if(sa){d.classList.add("full");var z=window.innerWidth/436;d.style.zoom=z;d.style.width="436px";d.style.height=Math.round(window.innerHeight/z)+"px";d.style.transform="none";document.body.style.background="#000";return;}d.classList.remove("full");d.style.zoom="";d.style.width="";d.style.height="";var s=Math.min(1,(window.innerHeight-16)/970,(window.innerWidth-16)/436);d.style.transform="scale("+s+")";d.style.transformOrigin="center center";}
