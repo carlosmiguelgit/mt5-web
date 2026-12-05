@@ -1246,7 +1246,7 @@ function dtParts(x){
   var d=(x && x.time)?new Date(x.time):new Date();
   if(!d || isNaN(d.getTime())) d=new Date();
   var p2=function(n){ return ("0"+n).slice(-2); };
-  return [d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()), d.getHours()+"h"+p2(d.getMinutes())+"min"+p2(d.getSeconds())+"s"];
+  return [d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()), p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds())];
 }
 function balDate(){
   var d=new Date();
