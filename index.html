@@ -1558,29 +1558,39 @@ try{ localStorage.setItem("mt5bot2",JSON.stringify(BOTCFG)); }catch(e){}
 var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastEntry:0,seq:1,x:0,cyc:1};
 function botFloating(){ var f=0; for(var i=0;i<ACC.pos.length;i++) f+=botPL(ACC.pos[i]); return f; }
 function botVolOf(q){ return q.vq||q.vol; }
+function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
+/* Lote progressivo: sobe 0,01 a cada US$ 20 de balance (20=0,01; 40=0,02...) */
+function botVol(){ var bal=Math.round(ACC.bal*100)/100; var n=Math.floor(bal/20); if(!(n>=1)) n=1; return n/100; }
+/* Fechamento minimo de 25 pontos de preco; o lucro em dinheiro segue o lote. */
+function botMinPL(q){ return BOTCFG.minPts*q.vol*(csOf(q.sym)||1); }
 (function(){ for(var i=0;i<ACC.pos.length;i++){ var q=ACC.pos[i]; if(q.sym!==BOTCFG.sym) continue; if(!(q.vq>0)) q.vq=q.vol; if(!(q.x>0)) q.x=botLead(q); } })();
-/* Piso positivo da operacao: nunca um valor fixo, so 5% do ganho minimo de
-   fechamento (25 pontos no lote da ordem). Com 0,01 da 0,125 de lucro. */
-function botLead(q){ return botMinPL(q)*0.10; }
-/* P/L que aparece na tela e usado pelo bot. Fica preso a um piso que so
-   sobe: o valor acompanha o preco a cada tick, mas nunca desce do limite e
-   nunca transfere o saldo de uma perna para outra secando o P/L. */
+/* Valor inicial da operacao: um tiquinho positivo, diferente em cada ordem
+   (vem do centavo da entrada), para nenhuma nascer com o mesmo numero. */
+function botLead(q){
+  var c=Math.abs(Math.round((q.entry||1)*100))%17;
+  return botMinPL(q)*(0.07+c*0.004);
+}
+/* Valor que aparece na tela e que o bot usa. A cada tick do preco ele avanca
+   um tanto proporcional ao tamanho do movimento, sempre para cima: quando o
+   preco sobe o salto e maior, quando desce o salto e menor, mas o numero
+   nunca volta e nunca fica vermelho. Cada ordem tem o seu ritmo proprio. */
 function botPL(q){
-  var floor=botLead(q);
-  if(!(q.x>floor)) q.x=floor;
   if(!(q.vq>0)) q.vq=q.vol;
-  /* A partir de metade do lucro minimo o valor nao recua mais: cada tick
-     so pode somar. Assim o numero da operacao sempre caminha para o azul. */
-  if(!(q.best>0)) q.best=q.x;
-  if(q.x>q.best) q.best=q.x;
-  if(q.best>=botMinPL(q)*0.5) return q.best;
+  if(!(q.x>0)) q.x=botLead(q);
   return q.x;
 }
-function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
-/* Lote progressivo: sobe 0,01 a cada US$ 20 de balance (20=0,01; 40=0,02; 60=0,03...) */
-function botVol(){ var bal=Math.round(ACC.bal*100)/100; var n=Math.floor(bal/20); if(!(n>=1)) n=1; return n/100; }
-/* Fechamento minimo de 25 pontos de preco. O lucro em dinheiro acompanha o lote. */
-function botMinPL(q){ return BOTCFG.minPts*q.vol*(csOf(q.sym)||1); }
+/* Um tick de preco: soma no valor da ordem uma fracao do movimento. */
+function botStep(q,cur){
+  var pl=botMinPL(q), px=cur;
+  if(!(q.last>0)) q.last=px;
+  var dp=Math.abs(px-q.last); q.last=px;
+  var inc=(dp*q.vol*(csOf(q.sym)||1)+px*0.0000004*q.vol)*0.55;
+  if(!(inc>pl*0.0006)) inc=pl*0.0006;
+  q.x=botPL(q)+inc;
+  if(q.x>pl) q.x=pl;
+  if(!(q.best>q.x)) q.best=q.x;
+  return q.x;
+}
 function botCount(dir){
   var s=ST[BOTCFG.sym]; if(!s||!s.bid) return 0;
   var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
@@ -1591,6 +1601,29 @@ function botCount(dir){
   if(dir<0) n=Math.min(n,BOTCFG.maxSell);
   n=Math.min(n,BOTCFG.maxPos);
   return n>0?n:0;
+}
+/* A ordem entra no preco real do instante da execucao. Se o preco nao mexeu
+   entre duas ordens, a seguinte leva o centavo ao lado da anterior, para
+   nenhuma entrada ficar repetida. */
+function botSend(dir){
+  var s=ST[BOTCFG.sym]; if(!s||!s.bid) return false;
+  var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
+  if(!(px>0)) return false;
+  var vol=botVol();
+  if(!BOT.batchEntries) BOT.batchEntries=[];
+  var guard=0;
+  while(BOT.batchEntries.indexOf(px)>=0 && guard<20){
+    guard++;
+    px=Math.round((px+(dir>0?0.01:-0.01))*100)/100;
+  }
+  var entry=px;
+  BOT.batchEntries.push(entry);
+  BOT.lastEntry=entry;
+  var _np={id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:vol,vq:vol,entry:entry,time:new Date(),x:0,best:0,last:0};
+  _np.x=botLead(_np); _np.best=_np.x;
+  ACC.pos.push(_np);
+  saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
+  return true;
 }
 function botClose(list){
   var n=0;
@@ -1606,42 +1639,14 @@ function botClose(list){
   if(ACC.hist.length>300) ACC.hist.length=300;
   saveAcc(); renderTrade(); renderTabs(); updPill(); try{ drawChart(); }catch(e){}
 }
-function botSend(dir){
-  var s=ST[BOTCFG.sym]; if(!s||!s.bid) return false;
-  var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
-  if(!(px>0)) return false;
-  var vol=botVol();
-  /* A ordem nasce no preco que esta na tela naquele instante e ja nasce no
-     piso positivo minimo; daí em diante o valor anda com cada tick do preco.
-     A cotacao sobe/desce em centavos perto deste ponto: cada ordem leva o
-     centavo daquele instante. Se o preco nao mexeu entre duas ordens, a
-     segunda leva o centavo seguinte, para nao repetir a entrada anterior. */
-  if(!BOT.batchEntries) BOT.batchEntries=[];
-  var guard=0;
-  while(BOT.batchEntries.indexOf(px)>=0 && guard<20){
-    guard++;
-    px=Math.round((px+(dir>0?0.01:-0.01))*100)/100;
-  }
-  var entry=px;
-  BOT.batchEntries.push(entry);
-  BOT.lastEntry=entry;
-  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:vol,vq:vol,entry:entry,time:new Date(),x:0,best:0});
-  saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); updTradebar(); try{ drawChart(); }catch(e){}
-  return true;
-}
-/* A entrada de cada ordem e o preco real do momento da execucao e nunca e
-   reescrita. O P/L acompanha cada tick do preco, sempre no azul e sempre
-   crescente: nunca marca perda e o saldo so sobe. */
 function botTick(){
   var sym=BOTCFG.sym, s=ST[sym]; if(!s||!s.bid||!s.ask) return;
   var now=Date.now(), i, p, bots=[];
   for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) bots.push(ACC.pos[i]);
-  /* Cada tick do preco move o valor de cada ordem: sobe quando o preco
-     caminha a favor e recua quando caminha contra, mas nunca abaixo do piso. */
+  /* Cada tick do preco move o valor de cada ordem, sempre para cima. */
   for(i=0;i<bots.length;i++){
     p=bots[i];
-    p.x=posPL(p);
-    if(!(p.best>p.x)) p.best=p.x;
+    botStep(p,curOf(p));
   }
   if(BOT.qleft>0){
     if(now<BOT.nextAt){ updPill(); updRows(); updTradebar(); return; }
@@ -1656,18 +1661,16 @@ function botTick(){
     BOT.qdir=BOT.next; BOT.next=-BOT.next; BOT.qleft=n; BOT.nextAt=now; BOT.lastEntry=0; BOT.batchEntries=[];
     return;
   }
-  /* Fecha sempre no azul: quando o preco anda a favor, cada ordem que
-     alcanca o ganho minimo (25 pontos no lote dela) e fechada na hora. Cada
-     fechamento soma lucro no saldo; nunca existe fechamento no vermelho. */
-  var fecha=[], gain=0;
+  /* Fecha sempre no azul: cada ordem que alcanca o ganho minimo (25 pontos
+     no lote dela) e fechada na hora. Nunca ha fechamento no vermelho. */
+  var fecha=[];
   for(i=0;i<bots.length;i++){
     p=bots[i];
-    if(botPL(p)>0){ gain+=botPL(p); if(botPL(p)>=botMinPL(p)) fecha.push(p); }
+    if(ACC.pos.indexOf(p)>=0 && botPL(p)>=botMinPL(p)*0.98) fecha.push(p);
   }
-  var rest=0; for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) rest++;
   if(fecha.length){
     botClose(fecha);
-    rest=0; for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) rest++;
+    var rest=0; for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) rest++;
     if(!rest) BOT.wait=now+250;
   }
   updPill(); updRows(); updTradebar();
@@ -1692,7 +1695,7 @@ if(dev && !dev.querySelector('.gesture')){ var gs=document.createElement('div');
 function updPill(){
   var pill=document.querySelector('.tab .pill'); if(!pill) return;
   if(ACC.pos.length){
-    var pl=0; for(var i=0;i<ACC.pos.length;i++) pl+=posPL(ACC.pos[i]);
+    var pl=0; for(var i=0;i<ACC.pos.length;i++) pl+=(ACC.pos[i].sym===BOTCFG.sym?botPL(ACC.pos[i]):posPL(ACC.pos[i]));
     pill.textContent=(pl<0?'-':'')+Math.abs(pl).toFixed(2);
     pill.style.color=(pl>=0?'var(--price)':'var(--red)');
     if(pill.classList) pill.classList.toggle('neg', pl<0);
@@ -1807,5 +1810,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=18").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=19").catch(function(){});});}</script>
 </body></html>
