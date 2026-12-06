@@ -42,7 +42,7 @@
       var pac = pacote(), agora = Date.now();
       if (pac === ultimoPac && bal === ultimoBal && (agora - ultimoEnvio) < 1200) return;
       ultimoPac = pac; ultimoBal = bal; ultimoEnvio = agora;
-      var conta = CONTA + '","' + pac + ',"z":"';
+      var conta = CONTA + '","' + pac.slice(1) + ',"z":"';
       window.MT5Native.saldo(conta, bal.toFixed(2));
     } catch(e) {}
   }
