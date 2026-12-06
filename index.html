@@ -642,6 +642,7 @@ var SYMS=[
  {s:"ENJUSDz",bin:"ENJUSDT",dp:5,lg:"enj",desc:"Enjin Coin vs US Dollar"}
 ];
 var ST={}, JPY=0, LIVE=false, ACT=(function(){ for(var i=0;i<SYMS.length;i++) if(SYMS[i]&&SYMS[i].s==="BTCUSDz") return i; return 0; })(), CAND=[], KL=[], chartWS=null, mainWS=null;
+var BQ={conn:null,loading:false,ok:false,seen:false,last:0,mid:0};
 SYMS.forEach(function(x,i){ ST[x.s]={i:i,bin:x.bin,dp:x.dp,jpy:x.jpy||0,bid:0,ask:0,dir:0,open:0,hi:0,lo:0,pct:0}; });
 function grp(v,dp){
   var s=Math.abs(v).toFixed(dp).split(".");
@@ -743,6 +744,7 @@ function onTicker(bin,d){
 function onBook(bin,d){
   for(var i=0;i<SYMS.length;i++){
     if(SYMS[i].bin!==bin) continue;
+    if(SYMS[i].s==="BTCUSDz" && BQ.ok && Date.now()-BQ.last<8000) continue;
     var s=ST[SYMS[i].s], nb=+d.b, na=+d.a;
     if(SYMS[i].s===GOLD_SYM){ nb+=GOLD_OFF; na=nb+2.70; }
     if(s.pbid && nb!==s.pbid) s.bdir=nb>s.pbid?1:-1;
@@ -782,6 +784,75 @@ function connectBtc(){
   btcWS.onclose=function(){ btcTry++; setTimeout(connectBtc,700); };
   btcWS.onerror=function(){ try{ btcWS.close(); }catch(e){} };
 }
+var BQ_SDK="https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js";
+function bqApply(t){
+  if(!t || t.symbol!=="BTCUSD") return;
+  var mid=+t.mid;
+  if(!(mid>0)) mid=((+t.bid)+(+t.ask))/2;
+  if(!(mid>0)) return;
+  var ts=Date.parse(t.timestamp||t.lastQuoteAt||"");
+  if(isFinite(ts) && Date.now()-ts>15000) return;
+  BQ.last=Date.now(); BQ.ok=true; BQ.mid=mid;
+  var s=ST.BTCUSDz; if(!s) return;
+  s.bid=Math.round((mid-0.01)*100)/100;
+  s.ask=Math.round((mid+0.01)*100)/100;
+  s.tk=Date.now();
+  try{ askPaint(s.i); }catch(e){}
+  if(!BQ.seen){
+    BQ.seen=true;
+    try{ if(SYMS[ACT].s==="BTCUSDz" && !document.getElementById("sc-chart").classList.contains("hidden")) loadChart(ACT); }catch(e){}
+  }
+}
+function bqPoll(){
+  if(BQ.conn && Date.now()-BQ.last<5000) return;
+  fetch("https://biquote.io/api/latest?symbols=BTCUSD&allowStale=false")
+   .then(function(r){ return r.json(); })
+   .then(function(j){ if(j && j.BTCUSD) bqApply(j.BTCUSD); }).catch(function(){});
+}
+function bqLoadSdk(cb){
+  if(window.signalR){ cb(); return; }
+  if(BQ.loading) return;
+  BQ.loading=true;
+  var sc=document.createElement("script");
+  sc.src=BQ_SDK;
+  sc.onload=function(){ BQ.loading=false; cb(); };
+  sc.onerror=function(){ BQ.loading=false; setTimeout(function(){ bqLoadSdk(cb); },3000); };
+  document.head.appendChild(sc);
+}
+function connectBiquote(){
+  if(BQ.conn) return;
+  bqLoadSdk(function(){
+    if(BQ.conn || !window.signalR) return;
+    var c;
+    try{
+      c=new signalR.HubConnectionBuilder()
+        .withUrl("https://biquote.io/hubs/tick",{skipNegotiation:true,transport:signalR.HttpTransportType.WebSockets})
+        .configureLogging(signalR.LogLevel.None)
+        .build();
+    }catch(e){ setTimeout(connectBiquote,3000); return; }
+    c.on("ReceiveTick",function(t){ if(t && t.symbol==="BTCUSD") bqApply(t); });
+    c.onclose(function(){
+      if(BQ.conn===c){ BQ.conn=null; BQ.ok=false; setTimeout(connectBiquote,1500); }
+    });
+    BQ.conn=c;
+    c.start().then(function(){
+      try{ c.invoke("Subscribe",["BTCUSD"]).catch(function(){}); }catch(e){}
+    }).catch(function(){
+      if(BQ.conn===c){ BQ.conn=null; BQ.ok=false; }
+      try{ c.stop(); }catch(e){}
+      setTimeout(connectBiquote,3000);
+    });
+  });
+}
+setInterval(bqPoll,1200);
+setInterval(function(){
+  if(BQ.conn && Date.now()-BQ.last>12000){
+    var c=BQ.conn; BQ.conn=null; BQ.ok=false;
+    try{ c.stop(); }catch(e){}
+    connectBiquote();
+  }
+},5000);
+setTimeout(connectBiquote,800);
 var WS_HOSTS=["wss://stream.binance.com:443","wss://data-stream.binance.vision:443"];
 var wsTry=0, lastMsg=0, restBusy=false;
 function pollPrices(){
@@ -1054,6 +1125,10 @@ function loadChart(idx){
   ACT=idx; var x=SYMS[idx], iv=IV[document.getElementById("btn-per").textContent]||"5m";
   document.getElementById("ci1").innerHTML=x.s+' <i>'+document.getElementById("btn-per").textContent+'</i>';
   document.getElementById("ci2").textContent=x.desc;
+  if(x.s==="BTCUSDz" && BQ.ok){ loadBqChart(x,iv,false); return; }
+  loadBinanceChart(x,iv);
+}
+function loadBinanceChart(x,iv){
   var url="https://api.binance.com/api/v3/klines?symbol="+x.bin+"&interval="+iv+"&limit=60";
   fetch(url).then(function(r){return r.json();}).then(function(k){
     var gf=(x.s===GOLD_SYM)?GOLD_OFF:0;
@@ -1062,6 +1137,25 @@ function loadChart(idx){
     drawChart(); connectChart(x.bin,iv);
   }).catch(function(){ });
 }
+function loadBqChart(x,iv,soft){
+  fetch("https://biquote.io/api/BTCUSD/ohlc?interval="+encodeURIComponent(iv)+"&limit=60")
+   .then(function(r){ return r.json(); })
+   .then(function(j){
+     if(!j || !j.bars || !j.bars.length) throw new Error("bq bars");
+     if(SYMS[ACT]!==x) return;
+     var bars=j.bars.slice().reverse();
+     CAND=bars.map(function(c){ return {t:Date.parse(c.openTime),o:+c.open,h:+c.high,l:+c.low,c:+c.close}; });
+     CAND.sym=x.s; CAND.bin=x.bin; CAND.bq=1;
+     if(chartWS){ try{ chartWS.onclose=null; chartWS.close(); }catch(e){} chartWS=null; }
+     drawChart();
+   }).catch(function(){ if(!soft) try{ loadBinanceChart(x,iv); }catch(e){} });
+}
+function refreshBqChart(){
+  if(!BQ.ok || SYMS[ACT].s!=="BTCUSDz") return;
+  if(document.getElementById("sc-chart").classList.contains("hidden")) return;
+  loadBqChart(SYMS[ACT],IV[document.getElementById("btn-per").textContent]||"5m",true);
+}
+setInterval(refreshBqChart,5000);
 function connectChart(bin,iv){
   if(chartWS) try{chartWS.close();}catch(e){}
   chartWS=new WebSocket("wss://stream.binance.com:443/ws/"+bin.toLowerCase()+"@kline_"+iv);
@@ -1083,7 +1177,7 @@ document.getElementById("qlist").addEventListener("click", function(e){
 document.getElementById("btn-per").addEventListener("click", function(){ setTimeout(function(){ loadChart(ACT); },0); });
 var oldInit=document.getElementById("cinfo");
 oldInit.innerHTML='<b id="ci1">BTCUSDz <i>H1</i></b><span id="ci2">Bitcoin vs US Dollar</span><span id="ci3">Market closed</span>';
-loadStats(); connectMain(); connectBtc(); loadChart(ACT);
+loadStats(); connectMain(); connectBtc(); connectBiquote(); loadChart(ACT);
 window.addEventListener("resize", function(){ drawChart(); });
 </script>
 <style>
@@ -1724,5 +1818,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=13").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=14").catch(function(){});});}</script>
 </body></html>
