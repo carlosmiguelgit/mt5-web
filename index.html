@@ -244,7 +244,7 @@ document.addEventListener("click",function(e){
     <div class="acmeta">Access Point #1, Hedge</div>
     <div class="acfoot">
       <span class="acq" data-i="qr"></span>
-      <span class="acbal">0.00<em>USD</em></span>
+      <span class="acbal" id="accbal">20.00<em>USD</em></span>
       <span class="acq" data-i="bell"></span>
     </div>
   </div>
@@ -313,9 +313,9 @@ document.addEventListener("click",function(e){
 .tacts .tcl{background:#e5484d}
 .tacts .tmod{background:#2c2f34}
 
-.tradetitle{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;margin-left:6px}
-.tradetitle .hdr-t{font-size:19px;font-weight:700}
-.tsub{font:600 12.5px RobotoCD,"Arial Narrow",Roboto,sans-serif;margin-top:1px}
+.tradetitle{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;margin-left:0}
+.tradetitle .hdr-t{font-size:14px;font-weight:700;margin-left:0;color:#e6e7e9}
+.tsub{font:700 20px RobotoCD,"Arial Narrow",Roboto,sans-serif;margin-top:0;line-height:1.15;font-variant-numeric:tabular-nums}
 .sectbar{background:#26262a;color:#e6e7e9;font:600 14px RobotoCD,"Arial Narrow",Roboto,sans-serif;padding:7px 12px;display:flex;align-items:center}
 .sectbar i{font-style:normal;margin-left:auto;letter-spacing:1px;color:#b9bdc2}
 .trow{display:flex;align-items:center;padding:9px 12px 10px;border-bottom:1px solid #202023;background:#000}
@@ -1070,7 +1070,7 @@ function renderTrade(){
   h+='<div class="hdr-a"><button class="ico" id="tr-wallet" data-i="wallet"></button><button class="ico" id="tr-arrows" data-i="arrows"></button><button class="ico" id="tr-new" data-i="neworder"></button></div></div>';
   h+='<div style="padding:4px 12px 8px">';
   [["Balance:",ACC.bal,"tpv-bal"],["Equity:",cap,"tpv-eq"],["Margin:",marg,"tpv-mar"],["Free margin:",mfree,"tpv-free"],["Margin level (%):",niv,"tpv-lvl"]].forEach(function(r){
-    h+='<div style="display:flex;align-items:baseline;font-size:15px;padding:6px 0"><span>'+r[0]+'</span><span style="flex:1;border-bottom:1px dotted #4a4d52;margin:0 7px 4px"></span><b id="'+r[2]+'" style="font-size:15px;font-weight:700">'+fnum(r[1],2)+'</b></div>';
+    h+='<div style="display:flex;align-items:baseline;font-size:15px;padding:6px 0;font-weight:700"><span>'+r[0]+'</span><span style="flex:1;border-bottom:2px dotted #5b5f66;margin:0 8px 1px"></span><b id="'+r[2]+'" style="font-size:15px;font-weight:700">'+fnum(r[1],2)+'</b></div>';
   });
   h+='</div>';
   h+='<div class="sectbar">Positions<i>&#8943;</i></div>';
@@ -1205,7 +1205,7 @@ function renderTabs(){
   var rows=[["Profit:",lucro],["Deposit",ACC.dep],["Swap:",ACC.swap],["Commission:",ACC.comm],["Balance:",ACC.bal]];
   for(i=0;i<rows.length;i++){ var r=rows[i];
     var col=(r[0]==="Profit:")?(lucro>=0?"#3d7dff":"#ff5a5e"):"#fff";
-    h+='<div style="display:flex;align-items:baseline;font-size:14.5px;padding:5px 0;font-weight:700"><span>'+r[0]+'</span><span style="flex:1;border-bottom:1px dotted #4a4d52;margin:0 7px 4px"></span><span style="color:'+col+'">'+fnum(r[1],2)+'</span></div>';
+    h+='<div style="display:flex;align-items:baseline;font-size:14.5px;padding:5px 0;font-weight:700"><span>'+r[0]+'</span><span style="flex:1;border-bottom:2px dotted #5b5f66;margin:0 8px 1px"></span><span style="color:'+col+'">'+fnum(r[1],2)+'</span></div>';
   }
   h+='</div>';
   h+='<div style="flex:1;overflow-y:auto" id="hbody">';
@@ -1267,11 +1267,12 @@ try{ localStorage.setItem("mt5bot2",JSON.stringify(BOTCFG)); }catch(e){}
 var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastPx:0,forceAt:0,lt:"",stallAt:0};
 function botFloating(){ var f=0; for(var i=0;i<ACC.pos.length;i++) f+=posPL(ACC.pos[i]); return f; }
 function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
-function botDist(){ var cs=csOf(BOTCFG.sym)||1; return BOTCFG.tp/(BOTCFG.vol*cs); }
+function botVol(){ return ACC.bal>=40?0.02:0.01; }
+function botDist(){ var cs=csOf(BOTCFG.sym)||1; return BOTCFG.tp/(botVol()*cs); }
 function botCount(dir){
   var s=ST[BOTCFG.sym]; if(!s||!s.bid) return 0;
   var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
-  var mper=px*BOTCFG.vol*csOf(BOTCFG.sym)*BOTCFG.margPct; if(!(mper>0)) return 0;
+  var mper=px*botVol()*csOf(BOTCFG.sym)*BOTCFG.margPct; if(!(mper>0)) return 0;
   var mrg=0; for(var i=0;i<ACC.pos.length;i++) mrg+=botMargem(ACC.pos[i]);
   var n=Math.floor((ACC.bal+botFloating()-mrg)/mper);
   if(!isFinite(n)) n=0;
@@ -1297,7 +1298,7 @@ function botSend(dir){
   var s=ST[BOTCFG.sym]; if(!s||!s.bid) return false;
   var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
   if(!(px>0)) return false;
-  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:BOTCFG.vol,entry:px,time:new Date(),pw:0,nz:0,plv:-(Math.random()*0.05)});
+  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:botVol(),entry:px,time:new Date(),pw:0,nz:0,plv:-(Math.random()*0.05)});
   saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
   return true;
 }
@@ -1368,9 +1369,11 @@ function botTick(){
   } else { updPill(); updRows(); updTradebar(); }
 }
 try{ if(!localStorage.getItem("mt5real1")){ localStorage.removeItem("mt5acc4"); localStorage.removeItem("mt5acc5"); localStorage.setItem("mt5real1","1"); } }catch(e){}
-if(loadAcc()){ HBASE=ACC.dep||0; renderTrade(); renderTabs(); }
-else { ACC.bal=20; ACC.dep=20; ACC.pos=[]; ACC.hist=[]; HBASE=20; saveAcc(); renderTrade(); renderTabs(); }
-setTimeout(function(){ try{ botTick(); }catch(e){} },1500);
+/* Cada abertura do app comeca do zero: 20,00 de balance, sem historico, e o bot ja inicia */
+ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=[]; HBASE=20;
+try{ localStorage.removeItem(LSKEY); }catch(e){}
+saveAcc(); renderTrade(); renderTabs(); updPill(); updRows();
+setTimeout(function(){ try{ botTick(); }catch(e){} },600);
 setInterval(function(){ try{ botTick(); }catch(e){} },110);
 if(!document.getElementById("sc-chart").classList.contains("hidden")){
   var _ct=document.getElementById("ci1")?document.getElementById("ci1").textContent:"";
@@ -1401,6 +1404,7 @@ function updRows(){
   var c=document.getElementById('accCapital'), m=document.getElementById('accMargemDisponvel');
   if(c) c.textContent=fnum(ACC.bal+fl,2);
   if(m) m.textContent=fnum(ACC.bal+fl,2);
+  var ab2=document.getElementById('accbal'); if(ab2) ab2.innerHTML=fnum(ACC.bal,2)+'<em>USD</em>';
   if(document.getElementById('sc-trade')){
     var mrg=0;
     for(var j2=0;j2<ACC.pos.length;j2++){ var q2=ACC.pos[j2]; mrg+=q2.vol*csOf(q2.sym)*q2.entry*0.0025; }
