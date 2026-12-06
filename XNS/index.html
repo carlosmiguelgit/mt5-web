@@ -8,6 +8,7 @@
 <link rel="icon" href="exassets/icon/exness.png">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="ex.css">
+<link rel="stylesheet" href="pin.css?v=2">
 </head>
 <body>
 <div id="splash">
@@ -93,9 +94,33 @@
   <button class="nv"><svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.6 17.4a4.7 4.7 0 0 1 8.8 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Perfil</span></button>
 </nav>
 
+<div id="pin" aria-hidden="true">
+  <img class="pinlogo" src="exassets/pin/logo.png" alt="exness">
+  <h2 class="pintitle">Digite o PIN para continuar</h2>
+  <div class="pindots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="pinkeys">
+    <button class="pk" data-d="1">1</button>
+    <button class="pk" data-d="2">2</button>
+    <button class="pk" data-d="3">3</button>
+    <button class="pk" data-d="4">4</button>
+    <button class="pk" data-d="5">5</button>
+    <button class="pk" data-d="6">6</button>
+    <button class="pk" data-d="7">7</button>
+    <button class="pk" data-d="8">8</button>
+    <button class="pk" data-d="9">9</button>
+    <button class="pk" data-d="0">0</button>
+    <button class="pk bk" aria-label="Apagar"><img src="exassets/pin/backspace.png" alt=""></button>
+  </div>
+  <div class="pinfoot">
+    <div class="a">Ignorar o PIN: 10 minutos</div>
+    <div class="b">Esqueceu o PIN?</div>
+  </div>
+</div>
+
 <script src="vive.js"></script>
 <script src="ponte.js?v=4"></script>
 <script src="splash.js"></script>
 <script src="ex.js"></script>
+<script src="pin.js?v=2"></script>
 </body>
 </html>
