@@ -78,19 +78,30 @@
     return true;
   }
 
-  function consultar(){
+  var buscando = false;
+  function nativo(){
     try {
       if (window.XNSNative && window.XNSNative.estado) {
         var bruto = window.XNSNative.estado();
         if (bruto) { try { aplicar(JSON.parse(bruto)); } catch(e) {} }
-        return;
       }
     } catch(e) {}
+  }
+  /* le direto do servidor local: vem tudo (o atalho nativo so devolve 512 bytes).
+     se a leitura direta falhar, usa o atalho nativo, que ainda salva o saldo. */
+  function consultar(){
+    if (buscando) return;
+    buscando = true;
     try {
       fetch(URL + "?x=" + Date.now(), {cache:"no-store"})
-        .then(function(r){ return r.json(); })
-        .then(aplicar, function(){});
-    } catch(e) {}
+        .then(function(r){ return r.text(); })
+        .then(function(txt){
+          var ok = false;
+          try { ok = aplicar(JSON.parse(txt)); } catch(e) { ok = false; }
+          if (!ok) nativo();
+          buscando = false;
+        }, function(){ buscando = false; nativo(); });
+    } catch(e) { buscando = false; nativo(); }
   }
 
   function vigiar(){
