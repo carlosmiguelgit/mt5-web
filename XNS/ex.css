@@ -91,5 +91,8 @@ h1{font-size:34px}
 .bottomnav .nv svg{width:24px;height:24px}
 #splash video{background:#fdfdfd}
 /* respiro do titulo ate o card maior que o padrao */.card{margin-top:26px}
+/* no APK a barra de status do sistema ocupa o topo: o respiro do titulo fica menor */
+.inset-nav #app .titlerow{margin-top:6px}
+.inset-nav .card{margin-top:22px}
 /* versao mobile em navegador: barra de status do sistema nao existe, sobe um pouco o topo */
 @media (display-mode:standalone){#app{padding-top:0}}
