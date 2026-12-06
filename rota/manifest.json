@@ -1,0 +1,17 @@
+{
+  "name": "Contas",
+  "short_name": "Contas",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f9f9",
+  "theme_color": "#f8f9f9",
+  "icons": [
+    {
+      "src": "exassets/icon/exness.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
