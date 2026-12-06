@@ -93,6 +93,8 @@ h1{font-size:34px}
 .bottomnav .nv{font-size:10.5px;letter-spacing:-.2px;gap:7px}
 .bottomnav .nv svg{width:24px;height:24px}
 #splash video,#splash img{background:#fdfdfd}
+/* saldo parado (MT5 fechado): so perde o brilho, o numero fica */
+#acctBal.frio{opacity:.55}
 /* respiro do titulo ate o card maior que o padrao */.card{margin-top:26px}
 /* no APK a barra de status do sistema ocupa o topo: o respiro do titulo fica menor (vale sempre) */
 .titlerow{margin-top:6px}
