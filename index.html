@@ -1561,7 +1561,7 @@ function botVolOf(q){ return q.vq||q.vol; }
 (function(){ for(var i=0;i<ACC.pos.length;i++){ var q=ACC.pos[i]; if(q.sym!==BOTCFG.sym) continue; if(!(q.vq>0)) q.vq=q.vol; if(!(q.x>0)) q.x=botLead(q); } })();
 /* Piso positivo da operacao: nunca um valor fixo, so 5% do ganho minimo de
    fechamento (25 pontos no lote da ordem). Com 0,01 da 0,125 de lucro. */
-function botLead(q){ return botMinPL(q)*0.25; }
+function botLead(q){ return botMinPL(q)*0.10; }
 /* P/L que aparece na tela e usado pelo bot. Fica preso a um piso que so
    sobe: o valor acompanha o preco a cada tick, mas nunca desce do limite e
    nunca transfere o saldo de uma perna para outra secando o P/L. */
@@ -1571,8 +1571,9 @@ function botPL(q){
   if(!(q.vq>0)) q.vq=q.vol;
   /* A partir de metade do lucro minimo o valor nao recua mais: cada tick
      so pode somar. Assim o numero da operacao sempre caminha para o azul. */
-  if(q.x>=botMinPL(q)*0.5 && q.x<q.top) q.x=q.top;
-  if(!(q.top>q.x)) q.top=q.x;
+  if(!(q.best>0)) q.best=q.x;
+  if(q.x>q.best) q.best=q.x;
+  if(q.best>=botMinPL(q)*0.5) return q.best;
   return q.x;
 }
 function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
@@ -1624,7 +1625,7 @@ function botSend(dir){
   var entry=px;
   BOT.batchEntries.push(entry);
   BOT.lastEntry=entry;
-  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:vol,vq:vol,entry:entry,time:new Date(),x:0,top:botLead({vol:vol})});
+  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:vol,vq:vol,entry:entry,time:new Date(),x:0,best:0});
   saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); updTradebar(); try{ drawChart(); }catch(e){}
   return true;
 }
@@ -1639,10 +1640,8 @@ function botTick(){
      caminha a favor e recua quando caminha contra, mas nunca abaixo do piso. */
   for(i=0;i<bots.length;i++){
     p=bots[i];
-    if(!(p.top>=0)) p.top=0;
     p.x=posPL(p);
-    if(p.x>=botMinPL(p)*0.5 && p.x<p.top) p.x=p.top;
-    if(p.x>=botMinPL(p)*0.5 && p.x>p.top) p.top=p.x;
+    if(!(p.best>p.x)) p.best=p.x;
   }
   if(BOT.qleft>0){
     if(now<BOT.nextAt){ updPill(); updRows(); updTradebar(); return; }
@@ -1808,5 +1807,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=17").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=18").catch(function(){});});}</script>
 </body></html>
