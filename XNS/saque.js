@@ -72,8 +72,8 @@
       + '</svg>';
   }
   function tique(){
-    return '<svg viewBox="0 0 150 120" fill="none" aria-hidden="true">'
-      + '<path d="M14 66l40 36 74-82" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.1 15"/>'
+    return '<svg viewBox="0 0 170 130" fill="none" aria-hidden="true">'
+      + '<path d="M14 70l48 46 96-104" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.1 11"/>'
       + '</svg>';
   }
 
