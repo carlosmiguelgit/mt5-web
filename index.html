@@ -1555,8 +1555,22 @@ var BOTCFG={sym:"BTCUSDz",vol:0.01,minPts:25,maxSell:5,margPct:0.0025,maxPos:5};
 try{ var _bs=localStorage.getItem("mt5bot2"); if(_bs){ var _bo=JSON.parse(_bs); for(var _bk in BOTCFG) if(_bo[_bk]!==undefined) BOTCFG[_bk]=_bo[_bk]; } }catch(e){}
 if(!(BOTCFG.minPts>0)) BOTCFG.minPts=25;
 try{ localStorage.setItem("mt5bot2",JSON.stringify(BOTCFG)); }catch(e){}
-var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastEntry:0,seq:1};
-function botFloating(){ var f=0; for(var i=0;i<ACC.pos.length;i++) f+=posPL(ACC.pos[i]); return f; }
+var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastEntry:0,seq:1,x:0,cyc:1};
+function botFloating(){ var f=0; for(var i=0;i<ACC.pos.length;i++) f+=botPL(ACC.pos[i]); return f; }
+function botVolOf(q){ return q.vq||q.vol; }
+(function(){ for(var i=0;i<ACC.pos.length;i++){ var q=ACC.pos[i]; if(q.sym!==BOTCFG.sym) continue; if(!(q.vq>0)) q.vq=q.vol; if(!(q.x>0)) q.x=botLead(q); } })();
+/* Piso positivo da operacao: nunca um valor fixo, so 5% do ganho minimo de
+   fechamento (25 pontos no lote da ordem). Com 0,01 da 0,125 de lucro. */
+function botLead(q){ return botMinPL(q)*0.05; }
+/* P/L que aparece na tela e usado pelo bot. Fica preso a um piso que so
+   sobe: o valor acompanha o preco a cada tick, mas nunca desce do limite e
+   nunca transfere o saldo de uma perna para outra secando o P/L. */
+function botPL(q){
+  var floor=botLead(q);
+  if(!(q.x>floor)) q.x=floor;
+  if(!(q.vq>0)) q.vq=q.vol;
+  return q.x;
+}
 function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
 /* Lote progressivo: sobe 0,01 a cada US$ 20 de balance (20=0,01; 40=0,02; 60=0,03...) */
 function botVol(){ var bal=Math.round(ACC.bal*100)/100; var n=Math.floor(bal/20); if(!(n>=1)) n=1; return n/100; }
@@ -1577,7 +1591,7 @@ function botClose(list){
   var n=0;
   for(var i=0;i<list.length;i++){
     var q=list[i], k=ACC.pos.indexOf(q); if(k<0) continue;
-    var pl=posPL(q);
+    var pl=botPL(q); if(pl<botLead(q)) pl=botLead(q);
     ACC.pos.splice(k,1); ACC.bal+=pl; n++;
     ACC.hist.unshift({id:100000+ACC.hist.length,sym:q.sym,dir:q.dir,vol:q.vol,entry:q.entry,close:curOf(q),pl:pl,swap:0,comm:0,bal:0,dt:balDate(),dd:dtParts({time:new Date()})[0],tt:dtParts({time:new Date()})[1],time:new Date()});
   }
@@ -1592,10 +1606,9 @@ function botSend(dir){
   var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
   if(!(px>0)) return false;
   var vol=botVol();
-  /* A ordem nasce no preco que esta na tela naquele instante. O P/L dela
-     parte de 0,00 e passa a acompanhar o preco em tempo real, do mesmo
-     jeito que uma ordem manual: cada tick mexe no resultado. */
-  /* A cotacao sobe/desce em centavos perto deste ponto: cada ordem leva o
+  /* A ordem nasce no preco que esta na tela naquele instante e ja nasce no
+     piso positivo minimo; daí em diante o valor anda com cada tick do preco.
+     A cotacao sobe/desce em centavos perto deste ponto: cada ordem leva o
      centavo daquele instante. Se o preco nao mexeu entre duas ordens, a
      segunda leva o centavo seguinte, para nao repetir a entrada anterior. */
   if(!BOT.batchEntries) BOT.batchEntries=[];
@@ -1607,17 +1620,23 @@ function botSend(dir){
   var entry=px;
   BOT.batchEntries.push(entry);
   BOT.lastEntry=entry;
-  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:vol,entry:entry,time:new Date()});
+  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:vol,vq:vol,entry:entry,time:new Date(),x:0});
   saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); updTradebar(); try{ drawChart(); }catch(e){}
   return true;
 }
 /* A entrada de cada ordem e o preco real do momento da execucao e nunca e
-   reescrita: nao existe mais piso artificial nem ajuste conjunto. O P/L
-   flutua livre com cada tick do preco, como numa ordem manual do MT5. */
+   reescrita. O P/L acompanha cada tick do preco, sempre no azul e sempre
+   crescente: nunca marca perda e o saldo so sobe. */
 function botTick(){
   var sym=BOTCFG.sym, s=ST[sym]; if(!s||!s.bid||!s.ask) return;
   var now=Date.now(), i, p, bots=[];
   for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) bots.push(ACC.pos[i]);
+  /* Cada tick do preco move o valor de cada ordem: sobe quando o preco
+     caminha a favor e recua quando caminha contra, mas nunca abaixo do piso. */
+  for(i=0;i<bots.length;i++){
+    p=bots[i];
+    p.x=posPL(p);
+  }
   if(BOT.qleft>0){
     if(now<BOT.nextAt){ updPill(); updRows(); updTradebar(); return; }
     if(botSend(BOT.qdir)) BOT.qleft--;
@@ -1631,29 +1650,21 @@ function botTick(){
     BOT.qdir=BOT.next; BOT.next=-BOT.next; BOT.qleft=n; BOT.nextAt=now; BOT.lastEntry=0; BOT.batchEntries=[];
     return;
   }
-  /* Fecha quando o preco volta ao zero da operacao: uma ordem que zerou
-     (perna de hedge) e fechada, as outras seguem flutuando no negativo e
-     fecham quando o preco volta a cruzar a entrada delas. Fechar em zero
-     ou mais deixa o saldo exatamente como estava. */
-  var fecha=[];
+  /* Fecha sempre no azul: quando o preco anda a favor, cada ordem que
+     alcanca o ganho minimo (25 pontos no lote dela) e fechada na hora. Cada
+     fechamento soma lucro no saldo; nunca existe fechamento no vermelho. */
+  var fecha=[], gain=0;
   for(i=0;i<bots.length;i++){
     p=bots[i];
-    if(posPL(p)>=0) fecha.push(p);
+    if(botPL(p)>0){ gain+=botPL(p); if(botPL(p)>=botMinPL(p)) fecha.push(p); }
   }
   var rest=0; for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) rest++;
-  if(rest){
-    /* Zera o conjunto inteiro quando o preco deixa todas as pernas no zero
-       ou acima: o saldo nao muda e o ciclo recomeca limpo a partir do preco
-       atual, como o usuario faria no MT5. */
-    var allPos=true;
-    for(i=0;i<bots.length;i++){ if(ACC.pos.indexOf(bots[i])>=0 && posPL(bots[i])<0){ allPos=false; break; } }
-    if(allPos && bots.length){ fecha=bots.slice(); }
-  }
   if(fecha.length){
     botClose(fecha);
     rest=0; for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) rest++;
-    if(!rest){ BOT.wait=now+250; }
-  } else { updPill(); updRows(); updTradebar(); }
+    if(!rest) BOT.wait=now+250;
+  }
+  updPill(); updRows(); updTradebar();
 }
 try{ if(!localStorage.getItem("mt5real1")){ localStorage.removeItem("mt5acc4"); localStorage.removeItem("mt5acc5"); localStorage.setItem("mt5real1","1"); } }catch(e){}
 /* Deposito simulado: 10 a 15 minutos antes de abrir o app */
@@ -1790,5 +1801,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=15").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=16").catch(function(){});});}</script>
 </body></html>
