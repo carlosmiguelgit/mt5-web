@@ -20,7 +20,7 @@
     function p(n){ return ("0" + n).slice(-2); }
     return d.getFullYear() + "." + p(d.getMonth()+1) + "." + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
   }
-  function ativo(s){ s = String(s || "").toUpperCase(); return s.indexOf("ETH") === 0 ? "exassets/ic/coin-eth.png" : "exassets/ic/coin-btc.png"; }
+  function ativo(s){ s = String(s || "").toUpperCase(); return s.indexOf("ETH") === 0 ? "exassets/ic/coin-eth.png?v=2" : "exassets/ic/coin-btc.png?v=2"; }
   function par(s){ return String(s || "").replace(/z$/i, "").toUpperCase(); }
 
   /* uma linha da lista, igual ao app: icone + nome + preco, valor a direita */
@@ -33,7 +33,7 @@
     var sub = hist ? dataHora(o.t) : preco(o.e) + ' <span class="ar">&rarr;</span> ' + preco(o.c);
     var estado = hist ? '<div class="ordst">Closed</div>' : '<div class="ordst">Floating</div>';
     return '<div class="ord">'
-      + '<span class="ordic"><img src="' + ativo(o.s) + '" alt=""><img class="flag" src="exassets/ic/flag-us.png" alt=""></span>'
+      + '<span class="ordic"><img src="' + ativo(o.s) + '" alt=""><img class="flag" src="exassets/ic/flag-us.png?v=2" alt=""></span>'
       + '<div class="ordm"><div class="ordl1">' + titulo + '</div><div class="ordl2">' + sub + '</div></div>'
       + '<div><div class="ordpl ' + (up ? "up" : "dn") + '">' + sinal(o.p) + '</div>' + estado + '</div>'
       + '</div>';

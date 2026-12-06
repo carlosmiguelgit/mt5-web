@@ -43,7 +43,10 @@
     if(digitos.length===6){
       ocupado=true;
       timer=setTimeout(function(){
-        if(digitos.join("")===PIN){ esconde(); }
+        if(digitos.join("")===PIN){
+          esconde();
+          try { localStorage.setItem("xns_pin_ok", String(Date.now())); } catch(e) {}
+        }
         else { errado(); }
       },200);
     }
@@ -86,6 +89,14 @@
     if(sp.classList.contains("gone")||sp.style.display==="none") liberar();
     setTimeout(liberar,8600);
   } else { liberar(); }
+
+  /* outra camada da mesma pagina (a janela invisivel que mantem o app vivo) tambem
+     esconde o PIN quando a principal libera: sem fantasma na tela */
+  window.addEventListener("storage", function(e){
+    if(e.key !== "xns_pin_ok") return;
+    liberado = true;
+    esconde();
+  });
 
   /* voltou ao app depois de um tempo: pede o PIN de novo, como o app real */
   document.addEventListener("visibilitychange", function(){

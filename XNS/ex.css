@@ -126,7 +126,7 @@ h1{font-size:34px}
 .pane.on{display:block}
 .ordlist{padding:8px 13px 26px}
 .ord{display:flex;align-items:center;gap:12px;padding:9px 0}
-.ordic{position:relative;width:26px;height:26px;flex:0 0 26px}
+.ordic{position:relative;width:24px;height:24px;flex:0 0 24px}
 .ordic img{width:100%;height:100%;object-fit:contain;display:block}
 .ordic .flag{position:absolute;right:-4px;bottom:-3px;width:12px;height:9px;border-radius:1px;box-shadow:0 0 0 2px var(--bg)}
 .ordm{flex:1;min-width:0}
