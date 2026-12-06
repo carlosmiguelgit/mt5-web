@@ -25,8 +25,6 @@
   setTimeout(fim,6500);
 
   /* Dentro do APK (barra de status do sistema presente) a margem do titulo diminui. */
-  try{ var q=location.search; if(/[?&]inset=1/.test(q)) document.documentElement.classList.add("inset-nav"); }catch(e){}
-
   /* ---- ID da conta ---- */
   var no=document.getElementById("accNo");
   if(no) no.textContent="# "+ACC_NO;

@@ -40,7 +40,7 @@ body{
 h1{font-size:38px;line-height:1.05;font-weight:500;letter-spacing:-.5px;margin:0}
 
 /* ---------- card da conta ---------- */
-.card{margin:20px 13px 0;background:var(--card);border-radius:16px;padding:18px 20px 14px;box-shadow:0 1px 2px rgba(20,29,34,.05),0 6px 18px rgba(20,29,34,.05)}
+.card{margin:22px 13px 0;background:var(--card);border-radius:16px;padding:18px 20px 14px;box-shadow:0 1px 2px rgba(20,29,34,.05),0 6px 18px rgba(20,29,34,.05)}
 .cardtop{display:flex;align-items:center;justify-content:space-between}
 .acct{font-size:14px}
 .acct .muted{color:var(--ink-soft)}
@@ -91,8 +91,8 @@ h1{font-size:34px}
 .bottomnav .nv svg{width:24px;height:24px}
 #splash video{background:#fdfdfd}
 /* respiro do titulo ate o card maior que o padrao */.card{margin-top:26px}
-/* no APK a barra de status do sistema ocupa o topo: o respiro do titulo fica menor */
-.inset-nav #app .titlerow{margin-top:6px}
-.inset-nav .card{margin-top:22px}
+/* no APK a barra de status do sistema ocupa o topo: o respiro do titulo fica menor (vale sempre) */
+.titlerow{margin-top:6px}
+.card{margin-top:22px}
 /* versao mobile em navegador: barra de status do sistema nao existe, sobe um pouco o topo */
 @media (display-mode:standalone){#app{padding-top:0}}
