@@ -6,29 +6,25 @@
   var st = { metodo: "Binance Pay", icone: "binance", conta: "", valor: 0 };
 
   var ICO = {
-    binance: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#F0B90B"/>'
-      + '<g fill="#181A20"><path d="M20 11.2l3.6 3.6-3.6 3.6-3.6-3.6z"/>'
-      + '<path d="M20 21.6l3.6 3.6-3.6 3.6-3.6-3.6z"/>'
-      + '<path d="M11.2 20l3.6-3.6 3.6 3.6-3.6 3.6z"/>'
-      + '<path d="M21.6 20l3.6-3.6 3.6 3.6-3.6 3.6z"/>'
-      + '<path d="M20 18.4l1.6 1.6-1.6 1.6-1.6-1.6z"/></g></svg>',
-    pix: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#32BCAD"/>'
-      + '<g fill="#fff"><path d="M20 8.6l5.2 5.2-2 2L20 12.6l-3.2 3.2-2-2z"/>'
-      + '<path d="M20 31.4l-5.2-5.2 2-2L20 27.4l3.2-3.2 2 2z"/>'
-      + '<path d="M8.6 20l5.2-5.2 2 2L12.6 20l3.2 3.2-2 2z"/>'
-      + '<path d="M31.4 20l-5.2 5.2-2-2L27.4 20l-3.2-3.2 2-2z"/></g></svg>',
-    banco: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#141d22"/>'
-      + '<rect x="9" y="15" width="22" height="12" rx="2.4" fill="#F0B90B"/>'
-      + '<circle cx="15" cy="21" r="2.6" fill="#141d22"/><path d="M21 17.5h7v2.2h-7z" fill="#141d22" opacity=".85"/>'
-      + '<path d="M21 22h5v2h-5z" fill="#141d22" opacity=".55"/></svg>',
-    usdt: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/>'
-      + '<circle cx="19" cy="19" r="12.6" fill="#26A17B"/>'
-      + '<g fill="#fff"><rect x="13.4" y="12.6" width="11.2" height="2.4" rx="1.2"/>'
-      + '<rect x="17.9" y="14" width="2.2" height="11.6" rx="1.1"/>'
-      + '<rect x="14.4" y="17" width="9.2" height="2.1" rx="1.05"/>'
-      + '<rect x="13" y="23.6" width="12" height="2.1" rx="1.05"/></g>'
-      + '<circle cx="30" cy="30" r="7.4" fill="#EF0027"/><circle cx="30" cy="30" r="6" fill="#fff" opacity=".12"/>'
-      + '<path d="M30 25.8l4.2 6.4h-8.4z" fill="#fff"/></svg>'
+    /* logos oficiais (caminhos do Simple Icons / Tron / Ethereum) */
+    binance: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F0B90B" d="M16.624 13.9202l2.7175 2.7154-7.353 7.353-7.353-7.352 2.7175-2.7164 4.6355 4.6595 4.6356-4.6595zm4.6366-4.6366L24 12l-2.7154 2.7164L18.5682 12l2.6924-2.7164zm-9.272.001l2.7163 2.6914-2.7164 2.7174v-.001L9.2721 12l2.7164-2.7154zm-9.2722-.001L5.4088 12l-2.6914 2.6924L0 12l2.7164-2.7164zM11.9885.0115l7.353 7.329-2.7174 2.7154-4.6356-4.6356-4.6355 4.6595-2.7174-2.7154 7.353-7.353z"/></svg>',
+    pix: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6.2" fill="#32BCAD"/><g transform="translate(4.56 4.56) scale(0.62)"><path fill="#fff" d="M5.283 18.36a3.505 3.505 0 0 0 2.493-1.032l3.6-3.6a.684.684 0 0 1 .946 0l3.613 3.613a3.504 3.504 0 0 0 2.493 1.032h.71l-4.56 4.56a3.647 3.647 0 0 1-5.156 0L4.85 18.36ZM18.428 5.627a3.505 3.505 0 0 0-2.493 1.032l-3.613 3.614a.67.67 0 0 1-.946 0l-3.6-3.6A3.505 3.505 0 0 0 5.283 5.64h-.434l4.573-4.572a3.646 3.646 0 0 1 5.156 0l4.559 4.559ZM1.068 9.422 3.79 6.699h1.492a2.483 2.483 0 0 1 1.744.722l3.6 3.6a1.73 1.73 0 0 0 2.443 0l3.614-3.613a2.482 2.482 0 0 1 1.744-.723h1.767l2.737 2.737a3.646 3.646 0 0 1 0 5.156l-2.736 2.736h-1.768a2.482 2.482 0 0 1-1.744-.722l-3.613-3.613a1.77 1.77 0 0 0-2.444 0l-3.6 3.6a2.483 2.483 0 0 1-1.744.722H3.791l-2.723-2.723a3.646 3.646 0 0 1 0-5.156"/></g></svg>',
+    banco: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0C0D0D"/><rect x="5.2" y="7.2" width="13.6" height="8.5" rx="1.7" fill="none" stroke="#F0B90B" stroke-width="2.2"/><rect x="4.6" y="17.3" width="14.8" height="2.4" rx="1.2" fill="#F0B90B"/></svg>',
+    usdt: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#26A17B"/>'
+      + '<g fill="#fff"><rect x="6.6" y="6.2" width="10.8" height="2.3" rx="1.15"/>'
+      + '<rect x="11.05" y="6.2" width="1.9" height="11.6" rx=".95"/>'
+      + '<rect x="8" y="9.8" width="8" height="1.8" rx=".9"/>'
+      + '<rect x="8" y="12.2" width="9.3" height="1.8" rx=".9"/></g>'
+      + '<circle cx="18.5" cy="18.5" r="4.7" fill="#fff"/>'
+      + '<g transform="translate(15.25 15.25) scale(0.2708)"><path fill="#6C6CE5" d="M11.944 17.97L4.58 13.62 11.943 24l7.37-10.38-7.372 4.35h.003zM12.056 0L4.69 12.223l7.365 4.354 7.365-4.35L12.056 0z"/></g></svg>',
+    usdttrc: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#26A17B"/>'
+      + '<g fill="#fff"><rect x="6.6" y="6.2" width="10.8" height="2.3" rx="1.15"/>'
+      + '<rect x="11.05" y="6.2" width="1.9" height="11.6" rx=".95"/>'
+      + '<rect x="8" y="9.8" width="8" height="1.8" rx=".9"/>'
+      + '<rect x="8" y="12.2" width="9.3" height="1.8" rx=".9"/></g>'
+      + '<circle cx="18.5" cy="18.5" r="4.7" fill="#fff"/>'
+      + '<circle cx="18.5" cy="18.5" r="3.85" fill="#FF060A"/>'
+      + '<g transform="translate(15.45 15.45) scale(0.0955)"><path fill="#fff" d="M61.55,19.28c-3-2.77-7.15-7-10.53-10l-.2-.14a3.82,3.82,0,0,0-1.11-.62l0,0C41.56,7,3.63-.09,2.89,0a1.4,1.4,0,0,0-.58.22L2.12.37a2.23,2.23,0,0,0-.52.84l-.05.13v.71l0,.11C5.82,14.05,22.68,53,26,62.14c.2.62.58,1.8,1.29,1.86h.16c.38,0,2-2.14,2-2.14S58.41,26.74,61.34,23a9.46,9.46,0,0,0,1-1.48A2.41,2.41,0,0,0,61.55,19.28ZM36.88,23.37,49.24,13.12l7.25,6.68Zm-4.8-.67L10.8,5.26l34.43,6.35ZM34,27.27l21.78-3.51-24.9,30ZM7.91,7,30.3,26,27.06,53.78Z"/></g></svg>'
   };
 
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -73,7 +69,7 @@
           ['Processing time <b>Instant</b>', 'Fee <b>0%</b>', 'Limits <b>10 - 10,000 USD</b>'])
       + cartao("Online Bank", "banco", "Recommended",
           ['Processing time <b>Instant - 3 days</b>', 'Fee <b>0%</b>', 'Limits <b>15 - 1,000 USD</b>'])
-      + cartao("Tether (USDT TRC20)", "usdt", "Recommended",
+      + cartao("Tether (USDT TRC20)", "usdttrc", "Recommended",
           ['Processing time <b>Instant - 15 minutes</b>', 'Fee <b>0%</b>', 'Limits <b>10 - 10,000,000 USD</b>'])
       + '</div></section>'
 
