@@ -906,7 +906,7 @@ document.getElementById("qlist").addEventListener("click", function(e){
 document.getElementById("btn-per").addEventListener("click", function(){ setTimeout(function(){ loadChart(ACT); },0); });
 var oldInit=document.getElementById("cinfo");
 oldInit.innerHTML='<b id="ci1">BTCUSDz <i>H1</i></b><span id="ci2">Bitcoin vs US Dollar</span><span id="ci3">Market closed</span>';
-loadStats(); connectMain(); connectBtc(); loadChart(0);
+loadStats(); connectMain(); connectBtc(); loadChart(ACT);
 window.addEventListener("resize", function(){ drawChart(); });
 </script>
 <style>
