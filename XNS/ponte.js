@@ -75,6 +75,8 @@
         f.textContent = sinal(ultimoFlut);
         f.className = ultimoFlut >= 0 ? "up" : "dn";
       }
+      /* a tela de saque usa o disponivel (saldo + flutuante) */
+      window.xnsSaldo = { bal: ultimoBal, flut: ultimoFlut };
     }
     if (conta) {
       var no = document.getElementById("accNo");
