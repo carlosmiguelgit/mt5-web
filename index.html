@@ -1715,9 +1715,10 @@ function botMinPL(q){ var v=BOTCFG.minPts*q.vol*(csOf(q.sym)||1); return Math.ro
        balance 20 -> lote 0,01 -> meta US$ 0,25
        balance 40 -> lote 0,02 -> meta US$ 0,50
        balance 60 -> lote 0,03 -> meta US$ 0,75   (e assim por diante)
-   As 5 ordens entram no mesmo tique, com o preco de entrada um centavo
-   afastado entre elas, e cada uma nasce com um valor proprio (sorteado:
-   quase zero, um pouco negativo ou ja positivo) e um piso negativo proprio.
+   As 5 ordens entram com 250 ms de intervalo, com o preco de entrada um
+   centavo afastado entre elas, e cada uma nasce com um valor proprio
+   (sorteado: quase zero, um pouco negativo ou ja positivo) e um piso
+   negativo proprio.
    Um tique do preco = um passo do numero. Entre tiques ele fica parado, e
    de vez em quando o tique devolve parte do valor; mesmo assim a meta do
    degrau e sempre alcancada e a ordem fecha.
@@ -1815,9 +1816,9 @@ function botSend(dir){
      dar a impressao de que vai perder antes de ganhar. */
   _np.lf=-Math.round(botMetaPL()*(0.06+Math.random()*0.14)*100)/100;
   ACC.pos.push(_np);
-  /* Durante a leva nao redesenha a tela cinco vezes: so no fim, para as 5
-     entrarem no mesmo quadro. */
-  if(!BOT.batch){ saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){} }
+  /* Proxima entrada da leva: 250 ms depois desta. */
+  BOT.nextAt=Date.now()+250;
+  saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
   return true;
 }
 /* Fecha no preco real e credita o P/L real (positivo ou negativo). */
@@ -1860,18 +1861,15 @@ function botTick(){
       BOT.nextAt=now; BOT.lastEntry=0; BOT.batchEntries=[];
     }
   }
-  /* Abre a leva de uma vez, tudo no mesmo tique: as 5 entram juntas. */
+  /* Uma entrada a cada 250 ms; a que abriu ja oscila no tique em que nasceu
+     e todas as abertas andam em todo tique, sem pausa entre uma e outra. */
   if(BOT.qleft>0){
-    var guard=0;
-    BOT.batch=1;
-    while(BOT.qleft>0 && guard<12 && botSend(BOT.qdir)){
-      BOT.qleft--; guard++;
-      /* Cada recem-aberta ja da o primeiro passo neste mesmo tique. */
+    if(now>=BOT.nextAt && botSend(BOT.qdir)){
+      BOT.qleft--;
       var _np=ACC.pos[ACC.pos.length-1];
       if(_np && _np.sym===sym) botStepOne(_np,curOf(_np),true);
     }
-    BOT.batch=0;
-    saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
+    updPill(); updRows();
     return;
   }
 
@@ -2029,5 +2027,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=27").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=28").catch(function(){});});}</script>
 </body></html>
