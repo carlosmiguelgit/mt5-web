@@ -1212,14 +1212,14 @@ function renderTabs(){
   if(HTAB==="pos"){
     if(ACC.hist.length){ for(i=ACC.hist.length-1;i>=0;i--){ var dd=ACC.hist[i];
       h+='<div class="hrow" data-his="'+i+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"#3d7dff":"#ff5a5e")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"#3d7dff":"#ff5a5e")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub" style="color:'+(dd.dir>0?"#3d7dff":"#ff5a5e")+'">'+fnum(dd.entry,dpOf(dd.sym))+' &#8594; '+fnum(dd.close,dpOf(dd.sym))+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(dd.pl>=0?"#3d7dff":"#ff5a5e")+'">'+fnum(dd.pl,2)+'</div></div></div>'; } }
-    h+='<div class="hrow" style="cursor:default;background:#151517"><div class="posmid"><div class="possym">Deposit</div><div class="possub">'+dtParts(DEPT)[0]+' '+dtParts(DEPT)[1]+' &#183; D-Real-USD-a2a3cc5351bb4f</div></div><div class="pospl" style="color:#3d7dff">'+fnum(ACC.dep,2)+'</div></div>';
+    h+='<div class="hrow" style="cursor:default;background:#151517"><div class="posmid"><div class="possym">Deposit</div><div class="possub">D-Real-USD-a2a3cc5351bb4f</div></div><div class="posr"><div class="possub">'+dtParts(DEPT)[0]+' '+dtParts(DEPT)[1]+'</div><div class="pospl" style="color:#3d7dff">'+fnum(ACC.dep,2)+'</div></div></div>';
   } else if(HTAB==="ord"){
     h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No pending orders</p></div>';
   } else {
     if(!ACC.hist.length) h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No deals</p></div>';
     for(i=ACC.hist.length-1;i>=0;i--){ var dd=ACC.hist[i];
       h+='<div class="hrow" data-his="'+i+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"#3d7dff":"#ff5a5e")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"#3d7dff":"#ff5a5e")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub" style="color:'+(dd.dir>0?"#3d7dff":"#ff5a5e")+'">'+fnum(dd.entry,dpOf(dd.sym))+' &#8594; '+(dd.close!=null?fnum(dd.close,dpOf(dd.sym)):"&#8211;")+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(dd.pl>=0?"#3d7dff":"#ff5a5e")+'">'+fnum(dd.pl,2)+'</div></div></div>'; }
-    h+='<div class="hrow" style="cursor:default;background:#151517"><div class="posmid"><div class="possym">Deposit</div><div class="possub">'+dtParts(DEPT)[0]+' '+dtParts(DEPT)[1]+' &#183; D-Real-USD-a2a3cc5351bb4f</div></div><div class="pospl" style="color:#3d7dff">'+fnum(ACC.dep,2)+'</div></div>';
+    h+='<div class="hrow" style="cursor:default;background:#151517"><div class="posmid"><div class="possym">Deposit</div><div class="possub">D-Real-USD-a2a3cc5351bb4f</div></div><div class="posr"><div class="possub">'+dtParts(DEPT)[0]+' '+dtParts(DEPT)[1]+'</div><div class="pospl" style="color:#3d7dff">'+fnum(ACC.dep,2)+'</div></div></div>';
   }
   h+='</div>';
   sc.innerHTML=h;
