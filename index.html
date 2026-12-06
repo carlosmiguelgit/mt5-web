@@ -783,7 +783,7 @@ function drawChart(){
       var plv=posPL(pz);
       var plvTxt=(plv<0?"":"+")+plv.toFixed(2)+" USD";
       g.font='bold 12px "Arial Narrow",Roboto,Arial,sans-serif'; g.textAlign="left"; g.textBaseline="alphabetic";
-      var by=Math.round(py)-4, x0=4;
+      var by=Math.round(py)-4, x0=4, xVal=62;   /* valor sempre numa coluna fixa, nunca por cima do BUY/SELL */
       /* se ja tem outra etiqueta da mesma direcao por perto, o BUY/SELL aparece so uma vez */
       var repete=false;
       for(var r2=0;r2<etq.length;r2++) if(Math.abs(etq[r2][1]-py)<15){ repete=true; break; }
@@ -795,7 +795,7 @@ function drawChart(){
         g.fillStyle=(pz.dir>0?"#4597ff":"#ff5858"); g.fillText(t1,x0,by);
         g.fillStyle="#ffffff"; g.fillText(t2,x0+w1,by);
       }
-      g.fillStyle=(plv<0?"#ff5858":"#4597ff"); g.fillText(plvTxt,x0+w1+w2,by);
+      g.fillStyle=(plv<0?"#ff5858":"#4597ff"); g.fillText(plvTxt,xVal,by);
       window.CHPOS.push([py,zi]);
     }
   }
