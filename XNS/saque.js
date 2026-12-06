@@ -1,165 +1,147 @@
-/* Saque: Withdraw -> All methods -> Binance Pay -> revisao -> enviado.
-   Valores vem do MT5 ao vivo (window.xnsSaldo, publicado por ponte.js). */
+/* Saque no padrao do app real: Withdrawal -> All payment methods -> Binance Pay.
+   Saldo/ID vem do MT5 ao vivo (window.xnsSaldo e #accNo). */
 (function(){
-  var MIN = 10;                      /* minimo de saque, como no app */
-  var raiz = null, atual = null, pilha = [], st = { valor: "", conta: "" };
+  var MIN = 10;                        /* minimo de saque */
+  var raiz = null, atual = null, pilha = [], timerSaldo = null;
+  var st = { metodo: "Binance Pay", icone: "binance", conta: "", valor: 0 };
 
   var ICO = {
-    pix: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#32BCAD"/>'
-       + '<g fill="#fff"><path d="M20 8.6l5.2 5.2-2 2L20 12.6l-3.2 3.2-2-2z"/>'
-       + '<path d="M20 31.4l-5.2-5.2 2-2L20 27.4l3.2-3.2 2 2z"/>'
-       + '<path d="M8.6 20l5.2-5.2 2 2L12.6 20l3.2 3.2-2 2z"/>'
-       + '<path d="M31.4 20l-5.2 5.2-2-2L27.4 20l-3.2-3.2 2-2z"/></g></svg>',
-    binance: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#F0B90B"/>'
-       + '<g fill="#181A20"><path d="M20 11.2l3.6 3.6-3.6 3.6-3.6-3.6z"/>'
-       + '<path d="M20 21.6l3.6 3.6-3.6 3.6-3.6-3.6z"/>'
-       + '<path d="M11.2 20l3.6-3.6 3.6 3.6-3.6 3.6z"/>'
-       + '<path d="M21.6 20l3.6-3.6 3.6 3.6-3.6 3.6z"/>'
-       + '<path d="M20 18.4l1.6 1.6-1.6 1.6-1.6-1.6z"/></g></svg>',
-    usdt: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#26A17B"/>'
-       + '<g fill="#fff"><rect x="13" y="11.5" width="14" height="3" rx="1.5"/><rect x="18.6" y="13" width="2.8" height="15" rx="1.4"/>'
-       + '<rect x="14.4" y="16.4" width="11.2" height="2.6" rx="1.3"/><rect x="12.6" y="24.6" width="14.8" height="2.6" rx="1.3"/></g></svg>',
-    banco: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#EEF1F3"/>'
-       + '<g fill="#5c6368"><path d="M20 10l9 5.2v2.2H11v-2.2z"/><rect x="12.4" y="19.2" width="2.6" height="8"/><rect x="18.7" y="19.2" width="2.6" height="8"/>'
-       + '<rect x="25" y="19.2" width="2.6" height="8"/><rect x="10.6" y="28.4" width="18.8" height="2.4" rx="1.2"/></g></svg>'
+    binance: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#F0B90B"/>'
+      + '<g fill="#181A20"><path d="M20 11.2l3.6 3.6-3.6 3.6-3.6-3.6z"/>'
+      + '<path d="M20 21.6l3.6 3.6-3.6 3.6-3.6-3.6z"/>'
+      + '<path d="M11.2 20l3.6-3.6 3.6 3.6-3.6 3.6z"/>'
+      + '<path d="M21.6 20l3.6-3.6 3.6 3.6-3.6 3.6z"/>'
+      + '<path d="M20 18.4l1.6 1.6-1.6 1.6-1.6-1.6z"/></g></svg>',
+    pix: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#32BCAD"/>'
+      + '<g fill="#fff"><path d="M20 8.6l5.2 5.2-2 2L20 12.6l-3.2 3.2-2-2z"/>'
+      + '<path d="M20 31.4l-5.2-5.2 2-2L20 27.4l3.2-3.2 2 2z"/>'
+      + '<path d="M8.6 20l5.2-5.2 2 2L12.6 20l3.2 3.2-2 2z"/>'
+      + '<path d="M31.4 20l-5.2 5.2-2-2L27.4 20l-3.2-3.2 2-2z"/></g></svg>',
+    banco: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#141d22"/>'
+      + '<rect x="9" y="15" width="22" height="12" rx="2.4" fill="#F0B90B"/>'
+      + '<circle cx="15" cy="21" r="2.6" fill="#141d22"/><path d="M21 17.5h7v2.2h-7z" fill="#141d22" opacity=".85"/>'
+      + '<path d="M21 22h5v2h-5z" fill="#141d22" opacity=".55"/></svg>',
+    usdt: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/>'
+      + '<circle cx="19" cy="19" r="12.6" fill="#26A17B"/>'
+      + '<g fill="#fff"><rect x="13.4" y="12.6" width="11.2" height="2.4" rx="1.2"/>'
+      + '<rect x="17.9" y="14" width="2.2" height="11.6" rx="1.1"/>'
+      + '<rect x="14.4" y="17" width="9.2" height="2.1" rx="1.05"/>'
+      + '<rect x="13" y="23.6" width="12" height="2.1" rx="1.05"/></g>'
+      + '<circle cx="30" cy="30" r="7.4" fill="#EF0027"/><circle cx="30" cy="30" r="6" fill="#fff" opacity=".12"/>'
+      + '<path d="M30 25.8l4.2 6.4h-8.4z" fill="#fff"/></svg>'
   };
 
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function num(v){ return (typeof v === "number" && isFinite(v)) ? v : 0; }
   function usd(v){ return (Math.round(v * 100) / 100).toFixed(2); }
-
   function saldo(){
     var s = window.xnsSaldo || {};
-    if (typeof s.bal === "number") return { bal: s.bal, flut: num(s.flut), disp: s.bal + num(s.flut) };
+    if (typeof s.bal === "number") return s.bal + num(s.flut);
     var t = (document.getElementById("acctBal") || {}).textContent || "0";
-    var v = Number(t.replace(/[^0-9.]/g, "")) || 0;
-    return { bal: v, flut: 0, disp: v };
+    return Number(t.replace(/[^0-9.]/g, "")) || 0;
+  }
+  function conta(){
+    var el = document.getElementById("accNo");
+    var m = el ? String(el.textContent).match(/\d{5,}/) : null;
+    return m ? m[0] : "75101773";
   }
 
-  function metodHtml(nome, tipo, sub, tag){
-    return '<button class="smet" data-metodo="' + nome + '">'
-      + '<span class="lg">' + ICO[tipo] + '</span>'
-      + '<span class="tx"><span class="n">' + nome + (tag ? '<span class="stag">' + tag + '</span>' : '') + '</span>'
-      + '<span class="s">' + sub + '</span></span>'
-      + '<svg class="ch" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  function cartao(nome, icone, tags, linhas){
+    return '<button class="scardm" data-metodo="' + nome + '" data-icone="' + icone + '">'
+      + '<span class="top"><span class="lg">' + ICO[icone] + '</span><span><span class="nm">' + nome + '</span>'
+      + (tags ? '<span class="rec" style="display:block">' + tags + '</span>' : '')
+      + '</span></span>'
+      + linhas.map(function(l){ return '<div class="mt">' + l + '</div>'; }).join("")
       + '</button>';
   }
+
+  function chevron(){ return '<svg class="ch" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+  function fecharX(){ return '<button class="sx" data-fechar aria-label="Close"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>'; }
 
   function montar(){
     if (raiz) return raiz;
     raiz = document.createElement("div");
     raiz.id = "saq";
     raiz.innerHTML =
-      /* ---- 1: carteira / metodos ---- */
-      '<section class="saqp" data-p="metodos">'
-      + '<div class="shead"><button class="sback" data-voltar><svg viewBox="0 0 20 20" fill="none"><path d="M12.5 4L6.5 10l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
-      + '<h1>Withdraw</h1><span class="vazio"></span></div>'
-      + '<div class="scorpo">'
-      + '<div class="sdisp">Available to withdraw</div>'
-      + '<div class="svalor" id="saqDisp">0.00<small>USD</small></div>'
-      + '<div class="scard"><span class="sbadge">MT5</span><span class="lt"><span class="a">Standard # 75101773</span>'
-      + '<span class="b">USD · Trading account</span></span></div>'
-      + '<div class="stit">Select a payment method</div>'
-      + '<div class="slista">'
-      + metodHtml("PIX Payment", "pix", "Instant · Fee 0%")
-      + metodHtml("Binance Pay", "binance", "Instant · Fee 0%")
-      + '</div>'
-      + '<button class="sall" data-ir="todos">All methods</button>'
-      + '<p class="snota">Withdrawals are free of charge. Withdrawals can only be sent to a payment account registered in your name.</p>'
+      '<section class="saqp" data-p="lista"><div class="scorpo">'
+      + fecharX()
+      + '<h1 class="stitle">Withdrawal</h1>'
+      + '<div class="ssub">All payment methods</div>'
+      + cartao("Binance Pay", "binance", "Recommended",
+          ['Processing time <b>Instant</b>', 'Fee <b>0 %</b>', 'Limits <b>10 - 10,000 USD</b>'])
+      + cartao("PIX Payment", "pix", "",
+          ['Processing time <b>Instant</b>', 'Fee <b>0 %</b>', 'Limits <b>10 - 10,000 USD</b>'])
+      + cartao("Online Bank", "banco", "Recommended",
+          ['Processing time <b>Instant - 3 days</b>', 'Fee <b>0 %</b>', 'Limits <b>15 - 1,000 USD</b>'])
+      + cartao("Tether (USDT TRC20)", "usdt", "Recommended",
+          ['Processing time <b>Instant - 15 minutes</b>', 'Fee <b>0 %</b>', 'Limits <b>10 - 10,000,000 USD</b>'])
       + '</div></section>'
 
-      /* ---- 2: todos os metodos ---- */
-      + '<section class="saqp" data-p="todos">'
-      + '<div class="shead"><button class="sback" data-voltar><svg viewBox="0 0 20 20" fill="none"><path d="M12.5 4L6.5 10l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
-      + '<h1>Withdraw</h1><span class="vazio"></span></div>'
-      + '<div class="scorpo">'
-      + '<div class="stit" style="margin-top:6px">All payment methods</div>'
-      + '<div class="slista">'
-      + metodHtml("PIX Payment", "pix", "Instant · Fee 0%")
-      + metodHtml("Binance Pay", "binance", "Instant · Fee 0%")
-      + metodHtml("USDT (TRC20)", "usdt", "Instant · Fee 0%")
-      + metodHtml("Bank transfer", "banco", "1–3 business days · Fee 0%")
-      + '</div>'
-      + '<p class="snota">Only methods available for your region and account are shown.</p>'
+      + '<section class="saqp" data-p="form"><div class="scorpo">'
+      + fecharX()
+      + '<button class="slink" data-link="lista">See all payment methods</button>'
+      + '<div class="slbl">Payment method</div>'
+      + '<div class="ssel"><span class="lg" id="saqIco"></span><span class="tx" id="saqMet"></span>' + chevron() + '</div>'
+      + '<div class="slbl">Currency</div>'
+      + '<div class="ssel dim"><span class="tx">USD</span>' + chevron() + '</div>'
+      + '<div class="slbl">From account</div>'
+      + '<div class="ssel"><span class="mt5">MT5</span><span class="tx" id="saqContaId"></span><span class="rt" id="saqAccBal"></span>' + chevron() + '</div>'
+      + '<div class="slbl">Amount</div>'
+      + '<div class="samount"><input id="saqValor" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"><span class="uf">USD</span></div>'
+      + '<div class="strack"><i id="saqFill"></i></div>'
+      + '<div class="serro" id="saqErroV"></div>'
+      + '<div class="sbox"><div class="k">To be withdrawn</div><div class="v" id="saqRet">0.00 USD</div></div>'
+      + '<div class="sbt"><button id="saqContinuar" disabled>Continue</button></div>'
+      + '<div class="sterms"><div class="h">Terms</div>'
+      + '<div class="li"><span>Average payment time</span><b>Instant</b></div>'
+      + '<div class="li"><span>Fee</span><b>0%</b></div></div>'
       + '</div></section>'
 
-      /* ---- 3: formulario Binance Pay ---- */
-      + '<section class="saqp" data-p="form">'
-      + '<div class="shead"><button class="sback" data-voltar><svg viewBox="0 0 20 20" fill="none"><path d="M12.5 4L6.5 10l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
-      + '<h1>Withdraw to Binance Pay</h1><span class="vazio"></span></div>'
-      + '<div class="scorpo">'
-      + '<div class="scard" style="margin-bottom:18px"><span class="lg" style="width:36px;height:36px">' + ICO.binance + '</span>'
-      + '<span class="lt"><span class="a">Binance Pay</span><span class="b" id="saqDisp2">Available 0.00 USD</span></span></div>'
-      + '<div class="scampo"><label>Amount</label>'
-      + '<div class="sinput" id="saqBoxV"><input id="saqValor" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"><span class="uf">USD</span></div>'
-      + '<div class="serro" id="saqErroV">Enter an amount between 10.00 and 0.00 USD</div></div>'
-      + '<div class="satals"><button data-pct="25">25%</button><button data-pct="50">50%</button><button data-pct="100">100%</button></div>'
-      + '<div class="scampo"><label>Binance Pay account</label>'
-      + '<div class="sinput" id="saqBoxC"><input id="saqConta" type="text" inputmode="email" placeholder="Email or phone" autocomplete="off"></div>'
-      + '<div class="sdica">Enter the email or phone number linked to your Binance account. It must be in your name.</div>'
-      + '<div class="serro" id="saqErroC">Enter your Binance Pay account</div></div>'
-      + '<div class="sinfo"><b>Instant</b> · Fee <b>0.00 USD</b><br>Withdrawals to Binance Pay are processed immediately after approval.</div>'
-      + '</div>'
-      + '<div class="srodape"><button class="sbtn azul" id="saqContinuar" disabled>Continue</button></div></section>'
+      + '<section class="saqp" data-p="conta"><div class="scorpo">'
+      + fecharX()
+      + '<h1 class="stitle" style="font-size:22px;line-height:28px;margin-top:6px" id="saqContaTit">Binance Pay account</h1>'
+      + '<div class="ssub" style="font-size:13.5px;font-weight:400;color:#8d9299;margin:4px 0 18px" id="saqContaSub"></div>'
+      + '<div class="slbl">Account</div>'
+      + '<div class="sinp" id="saqBoxConta"><input id="saqContaInp" type="text" inputmode="email" placeholder="Email or phone" autocomplete="off"></div>'
+      + '<div class="sdica">Enter the email or phone number linked to your account. It must be in your name.</div>'
+      + '<div class="serro" id="saqErroC">Enter your account</div>'
+      + '<div class="sbox"><div class="k">To be withdrawn</div><div class="v" id="saqRet2">0.00 USD</div></div>'
+      + '<div class="sbt"><button id="saqConfirmar" disabled>Continue</button></div>'
+      + '</div></section>'
 
-      /* ---- 4: revisao ---- */
-      + '<section class="saqp" data-p="rev">'
-      + '<div class="shead"><button class="sback" data-voltar><svg viewBox="0 0 20 20" fill="none"><path d="M12.5 4L6.5 10l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
-      + '<h1>Confirm withdrawal</h1><span class="vazio"></span></div>'
-      + '<div class="scorpo">'
-      + '<div class="srev">'
-      + '<div class="li"><span class="k">Amount</span><span class="v" id="saqRValor">0.00 USD</span></div>'
-      + '<div class="li"><span class="k">Method</span><span class="v">Binance Pay</span></div>'
-      + '<div class="li"><span class="k">To account</span><span class="v" id="saqRConta">—</span></div>'
-      + '<div class="li"><span class="k">Fee</span><span class="v">0.00 USD</span></div>'
-      + '<div class="li"><span class="k">You receive</span><span class="v g" id="saqRRecebe">0.00 USD</span></div>'
-      + '</div>'
-      + '<p class="snota">By continuing you confirm the account details are correct. Withdrawals to a third-party account may be rejected.</p>'
-      + '</div>'
-      + '<div class="srodape"><button class="sbtn azul" id="saqConfirmar">Confirm</button></div></section>'
-
-      /* ---- 5: enviado ---- */
-      + '<section class="saqp" data-p="ok">'
-      + '<div class="shead"><span class="vazio"></span><h1></h1><span class="vazio"></span></div>'
+      + '<section class="saqp" data-p="ok"><div class="scorpo" style="display:flex;flex-direction:column">'
+      + fecharX()
       + '<div class="sok">'
       + '<div class="cir"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
       + '<h2>Withdrawal submitted</h2>'
-      + '<p id="saqOkTxt">Your request is being processed.</p>'
-      + '<button class="sbtn azul" id="saqFechar" style="max-width:280px">Back to Accounts</button>'
-      + '</div></section>';
+      + '<p id="saqOkTxt"></p>'
+      + '<button data-fechar-ok>Back to Accounts</button>'
+      + '</div></div></section>';
 
     document.body.appendChild(raiz);
 
     raiz.addEventListener("click", function(e){
       var b = e.target.closest ? e.target.closest("button") : null;
       if(!b) return;
-      if(b.hasAttribute("data-voltar")){ voltar(); return; }
-      if(b.hasAttribute("data-ir")){ ir(b.getAttribute("data-ir")); return; }
-      if(b.hasAttribute("data-metodo")){ escolher(b.getAttribute("data-metodo")); return; }
-      if(b.hasAttribute("data-pct")){ pct(Number(b.getAttribute("data-pct"))); return; }
-      if(b.id === "saqContinuar"){ revisar(); return; }
+      if(b.hasAttribute("data-fechar") || b.hasAttribute("data-fechar-ok")){ fechar(); return; }
+      if(b.hasAttribute("data-link")){ ir(b.getAttribute("data-link"), true); return; }
+      if(b.hasAttribute("data-metodo")){ escolher(b.getAttribute("data-metodo"), b.getAttribute("data-icone")); return; }
+      if(b.id === "saqContinuar"){ ir("conta"); return; }
       if(b.id === "saqConfirmar"){ enviar(); return; }
-      if(b.id === "saqFechar"){ fechar(); return; }
     });
 
     var iv = document.getElementById("saqValor");
-    if(iv){
-      iv.addEventListener("input", function(){
-        var t = iv.value.replace(/[^0-9.,]/g, "").replace(",", ".");
-        var p = t.split(".");
-        if(p.length > 1) t = p[0] + "." + p[1].slice(0,2);
-        iv.value = t;
-        checar();
-      });
-      iv.addEventListener("focus", function(){ document.getElementById("saqBoxV").classList.add("foco"); });
-      iv.addEventListener("blur", function(){ document.getElementById("saqBoxV").classList.remove("foco"); });
-    }
-    var ic = document.getElementById("saqConta");
-    if(ic){
-      ic.addEventListener("input", checar);
-      ic.addEventListener("focus", function(){ document.getElementById("saqBoxC").classList.add("foco"); });
-      ic.addEventListener("blur", function(){ document.getElementById("saqBoxC").classList.remove("foco"); });
-    }
+    iv.addEventListener("input", function(){
+      var t = iv.value.replace(/[^0-9.,]/g, "").replace(",", ".");
+      var p = t.split(".");
+      if(p.length > 1) t = p[0] + "." + p[1].slice(0,2);
+      iv.value = t;
+      atualizarForm();
+    });
+    var ic = document.getElementById("saqContaInp");
+    ic.addEventListener("input", atualizarConta);
+    ic.addEventListener("focus", function(){ document.getElementById("saqBoxConta").classList.add("foco"); });
+    ic.addEventListener("blur", function(){ document.getElementById("saqBoxConta").classList.remove("foco"); });
     return raiz;
   }
 
@@ -178,32 +160,20 @@
     var sc = alvo.querySelector(".scorpo"); if(sc) sc.scrollTop = 0;
   }
 
-  function voltar(){
-    if(atual && atual.getAttribute("data-p") === "ok"){ fechar(); return; }
-    var nome = pilha.pop();
-    if(!nome){ fechar(); return; }
-    ir(nome, true);
-  }
-
-  var timerSaldo = null;
-
   function abrir(nome){
     montar();
-    raiz.classList.add("on");
     try { history.pushState({ saq: 1 }, ""); } catch(e) {}
     clearInterval(timerSaldo);
     timerSaldo = setInterval(atualizarSaldo, 2000);
+    raiz.classList.add("on");
     raiz.querySelectorAll(".saqp").forEach(function(s){ s.classList.remove("on"); });
     atual = null; pilha = [];
-    atual = pag(nome || "metodos");
-    atual.classList.add("on");
-    st.valor = ""; st.conta = "";
-    var iv = document.getElementById("saqValor"), ic = document.getElementById("saqConta");
-    if(iv) iv.value = ""; if(ic) ic.value = "";
-    document.getElementById("saqErroV").classList.remove("on");
-    document.getElementById("saqErroC").classList.remove("on");
+    st.conta = ""; st.valor = 0;
+    document.getElementById("saqValor").value = "";
+    document.getElementById("saqContaInp").value = "";
+    ir(nome || "lista");
     atualizarSaldo();
-    checar();
+    atualizarForm();
   }
 
   function fechar(){
@@ -216,28 +186,23 @@
 
   function atualizarSaldo(){
     var s = saldo();
-    var a = document.getElementById("saqDisp");
-    if(a) a.innerHTML = usd(s.disp) + "<small>USD</small>";
-    var b = document.getElementById("saqDisp2");
-    if(b) b.textContent = "Available " + usd(s.disp) + " USD";
-    var e = document.getElementById("saqErroV");
-    if(e) e.textContent = "Enter an amount between " + usd(MIN) + " and " + usd(s.disp) + " USD";
+    var b = document.getElementById("saqAccBal");
+    if(b) b.textContent = usd(s) + " USD";
+    var id = document.getElementById("saqContaId");
+    if(id) id.textContent = conta();
+    atualizarForm();
   }
 
-  function escolher(nome){
-    if(nome !== "Binance Pay"){
-      /* os outros metodos so mostram o aviso de indisponivel, sem quebrar o fluxo */
-      return;
-    }
+  function escolher(nome, icone){
+    st.metodo = nome; st.icone = icone || "binance";
+    document.getElementById("saqMet").textContent = nome;
+    document.getElementById("saqIco").innerHTML = ICO[st.icone] || ICO.binance;
+    document.getElementById("saqContaTit").textContent = nome === "Binance Pay" ? "Binance Pay account" : "Account details";
+    document.getElementById("saqContaSub").textContent = nome === "Binance Pay"
+      ? "Withdraw to your Binance Pay wallet"
+      : "Withdraw to your " + nome + " account";
     ir("form");
-    atualizarSaldo();
-  }
-
-  function pct(p){
-    var s = saldo(), v = Math.floor(s.disp * p) / 100;
-    var iv = document.getElementById("saqValor");
-    iv.value = usd(Math.max(0, v));
-    checar();
+    atualizarForm();
   }
 
   function lerValor(){
@@ -246,45 +211,55 @@
     return isFinite(v) ? Math.round(v * 100) / 100 : 0;
   }
 
-  function checar(){
-    var s = saldo(), v = lerValor(), c = document.getElementById("saqConta").value.trim();
-    var okV = v >= MIN && v <= s.disp + 0.0001;
-    var okC = c.length >= 3;
-    document.getElementById("saqErroV").classList.toggle("on", lerValor() > 0 && !okV);
-    document.getElementById("saqErroC").classList.toggle("on", false);
+  function atualizarForm(){
+    var disp = saldo(), v = lerValor();
+    var ret = document.getElementById("saqRet");
+    if(ret) ret.textContent = usd(v) + " USD";
+    var fill = document.getElementById("saqFill");
+    if(fill) fill.style.width = Math.min(100, disp > 0 ? (v / disp) * 100 : 0) + "%";
+    var er = document.getElementById("saqErroV");
+    var ok = v >= MIN && v <= disp + 0.0001;
+    if(er){
+      if(v > 0 && v < MIN) { er.textContent = "Minimum withdrawal is " + usd(MIN) + " USD"; er.classList.add("on"); }
+      else if(v > disp) { er.textContent = "Amount exceeds your available balance (" + usd(disp) + " USD)"; er.classList.add("on"); }
+      else er.classList.remove("on");
+    }
     var b = document.getElementById("saqContinuar");
-    b.disabled = !(okV && okC);
-    st.valor = okV ? usd(v) : "";
-    st.conta = c;
+    if(b) b.disabled = !ok;
+    st.valor = ok ? v : 0;
+    var r2 = document.getElementById("saqRet2");
+    if(r2) r2.textContent = usd(st.valor) + " USD";
+    atualizarConta();
   }
 
-  function revisar(){
-    var v = lerValor();
-    document.getElementById("saqRValor").textContent = usd(v) + " USD";
-    document.getElementById("saqRConta").textContent = st.conta;
-    document.getElementById("saqRRecebe").textContent = usd(v) + " USD";
-    ir("rev");
+  function atualizarConta(){
+    var c = (document.getElementById("saqContaInp") || {}).value || "";
+    var b = document.getElementById("saqConfirmar");
+    if(b) b.disabled = !(c.trim().length >= 3 && st.valor >= MIN);
+    var e = document.getElementById("saqErroC");
+    if(e && c.trim().length >= 3) e.classList.remove("on");
   }
 
   function enviar(){
-    var v = lerValor(), c = st.conta || document.getElementById("saqConta").value.trim();
+    var c = (document.getElementById("saqContaInp") || {}).value || "";
+    if(c.trim().length < 3){ document.getElementById("saqErroC").classList.add("on"); return; }
+    st.conta = c.trim();
     var t = document.getElementById("saqOkTxt");
-    if(t) t.innerHTML = usd(v) + " USD will be sent to <b>" + esc(c) + "</b> via Binance Pay.<br>You will receive a confirmation by email.";
+    if(t) t.innerHTML = usd(st.valor) + " USD will be sent to <b>" + esc(st.conta) + "</b> via " + esc(st.metodo) + ".";
     ir("ok");
   }
 
-  /* botao Withdraw do card */
+  /* botao Withdraw do card da conta */
   document.addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest(".action") : null;
     if(!b) return;
     var lbl = b.querySelector(".lbl");
-    if(lbl && lbl.textContent.trim() === "Withdraw"){ e.preventDefault(); abrir("metodos"); }
+    if(lbl && lbl.textContent.trim() === "Withdraw"){ e.preventDefault(); abrir("lista"); }
   }, true);
 
-  /* botao voltar do aparelho fecha a tela de saque */
   window.addEventListener("popstate", function(){
     if(raiz && raiz.classList.contains("on")) fechar();
   });
 
-  window.xnsSaque = { abrir: abrir, fechar: fechar, ir: ir, saldo: saldo };
+  window.xnsSaque = { abrir: abrir, fechar: fechar, ir: ir, escolher: escolher, saldo: saldo };
 })();
