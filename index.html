@@ -1298,7 +1298,7 @@ function botSend(dir){
   var s=ST[BOTCFG.sym]; if(!s||!s.bid) return false;
   var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
   if(!(px>0)) return false;
-  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:botVol(),entry:px,time:new Date(),pw:0,nz:0,plv:-(Math.random()*0.05)});
+  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:botVol(),entry:px,vp:px,time:new Date(),pw:0,nz:0,plv:0});
   saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
   return true;
 }
@@ -1316,7 +1316,7 @@ function botWalk(s, now){
   else if(now-(BOT.stallAt||0)>3000){ andar=true; BOT.stallAt=now; }
   for(var i=0;i<ACC.pos.length;i++){
     var q=ACC.pos[i]; if(q.sym!==sym) continue;
-    if(q.vp!==undefined) delete q.vp;
+    if(typeof q.vp!=="number") q.vp=q.entry;
     if(typeof q.pw!=="number"){ q.pw=0; q.nz=0; }
     if(typeof q.dp!=="number"){ var sem=Math.random()<0.3; q.dp=sem?0:(0.4+Math.random()*0.95); q.amp=0.7*(sem?0.45:1); q.N=12+Math.floor(Math.random()*28); }
     if(andar){
@@ -1332,9 +1332,8 @@ function botWalk(s, now){
       q.plv=pl;
     }
     var pv=(q.pw>=1)?alvo:(q.plv||0);
-    var cur=q.dir>0?(s.bid||s.ask):(s.ask||s.bid);
-    if(!(cur>0)) continue;
-    q.entry=cur-(q.dir>0?1:-1)*pv/(q.vol*cs);
+    /* a entrada (preco da esquerda) fica fixa; quem anda e o preco atual (direita) */
+    q.vp=q.entry+(q.dir>0?1:-1)*pv/(q.vol*cs);
   }
 }
 function botTick(){
