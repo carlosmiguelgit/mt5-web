@@ -28,7 +28,7 @@
     setTimeout(function(){ if(!pin.classList.contains("show")) pin.style.display="none"; },280);
     pin.setAttribute("aria-hidden","true");
     if(app) app.removeAttribute("aria-hidden");
-    digitos=[]; pinta();
+    digitos=[]; ocupado=false; pinta();
   }
   function errado(){
     caixa.classList.remove("err"); void caixa.offsetWidth;
