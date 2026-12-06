@@ -19,8 +19,8 @@
 
 /* 6 bolinhas: 13 dp, 11 dp de vao (24 dp entre centros) */
 .pindots{display:flex;gap:11px;margin-top:18px;height:13px}
-.pindots i.pulse{animation:dotpulse .2s ease}
-@keyframes dotpulse{0%{transform:scale(1)}45%{transform:scale(1.55)}100%{transform:scale(1)}}
+.pindots i.pulse{animation:dotpulse .24s ease}
+@keyframes dotpulse{0%{transform:scale(1)}45%{transform:scale(1.6)}100%{transform:scale(1)}}
 .pindots i{
   display:block;width:13px;height:13px;border-radius:50%;
   background:#dcdede;transform-origin:50% 50%;

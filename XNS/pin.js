@@ -47,12 +47,12 @@
         if(digitos.join("")===PIN){
           /* a bolinha acende em sequencia, da primeira a sexta, e so entao abre */
           for(var i=0;i<dots.length;i++){
-            (function(k){ setTimeout(function(){ dots[k].classList.add("pulse"); }, 80*k); })(i);
+            (function(k){ setTimeout(function(){ dots[k].classList.add("pulse"); }, 90*k); })(i);
           }
           setTimeout(function(){
             esconde();
             try { localStorage.setItem("xns_pin_ok", String(Date.now())); } catch(e) {}
-          }, 80*5+200);
+          }, 90*5+260);
         }
         else { errado(); }
       },200);
