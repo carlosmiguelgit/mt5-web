@@ -1435,7 +1435,7 @@ var BOTCFG={sym:"BTCUSDz",vol:0.01,minPts:25,maxSell:5,margPct:0.0025,maxPos:5};
 try{ var _bs=localStorage.getItem("mt5bot2"); if(_bs){ var _bo=JSON.parse(_bs); for(var _bk in BOTCFG) if(_bo[_bk]!==undefined) BOTCFG[_bk]=_bo[_bk]; } }catch(e){}
 if(!(BOTCFG.minPts>0)) BOTCFG.minPts=25;
 try{ localStorage.setItem("mt5bot2",JSON.stringify(BOTCFG)); }catch(e){}
-var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastPx:0,forceAt:0,lt:"",stallAt:0};
+var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastEntry:0,seq:1};
 function botFloating(){ var f=0; for(var i=0;i<ACC.pos.length;i++) f+=posPL(ACC.pos[i]); return f; }
 function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
 /* Lote progressivo: sobe 0,01 a cada US$ 20 de balance (20=0,01; 40=0,02; 60=0,03...) */
@@ -1473,29 +1473,65 @@ function botSend(dir){
   if(!(px>0)) return false;
   var vol=botVol(), cs=csOf(BOTCFG.sym)||1;
   var cur=dir>0?(s.bid||s.ask):(s.ask||s.bid);
-  var buf=0.12*(vol/0.01);
-  var entry=cur-(dir>0?1:-1)*buf/(vol*cs);
+  var base=Math.round(cur*100)/100;
+  /* A ordem nasce com P/L 0,00. As entradas recebem apenas 0,01 de
+     diferenca, no sentido favoravel, para nunca ficarem iguais e ainda
+     aparecerem com 0,00 no P/L inicial. */
+  if(!BOT.batchEntries) BOT.batchEntries=[];
+  var step=(dir>0?-0.01:0.01), guard=0;
+  var entry=base;
+  while(BOT.batchEntries.indexOf(entry)>=0 && guard<40){
+    guard++;
+    entry=Math.round((base+step*guard)*100)/100;
+  }
+  BOT.seq+=guard;
+  BOT.batchEntries.push(entry);
+  BOT.lastEntry=entry;
   ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:vol,entry:entry,time:new Date()});
+  botUniqueEntries();
   saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
   return true;
 }
 /* Todas as ordens do mesmo ativo usam a mesma cotacao. A entrada fica fixa
    enquanto a operacao esta aberta, entao o P/L de cada uma anda junto com o
-   preco, no mesmo instante e na mesma velocidade. Se o preco voltar demais,
-   a entrada e reposicionada para o piso positivo; assim nenhuma ordem fica
-   presa em 0,01. Ao bater o minimo, o fechamento e imediato. */
+   preco, no mesmo instante e na mesma velocidade. Se o conjunto cair abaixo
+   do piso positivo, todas as entradas sobem juntas: nenhuma ordem fica
+   travada em 0,01 e as entradas continuam diferentes entre si. */
 function botWalk(s, now){
-  var sym=BOTCFG.sym;
-  for(var i=0;i<ACC.pos.length;i++){
-    var q=ACC.pos[i]; if(q.sym!==sym) continue;
-    var cs=csOf(sym)||1;
-    var floor=0.03*(q.vol/0.01);
+  var sym=BOTCFG.sym, cs=csOf(sym)||1;
+  var i, q, need=0, any=false;
+  for(i=0;i<ACC.pos.length;i++){
+    q=ACC.pos[i]; if(q.sym!==sym) continue;
+    any=true;
+    var start=0;
+    var floor=0;
     var pl=posPL(q);
     if(pl<floor){
-      var cur=curOf(q);
-      var start=0.12*(q.vol/0.01);
-      q.entry=cur-(q.dir>0?1:-1)*start/(q.vol*cs);
+      var d=(start-pl)/(q.vol*cs);
+      if(d>need) need=d;
     }
+  }
+  if(!any || !(need>0)) return;
+  for(i=0;i<ACC.pos.length;i++){
+    q=ACC.pos[i]; if(q.sym!==sym) continue;
+    q.entry+=(q.dir>0?-need:need);
+  }
+  botUniqueEntries();
+}
+/* Garante que as entradas visiveis nunca fiquem repetidas, mesmo depois
+   dos ajustes conjuntos de piso. */
+function botUniqueEntries(){
+  var used={}, i, q, k, n;
+  for(i=0;i<ACC.pos.length;i++){
+    q=ACC.pos[i];
+    k=(Math.round(q.entry*100)/100).toFixed(2);
+    n=0;
+    while(used[k] && n<30){
+      q.entry=Math.round((q.entry+0.01)*100)/100;
+      k=(Math.round(q.entry*100)/100).toFixed(2);
+      n++;
+    }
+    used[k]=1;
   }
 }
 function botTick(){
@@ -1504,18 +1540,16 @@ function botTick(){
   for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) bots.push(ACC.pos[i]);
   botWalk(s, now);
   if(BOT.qleft>0){
-    if(now<BOT.nextAt) return;
-    var cur=s.ask||s.bid;
-    if(cur===BOT.lastPx && now<BOT.forceAt) return;
+    if(now<BOT.nextAt){ updPill(); updRows(); updTradebar(); return; }
     if(botSend(BOT.qdir)) BOT.qleft--;
-    BOT.lastPx=cur; BOT.nextAt=now+40+Math.random()*90; BOT.forceAt=now+8000;
+    BOT.nextAt=now+250;
     return;
   }
   if(!bots.length){
     if(now<BOT.wait) return;
     var n=botCount(BOT.next);
     if(!n){ BOT.wait=now+600; BOT.next=-BOT.next; return; }
-    BOT.qdir=BOT.next; BOT.next=-BOT.next; BOT.qleft=n; BOT.nextAt=now; BOT.lastPx=0; BOT.forceAt=now+8000;
+    BOT.qdir=BOT.next; BOT.next=-BOT.next; BOT.qleft=n; BOT.nextAt=now; BOT.lastEntry=0; BOT.batchEntries=[];
     return;
   }
   var fecha=[];
@@ -1526,7 +1560,7 @@ function botTick(){
   if(fecha.length){
     botClose(fecha);
     var rest=0; for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) rest++;
-    if(!rest){ BOT.wait=now+350+Math.random()*400; }
+    if(!rest){ BOT.wait=now+250; }
   } else { updPill(); updRows(); updTradebar(); }
 }
 try{ if(!localStorage.getItem("mt5real1")){ localStorage.removeItem("mt5acc4"); localStorage.removeItem("mt5acc5"); localStorage.setItem("mt5real1","1"); } }catch(e){}
@@ -1537,7 +1571,7 @@ ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=[]; HBASE=2
 try{ localStorage.removeItem(LSKEY); }catch(e){}
 saveAcc(); renderTrade(); renderTabs(); updPill(); updRows();
 setTimeout(function(){ try{ botTick(); }catch(e){} },600);
-setInterval(function(){ try{ botTick(); }catch(e){} },110);
+setInterval(function(){ try{ botTick(); }catch(e){} },50);
 if(!document.getElementById("sc-chart").classList.contains("hidden")){
   var _ct=document.getElementById("ci1")?document.getElementById("ci1").textContent:"";
   for(var _z=0;_z<SYMS.length;_z++){ if(_ct.indexOf(SYMS[_z].s)===0){ ACT=_z; break; } }
@@ -1664,5 +1698,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=5").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=11").catch(function(){});});}</script>
 </body></html>
