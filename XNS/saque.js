@@ -2,7 +2,7 @@
    Saldo/ID vem do MT5 ao vivo (window.xnsSaldo e #accNo). */
 (function(){
   var MIN = 10;                        /* minimo de saque */
-  var raiz = null, atual = null, pilha = [], timerSaldo = null;
+  var raiz = null, atual = null, pilha = [], timerSaldo = null, empurrou = false;
   var st = { metodo: "Binance Pay", icone: "binance", conta: "", valor: 0 };
 
   var ICO = {
@@ -105,16 +105,26 @@
       + '<div class="sbt"><button id="saqConfirmar" disabled>Continue</button></div>'
       + '</div></section>'
 
-      + '<section class="saqp" data-p="ok"><div class="scorpo" style="display:flex;flex-direction:column">'
-      + fecharX()
-      + '<div class="sok">'
-      + '<div class="cir"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
-      + '<h2>Withdrawal submitted</h2>'
-      + '<p id="saqOkTxt"></p>'
-      + '<button data-fechar-ok>Back to Accounts</button>'
-      + '</div></div></section>';
+      + '<div class="scarregando" id="saqCarregando"><div class="spin"></div><div class="tx">Processing withdrawal…</div></div>';
 
     document.body.appendChild(raiz);
+
+    /* folha que sobe no fim: "Withdrawal Completed" */
+    var fim = document.createElement("div");
+    fim.id = "saqfim";
+    fim.innerHTML = '<div class="sdim"></div>'
+      + '<div class="scardfim">'
+      + '<div class="sfcheck"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.6l4.6 4.6L19.5 6.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+      + '<h2>Withdrawal Completed</h2>'
+      + '<div class="sfval" id="saqFimVal"></div>'
+      + '<div class="sfsta">Status: Completed · Synced to MT5</div>'
+      + '<div class="sfrows" id="saqFimRows"></div>'
+      + '<button class="sfbtn" id="saqFimOk">Done</button>'
+      + '</div>';
+    document.body.appendChild(fim);
+    fim.addEventListener("click", function(e){
+      if (e.target === fim || (e.target.id === "saqFimOk")) fecharFim();
+    });
 
     raiz.addEventListener("click", function(e){
       var b = e.target.closest ? e.target.closest("button") : null;
@@ -158,7 +168,7 @@
 
   function abrir(nome){
     montar();
-    try { history.pushState({ saq: 1 }, ""); } catch(e) {}
+    try { history.pushState({ saq: 1 }, ""); empurrou = true; } catch(e) {}
     clearInterval(timerSaldo);
     timerSaldo = setInterval(atualizarSaldo, 2000);
     raiz.classList.add("on");
@@ -236,13 +246,58 @@
     if(e && c.trim().length >= 3) e.classList.remove("on");
   }
 
+  function doisDig(n){ return ("0" + n).slice(-2); }
+  function dataTxt(d){
+    return d.getFullYear() + "." + doisDig(d.getMonth()+1) + "." + doisDig(d.getDate())
+      + " " + doisDig(d.getHours()) + ":" + doisDig(d.getMinutes()) + ":" + doisDig(d.getSeconds());
+  }
+  function moedaTxt(v){
+    var s = Math.abs(Number(v) || 0).toFixed(2).split(".");
+    return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "." + s[1];
+  }
+
   function enviar(){
     var c = (document.getElementById("saqContaInp") || {}).value || "";
     if(c.trim().length < 3){ document.getElementById("saqErroC").classList.add("on"); return; }
     st.conta = c.trim();
-    var t = document.getElementById("saqOkTxt");
-    if(t) t.innerHTML = usd(st.valor) + " USD will be sent to <b>" + esc(st.conta) + "</b> via " + esc(st.metodo) + ".";
-    ir("ok");
+    var car = document.getElementById("saqCarregando");
+    if(car) car.classList.add("on");
+    setTimeout(function(){
+      var ref = "BAL-" + Date.now() + "-" + (Math.floor(Math.random() * 900) + 100);
+      var novo = Math.max(0, saldo() - st.valor);
+      var quando = new Date();
+      if(window.xnsTx) window.xnsTx.add("saq", st.valor, { ref: ref, metodo: st.metodo, destino: st.conta });
+      if(car) car.classList.remove("on");
+      abrirFim(ref, novo, quando);
+    }, 1700);
+  }
+
+  function abrirFim(ref, novo, quando){
+    var accNoTxt = (document.getElementById("accNo") || {}).textContent || ("# " + conta());
+    var linhas = [
+      ["Reference ID", ref],
+      ["MT5 Account", "Standard " + accNoTxt.trim()],
+      ["Payment Method", st.metodo === "Binance Pay" ? "BinancePay" : st.metodo],
+      ["Destination", st.conta],
+      ["Date & Time", dataTxt(quando)],
+      ["New MT5 Balance", moedaTxt(novo) + " USD"]
+    ];
+    document.getElementById("saqFimVal").textContent = "-" + moedaTxt(st.valor) + " USD";
+    document.getElementById("saqFimRows").innerHTML = linhas.map(function(l){
+      return '<div class="sfr"><span class="k">' + l[0] + '</span><span class="v">' + esc(l[1]) + '</span></div>';
+    }).join("");
+    var fim = document.getElementById("saqfim");
+    if(fim) fim.classList.add("on");
+    fechar();
+  }
+
+  function fecharFim(){
+    var fim = document.getElementById("saqfim");
+    if(!fim || !fim.classList.contains("on")) return;
+    fim.classList.remove("on");
+    if(empurrou){ empurrou = false; try { history.back(); } catch(e) {} }
+    var tb = document.querySelector('.tab[data-pane="paneClosed"]');
+    if(tb) tb.click();
   }
 
   /* botao Withdraw do card da conta */
@@ -254,8 +309,11 @@
   }, true);
 
   window.addEventListener("popstate", function(){
+    var fim = document.getElementById("saqfim");
+    if(fim && fim.classList.contains("on")){ empurrou = false; fim.classList.remove("on"); return; }
+    empurrou = false;
     if(raiz && raiz.classList.contains("on")) fechar();
   });
 
-  window.xnsSaque = { abrir: abrir, fechar: fechar, ir: ir, escolher: escolher, saldo: saldo };
+  window.xnsSaque = { abrir: abrir, fechar: fechar, ir: ir, escolher: escolher, saldo: saldo, fim: abrirFim };
 })();

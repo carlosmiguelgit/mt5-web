@@ -130,6 +130,10 @@ h1{font-size:34px}
 .ordic img{display:block}
 .ordic .coin{position:relative;width:20px;height:20px;object-fit:contain}
 .ordic .flag{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--bg)}
+/* deposito/saque: setinha no lugar da moeda */
+.ordic.fx{display:flex;align-items:center;justify-content:center;color:#00b386}
+.ordic.fx.saq{color:#e5473c}
+.ordic.fx svg{width:21px;height:21px}
 .ordm{flex:1;min-width:0}
 .ordl1{font-size:14.5px;line-height:20px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ordl1 b{font-weight:700}
@@ -141,6 +145,7 @@ h1{font-size:34px}
 .ordpl.up{color:#00b386}
 .ordpl.dn{color:#e5473c}
 .ordst{font-size:11.5px;line-height:15px;color:var(--muted);text-align:right;margin-top:1px}
+.ordst.done{color:#00b386}
 /* saldo total x flutuante, embaixo do valor grande */
 .balpl{font-size:11.6px;line-height:16px;color:#8d9299;margin:-2px 0 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .balpl .k{color:#8d9299}

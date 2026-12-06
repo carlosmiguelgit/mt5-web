@@ -39,6 +39,62 @@
       + '</div>';
   }
 
+  /* ---- lancamentos locais: deposito de 20 na 1a abertura + saques feitos aqui ---- */
+  var TX_KEY = "xns_tx";
+  var histAtual = [];
+
+  function txLer(){
+    try { var a = JSON.parse(localStorage.getItem(TX_KEY) || "[]"); return a && a.length ? a : []; } catch(e){ return []; }
+  }
+  function txGravar(a){ try { localStorage.setItem(TX_KEY, JSON.stringify(a)); } catch(e){} }
+  function moeda(v){
+    var s = Math.abs(num(v)).toFixed(2).split(".");
+    return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "." + s[1] + " USD";
+  }
+  function linhaTx(o){
+    var dep = o.tipo === "dep";
+    return '<div class="ord">'
+      + '<span class="ordic fx ' + (dep ? "dep" : "saq") + '">'
+      + (dep
+          ? '<svg viewBox="0 0 24 24" fill="none"><path d="M12 5v13M6.5 12.5L12 18l5.5-5.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+      + '</span>'
+      + '<div class="ordm"><div class="ordl1"><b>' + (dep ? "Deposit" : "Withdrawal") + '</b></div>'
+      + '<div class="ordl2">' + dataHora(o.t) + '</div></div>'
+      + '<div><div class="ordpl ' + (dep ? "up" : "dn") + '">' + (dep ? "+" : "-") + moeda(o.v) + '</div>'
+      + '<div class="ordst done">Completed</div></div>'
+      + '</div>';
+  }
+  function renderFechadas(){
+    var el = document.getElementById("closedList");
+    if(!el) return;
+    var lista = txLer().concat(histAtual);
+    lista.sort(function(a,b){ return num(b.t) - num(a.t); });
+    var h = "";
+    for(var i = 0; i < lista.length; i++) h += (lista[i].tipo ? linhaTx(lista[i]) : linha(lista[i], true));
+    el.innerHTML = h;
+  }
+  window.xnsTx = {
+    add: function(tipo, valor, extra){
+      var a = txLer();
+      var o = { tipo: tipo, v: num(valor), t: Date.now() };
+      if(extra) for(var k in extra) if(extra.hasOwnProperty(k)) o[k] = extra[k];
+      a.push(o); txGravar(a);
+      renderFechadas();
+      return o;
+    },
+    todos: txLer,
+    redesenhar: renderFechadas
+  };
+  (function(){
+    try {
+      if(!localStorage.getItem("xns_1a")){
+        localStorage.setItem("xns_1a", "1");
+        var a = txLer(); a.push({ tipo: "dep", v: 20, t: Date.now() }); txGravar(a);
+      }
+    } catch(e){}
+  })();
+
   function render(lista, el, hist){
     if(!el) return;
     var h = "";
@@ -49,7 +105,7 @@
   function ordens(pos, hist){
     var pj = JSON.stringify(pos || []), hj = JSON.stringify(hist || []);
     if(pj !== chPos){ chPos = pj; render(pos || [], document.getElementById("openList"), false); }
-    if(hj !== chHist){ chHist = hj; render(hist || [], document.getElementById("closedList"), true); }
+    if(hj !== chHist){ chHist = hj; histAtual = hist || []; renderFechadas(); }
   }
   window.xnsOrdens = ordens;   /* usado no teste fora do aparelho */
 
