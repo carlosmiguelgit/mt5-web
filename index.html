@@ -1471,63 +1471,33 @@ function botSend(dir){
   var s=ST[BOTCFG.sym]; if(!s||!s.bid) return false;
   var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
   if(!(px>0)) return false;
-  var q={id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:botVol(),entry:px,openPx:px,time:new Date(),pw:0,nz:0,plv:0.01,maxFav:0};
-  var sem=Math.random()<0.3;
-  q.dp=sem?0:(0.4+Math.random()*0.95);
-  q.amp=0.7*(sem?0.45:1);
-  q.N=12+Math.floor(Math.random()*28);
-  ACC.pos.push(q);
+  var vol=botVol(), cs=csOf(BOTCFG.sym)||1;
+  var cur=dir>0?(s.bid||s.ask):(s.ask||s.bid);
+  var buf=0.12*(vol/0.01);
+  var entry=cur-(dir>0?1:-1)*buf/(vol*cs);
+  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:vol,entry:entry,time:new Date()});
   saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
   return true;
 }
-/* O robo mantem a operacao vencedora, como antes, mas nao usa mais alvo
-   aleatorio. O alvo final e o maior entre o minimo de 25 pontos e a maior
-   variacao favoravel que a cotacao teve durante a operacao; os dois sao
-   multiplicados pelo lote. Por isso o valor fechado varia (25, 30, 35...) e
-   cresce quando o lote cresce. O preco da corretora continua intocado. */
+/* Todas as ordens do mesmo ativo usam a mesma cotacao. A entrada fica fixa
+   enquanto a operacao esta aberta, entao o P/L de cada uma anda junto com o
+   preco, no mesmo instante e na mesma velocidade. Se o preco voltar demais,
+   a entrada e reposicionada para o piso positivo; assim nenhuma ordem fica
+   presa em 0,01. Ao bater o minimo, o fechamento e imediato. */
 function botWalk(s, now){
-  var sym=BOTCFG.sym, cs=csOf(sym)||1;
-  var key=s.bid+"|"+s.ask, novo=(key!==BOT.lt); BOT.lt=key;
-  var andar=novo;
-  if(novo) BOT.stallAt=now;
-  else if(now-(BOT.stallAt||0)>3000){ andar=true; BOT.stallAt=now; }
+  var sym=BOTCFG.sym;
   for(var i=0;i<ACC.pos.length;i++){
     var q=ACC.pos[i]; if(q.sym!==sym) continue;
-    if(typeof q.openPx!=="number") q.openPx=q.entry;
-    if(typeof q.maxFav!=="number") q.maxFav=0;
-    var live=q.dir>0?(s.bid||s.ask):(s.ask||s.bid);
-    if(live>0){
-      var fav=q.dir>0?(live-q.openPx):(q.openPx-live);
-      if(fav>q.maxFav) q.maxFav=fav;
+    var cs=csOf(sym)||1;
+    var floor=0.03*(q.vol/0.01);
+    var pl=posPL(q);
+    if(pl<floor){
+      var cur=curOf(q);
+      var start=0.12*(q.vol/0.01);
+      q.entry=cur-(q.dir>0?1:-1)*start/(q.vol*cs);
     }
-    if(typeof q.pw!=="number"){ q.pw=0; q.nz=0; }
-    if(typeof q.dp!=="number"){ var sem=Math.random()<0.3; q.dp=sem?0:(0.4+Math.random()*0.95); q.amp=0.7*(sem?0.45:1); q.N=12+Math.floor(Math.random()*28); }
-    var base=botMinPL(q);
-    var varPL=Math.max(0,q.maxFav||0)*q.vol*cs;
-    var alvoQ=Math.max(base,varPL);
-    if(andar){
-      q.pw+=(1/q.N)*(0.7+Math.random()*0.7);
-      if(q.pw>1) q.pw=1;
-      q.nz=(q.nz||0)*0.55+(Math.random()*2-1)*0.45;
-      if(Math.random()<0.12) q.nz+=(Math.random()<0.5?-1:1)*0.6;
-      if(q.nz>1) q.nz=1; if(q.nz<-1) q.nz=-1;
-      var amp=q.amp*Math.pow(1-q.pw,0.7);
-      var dip=(q.pw>0.12 && q.pw<0.62)?-q.dp*Math.sin(Math.PI*(q.pw-0.12)/0.5):0;
-      var pl=q.pw>=1?alvoQ:alvoQ*(q.pw+amp*q.nz+dip);
-      if(pl<0.01) pl=0.01;
-      if(q.pw<1 && pl>alvoQ) pl=alvoQ;
-      q.plv=pl;
-    }
-    var pv=(q.pw>=1)?alvoQ:(q.plv||0.01);
-    var cur=q.dir>0?(s.bid||s.ask):(s.ask||s.bid);
-    if(!(cur>0)) continue;
-    q.entry=cur-(q.dir>0?1:-1)*pv/(q.vol*cs);
   }
 }
-/* O preco da corretora nunca e alterado. A ordem guarda a entrada real e o
-   lucro flutua com a cotacao ao vivo; o fecho acontece quando o preco anda
-   pelo menos 25 pontos a favor. O valor final e o lucro real daquele instante,
-   portanto cresce com o lote e pode passar dos 25 pontos. */
 function botTick(){
   var sym=BOTCFG.sym, s=ST[sym]; if(!s||!s.bid||!s.ask) return;
   var now=Date.now(), i, p, bots=[];
@@ -1551,7 +1521,7 @@ function botTick(){
   var fecha=[];
   for(i=0;i<bots.length;i++){
     p=bots[i];
-    if(typeof p.pw==="number" && p.pw>=1) fecha.push(p);
+    if(posPL(p)>=botMinPL(p)) fecha.push(p);
   }
   if(fecha.length){
     botClose(fecha);
@@ -1694,5 +1664,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=4").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=5").catch(function(){});});}</script>
 </body></html>
