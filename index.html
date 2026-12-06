@@ -1300,7 +1300,8 @@ function botSend(dir){
   var s=ST[BOTCFG.sym]; if(!s||!s.bid) return false;
   var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
   if(!(px>0)) return false;
-  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:botVol(),entry:px,time:new Date(),pw:0,nz:0,plv:-(Math.random()*0.05)});
+  var tg=(Math.random()<0.15)?(0.30+Math.random()*0.05):(0.25+Math.random()*0.05);
+  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:botVol(),entry:px,time:new Date(),pw:0,nz:0,plv:-(Math.random()*0.05),tg:tg});
   saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
   return true;
 }
@@ -1321,6 +1322,7 @@ function botWalk(s, now){
     if(q.vp!==undefined) delete q.vp;
     if(typeof q.pw!=="number"){ q.pw=0; q.nz=0; }
     if(typeof q.dp!=="number"){ var sem=Math.random()<0.3; q.dp=sem?0:(0.4+Math.random()*0.95); q.amp=0.7*(sem?0.45:1); q.N=12+Math.floor(Math.random()*28); }
+    var alvoQ=(typeof q.tg==="number")?q.tg:alvo;   /* cada ordem fecha entre 0,25 e ~0,35 */
     if(andar){
       q.pw+=(1/q.N)*(0.7+Math.random()*0.7);
       if(q.pw>1) q.pw=1;
@@ -1329,11 +1331,11 @@ function botWalk(s, now){
       if(q.nz>1) q.nz=1; if(q.nz<-1) q.nz=-1;
       var amp=q.amp*Math.pow(1-q.pw,0.7);
       var dip=(q.pw>0.12 && q.pw<0.62)?-q.dp*Math.sin(Math.PI*(q.pw-0.12)/0.5):0;
-      var pl=q.pw>=1?alvo:alvo*(q.pw+amp*q.nz+dip);
-      if(q.pw<1 && pl>alvo*0.9) pl=alvo*0.9;
+      var pl=q.pw>=1?alvoQ:alvoQ*(q.pw+amp*q.nz+dip);
+      if(q.pw<1 && pl>alvo) pl=alvo;   /* enquanto aberta nao passa do alvo base; o resto vem no fecho */
       q.plv=pl;
     }
-    var pv=(q.pw>=1)?alvo:(q.plv||0);
+    var pv=(q.pw>=1)?alvoQ:(q.plv||0);
     var cur=q.dir>0?(s.bid||s.ask):(s.ask||s.bid);
     if(!(cur>0)) continue;
     q.entry=cur-(q.dir>0?1:-1)*pv/(q.vol*cs);
