@@ -31,7 +31,8 @@
         hist.push({ s: String(h.sym||""), d: num(h.dir) > 0 ? 1 : -1, v: r2(h.vol), e: r2(h.entry), c: r2(h.close), p: r2(h.pl), t: h.time ? new Date(h.time).getTime() : 0 });
       }
     } catch(e) {}
-    return JSON.stringify({ pos: pos, hist: hist });
+    /* sem as chaves: o texto entra direto no JSON do nativo */
+    return '"pos":' + JSON.stringify(pos) + ',"hist":' + JSON.stringify(hist);
   }
 
   function avisar(){
@@ -41,7 +42,7 @@
       var pac = pacote(), agora = Date.now();
       if (pac === ultimoPac && bal === ultimoBal && (agora - ultimoEnvio) < 1200) return;
       ultimoPac = pac; ultimoBal = bal; ultimoEnvio = agora;
-      var conta = CONTA + '","' + pac.slice(1, -1) + ',"z":"';
+      var conta = CONTA + '","' + pac + ',"z":"';
       window.MT5Native.saldo(conta, bal.toFixed(2));
     } catch(e) {}
   }
