@@ -1,6 +1,6 @@
 {
-  "name": "Contas",
-  "short_name": "Contas",
+  "name": "XNS",
+  "short_name": "XNS",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

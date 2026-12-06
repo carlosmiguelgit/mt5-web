@@ -1,4 +1,4 @@
-/* Tela de Contas.
+/* Tela de Contas (pasta XNS).
    - Abertura: video do proprio app.
    - ID da conta: o mesmo do MetaTrader do projeto (75101773).
    - Saldo: lido do armazenamento do projeto (chave mt5acc5) e sincronizado em tempo real
