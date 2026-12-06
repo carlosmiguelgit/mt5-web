@@ -1,15 +1,59 @@
 /* Ponte MT5 -> XNS, no mesmo aparelho.
-   O app MT5 serve o saldo em http://127.0.0.1:7510/estado enquanto esta aberto
-   (inclusive minimizado). A ponte nativa da XNS (XNSNative.estado) le esse
-   endereco sem passar pela rede externa; se o MT5 fechar, o saldo congela no
-   ultimo valor e volta sozinho quando o MT5 abrir de novo. */
+   O app MT5 serve o estado em http://127.0.0.1:7510/estado enquanto esta aberto
+   (inclusive minimizado): saldo, operacoes abertas e historico de fechadas.
+   A ponte nativa da XNS (XNSNative.estado) le esse endereco sem passar pela rede
+   externa; se o MT5 fechar, a tela congela no ultimo estado e volta sozinha. */
 (function(){
   var URL = "http://127.0.0.1:7510/estado";
   var SEM_MT5 = 6000;
 
-  var vivo = false, ultimoOk = 0;
+  var vivo = false, ultimoOk = 0, chPos = "", chHist = "";
 
-  function pintar(bal, conta, ativo){
+  function num(v){ v = Number(v); return isFinite(v) ? v : 0; }
+  function preco(v){ return num(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function dois(v){ return num(v).toFixed(2); }
+  function sinal(v){ return (num(v) >= 0 ? "+" : "-") + preco(Math.abs(num(v))) + " USD"; }
+  function dataHora(t){
+    if(!t) return "";
+    var d = new Date(num(t));
+    if(isNaN(d.getTime())) return "";
+    function p(n){ return ("0" + n).slice(-2); }
+    return d.getFullYear() + "." + p(d.getMonth()+1) + "." + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  }
+  function ativo(s){ s = String(s || "").toUpperCase(); return s.indexOf("ETH") === 0 ? "exassets/ic/coin-eth.png" : "exassets/ic/coin-btc.png"; }
+  function par(s){ return String(s || "").replace(/z$/i, "").toUpperCase(); }
+
+  /* uma linha da lista, igual ao app: icone + nome + preco, valor a direita */
+  function linha(o, hist){
+    var up = num(o.p) >= 0, compra = num(o.d) > 0;
+    var nome = "<b>" + par(o.s) + "</b>";
+    var titulo = hist
+      ? nome + " (" + (compra ? "BUY" : "SELL") + ")"
+      : nome + ' <span class="' + (compra ? "db" : "ds") + '">&middot; ' + (compra ? "BUY" : "SELL") + '</span> ' + dois(o.v) + " lot";
+    var sub = hist ? dataHora(o.t) : preco(o.e) + ' <span class="ar">&rarr;</span> ' + preco(o.c);
+    var estado = hist ? '<div class="ordst">Closed</div>' : "";
+    return '<div class="ord">'
+      + '<span class="ordic"><img src="' + ativo(o.s) + '" alt=""><img class="flag" src="exassets/ic/flag-us.png" alt=""></span>'
+      + '<div class="ordm"><div class="ordl1">' + titulo + '</div><div class="ordl2">' + sub + '</div></div>'
+      + '<div><div class="ordpl ' + (up ? "up" : "dn") + '">' + sinal(o.p) + '</div>' + estado + '</div>'
+      + '</div>';
+  }
+
+  function render(lista, el, hist){
+    if(!el) return;
+    var h = "";
+    for(var i = 0; i < lista.length; i++) h += linha(lista[i], hist);
+    el.innerHTML = h;
+  }
+
+  function ordens(pos, hist){
+    var pj = JSON.stringify(pos || []), hj = JSON.stringify(hist || []);
+    if(pj !== chPos){ chPos = pj; render(pos || [], document.getElementById("openList"), false); }
+    if(hj !== chHist){ chHist = hj; render(hist || [], document.getElementById("closedList"), true); }
+  }
+  window.xnsOrdens = ordens;   /* usado no teste fora do aparelho */
+
+  function pintar(bal, conta, ativo2){
     if (typeof bal === "number") {
       var el = document.getElementById("acctBal");
       if (el) el.textContent = bal.toFixed(2) + " USD";
@@ -19,32 +63,29 @@
       if (no) no.textContent = "# " + conta;
     }
     var b = document.getElementById("acctBal");
-    if (b) b.classList.toggle("frio", !ativo);
-    vivo = ativo;
+    if (b) b.classList.toggle("frio", !ativo2);
+    vivo = ativo2;
     var card = document.getElementById("acctCard");
-    if (card) card.classList.toggle("off", !ativo);
+    if (card) card.classList.toggle("off", !ativo2);
   }
 
   function aplicar(o){
     if (!o || typeof o.bal !== "number") return false;
     ultimoOk = Date.now();
-    pintar(o.bal, o.conta, (ultimoOk - Number(o.t || 0)) < SEM_MT5);
+    var conta = String(o.conta || "").split('"')[0];
+    pintar(o.bal, conta, (ultimoOk - Number(o.t || 0)) < SEM_MT5);
+    if (o.pos || o.hist) ordens(o.pos, o.hist);
     return true;
   }
 
   function consultar(){
-    /* caminho principal: ponte nativa (rapida, sem CORS) */
     try {
       if (window.XNSNative && window.XNSNative.estado) {
         var bruto = window.XNSNative.estado();
-        if (bruto) {
-          try { aplicar(JSON.parse(bruto)); } catch(e) {}
-        }
+        if (bruto) { try { aplicar(JSON.parse(bruto)); } catch(e) {} }
         return;
       }
     } catch(e) {}
-
-    /* usado so quando a pagina roda fora do app (navegador) */
     try {
       fetch(URL + "?x=" + Date.now(), {cache:"no-store"})
         .then(function(r){ return r.json(); })
@@ -56,9 +97,7 @@
     if (vivo && (Date.now() - ultimoOk) > SEM_MT5) pintar(null, null, false);
   }
 
-  function acordar(){
-    if (!document.hidden) consultar();
-  }
+  function acordar(){ if (!document.hidden) consultar(); }
 
   setInterval(consultar, 700);
   setInterval(vigiar, 1000);

@@ -7,8 +7,8 @@
 <title>Accounts</title>
 <link rel="icon" href="exassets/icon/exness.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="ex.css?v=5">
-<link rel="stylesheet" href="pin.css?v=5">
+<link rel="stylesheet" href="ex.css?v=6">
+<link rel="stylesheet" href="pin.css?v=6">
 </head>
 <body>
 <div id="splash">
@@ -44,36 +44,17 @@
 
   <div class="tabs">
     <div class="tablist">
-      <span class="tab on">Open</span>
-      <span class="tab">Pending</span>
-      <span class="tab">Closed</span>
+      <span class="tab on" data-pane="paneOpen">Open</span>
+      <span class="tab" data-pane="panePending">Pending</span>
+      <span class="tab" data-pane="paneClosed">Closed</span>
     </div>
     <button class="icobtn sortbtn" aria-label="Sort"><span class="ic ic-sort"></span></button>
     <div class="underlier"></div>
   </div>
 
-  <p class="empty">No open orders. Find your next trade:</p>
-
-  <div class="markets">
-    <div class="mk">
-      <div class="mkname">BTC</div>
-      <img class="mkicon" src="exassets/ic/coin-btc.png" alt="">
-      <div class="mkprice num" id="pBTC">46435.33</div>
-      <div class="mkchg" id="cBTC"><span class="arr">&#8593;</span> 7.94%</div>
-    </div>
-    <div class="mk">
-      <div class="mkname">BTC/USDT</div>
-      <img class="mkicon pair" src="exassets/ic/coin-pair.png" alt="">
-      <div class="mkprice num" id="pBTCT">46438.53</div>
-      <div class="mkchg" id="cBTCT"><span class="arr">&#8593;</span> 7.94%</div>
-    </div>
-    <div class="mk">
-      <div class="mkname">ETH</div>
-      <img class="mkicon" src="exassets/ic/coin-eth.png" alt="">
-      <div class="mkprice num" id="pETH">1433.01</div>
-      <div class="mkchg" id="cETH"><span class="arr">&#8593;</span> 8.01%</div>
-    </div>
-  </div>
+  <section class="pane on" id="paneOpen"><div class="ordlist" id="openList"></div></section>
+  <section class="pane" id="panePending"><div class="ordlist" id="pendingList"></div></section>
+  <section class="pane" id="paneClosed"><div class="ordlist" id="closedList"></div></section>
 </main>
 
 <nav class="bottomnav">
@@ -108,9 +89,9 @@
 </div>
 
 <script src="vive.js"></script>
-<script src="ponte.js?v=4"></script>
+<script src="ponte.js?v=5"></script>
 <script src="splash.js"></script>
-<script src="ex.js"></script>
-<script src="pin.js?v=3"></script>
+<script src="ex.js?v=5"></script>
+<script src="pin.js?v=4"></script>
 </body>
 </html>

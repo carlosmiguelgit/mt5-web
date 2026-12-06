@@ -16,12 +16,15 @@
     if(pin.classList.contains("show")) return;
     clearTimeout(timer);
     digitos=[]; ocupado=false; pinta();
+    pin.style.display="flex"; void pin.offsetWidth;
     pin.classList.add("show");
     pin.setAttribute("aria-hidden","false");
     if(app) app.setAttribute("aria-hidden","true");
   }
   function esconde(){
     pin.classList.remove("show");
+    /* a camada sai de vez depois do fade: so opacity deixava um fantasma na tela */
+    setTimeout(function(){ if(!pin.classList.contains("show")) pin.style.display="none"; },280);
     pin.setAttribute("aria-hidden","true");
     if(app) app.removeAttribute("aria-hidden");
     digitos=[]; pinta();

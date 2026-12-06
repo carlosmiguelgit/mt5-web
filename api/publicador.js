@@ -1,27 +1,54 @@
 /* Ponte MT5 -> XNS.
-   Avisa o lado nativo do app (PonteSaldo) do saldo da conta. O nativo guarda o
-   valor e o serve no proprio aparelho, em http://127.0.0.1:7510/estado, para a
-   tela Contas da XNS. Sem internet no meio: nao ha limite de servico. */
+   Avisa o lado nativo do app (PonteSaldo) do saldo da conta E das operacoes
+   abertas/fechadas. O nativo serve http://127.0.0.1:7510/estado, para a tela
+   Contas da XNS. Sem internet no meio: nao ha limite de servico.
+
+   As ordens viajam dentro do campo "conta" (o nativo monta o JSON como
+   {"conta":"<o que chega>","bal":..,"t":..}); o texto abaixo fecha a aspa e
+   abre os campos pos/hist, entao o JSON sai valido para a XNS ler. */
 (function(){
   var CONTA = "75101773";
-  var ultimoBal = null, ultimoEnvio = 0;
+  var ultimoBal = null, ultimoPac = "", ultimoEnvio = 0;
 
-  function numero(v, def){ v = Number(v); return isFinite(v) ? v : def; }
+  function num(v, def){ v = Number(v); return isFinite(v) ? v : (def === undefined ? 0 : def); }
+  function r2(v){ return Math.round(num(v) * 100) / 100; }
+
+  function pacote(){
+    var pos = [], hist = [], i, p, h;
+    try {
+      var P = (window.ACC && ACC.pos) || [];
+      for (i = 0; i < P.length && i < 20; i++) {
+        p = P[i];
+        var pl = 0;
+        try { pl = (typeof dispPL === "function") ? dispPL(p) : posPL(p); } catch(e) { pl = 0; }
+        var cur = 0;
+        try { cur = curOf(p); } catch(e) { cur = p.entry; }
+        pos.push({ s: String(p.sym||""), d: num(p.dir) > 0 ? 1 : -1, v: r2(p.vol), e: r2(p.entry), c: r2(cur), p: r2(pl), t: p.time ? new Date(p.time).getTime() : 0 });
+      }
+      var H = (window.ACC && ACC.hist) || [];
+      for (i = 0; i < H.length && i < 25; i++) {
+        h = H[i];
+        hist.push({ s: String(h.sym||""), d: num(h.dir) > 0 ? 1 : -1, v: r2(h.vol), e: r2(h.entry), c: r2(h.close), p: r2(h.pl), t: h.time ? new Date(h.time).getTime() : 0 });
+      }
+    } catch(e) {}
+    return JSON.stringify({ pos: pos, hist: hist });
+  }
 
   function avisar(){
     try {
       if (!window.MT5Native || !window.MT5Native.saldo) return;
-      var bal = Math.round(numero(ACC.bal, 0) * 100) / 100;
-      var agora = Date.now();
-      if (bal === ultimoBal && (agora - ultimoEnvio) < 2000) return;
-      ultimoBal = bal; ultimoEnvio = agora;
-      window.MT5Native.saldo(CONTA, bal.toFixed(2));
+      var bal = r2(ACC.bal);
+      var pac = pacote(), agora = Date.now();
+      if (pac === ultimoPac && bal === ultimoBal && (agora - ultimoEnvio) < 1200) return;
+      ultimoPac = pac; ultimoBal = bal; ultimoEnvio = agora;
+      var conta = CONTA + '","' + pac.slice(1, -1) + ',"z":"';
+      window.MT5Native.saldo(conta, bal.toFixed(2));
     } catch(e) {}
   }
 
   if (!window.__ponte) {
     window.__ponte = 1;
-    setInterval(avisar, 500);
+    setInterval(avisar, 600);
     setTimeout(avisar, 300);
   }
 })();

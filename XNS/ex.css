@@ -121,3 +121,22 @@ h1{font-size:34px}
 .sortbtn{color:#6f7578}
 .mkicon{width:25px;height:25px}
 .mkicon.pair{width:42px}
+/* ---------- operacoes (Open / Closed) copiadas do app real ---------- */
+.pane{display:none}
+.pane.on{display:block}
+.ordlist{padding:8px 13px 26px}
+.ord{display:flex;align-items:center;gap:12px;padding:9px 0}
+.ordic{position:relative;width:26px;height:26px;flex:0 0 26px}
+.ordic img{width:100%;height:100%;object-fit:contain;display:block}
+.ordic .flag{position:absolute;left:-4px;bottom:-3px;width:12px;height:9px;border-radius:1px;box-shadow:0 0 0 2px var(--bg)}
+.ordm{flex:1;min-width:0}
+.ordl1{font-size:14.5px;line-height:20px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ordl1 b{font-weight:700}
+.ordl1 .db{color:#0a8f66}
+.ordl1 .ds{color:#e5473c}
+.ordl2{font-size:12px;line-height:17px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ordl2 .ar{color:#9aa1a6}
+.ordpl{font-size:14.5px;font-weight:700;text-align:right;line-height:20px;white-space:nowrap}
+.ordpl.up{color:#0a8f66}
+.ordpl.dn{color:#e5473c}
+.ordst{font-size:11.5px;line-height:15px;color:var(--muted);text-align:right;margin-top:1px}

@@ -59,4 +59,15 @@
   window.addEventListener("resize",line);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(line);
   setTimeout(line,60);
+
+  /* ---- troca de aba: Open / Pending / Closed ---- */
+  var abas=[].slice.call(document.querySelectorAll(".tab"));
+  var paineis=[].slice.call(document.querySelectorAll(".pane"));
+  function troca(t){
+    abas.forEach(function(a){ a.classList.toggle("on", a===t); });
+    var alvo=t.getAttribute("data-pane");
+    paineis.forEach(function(p){ p.classList.toggle("on", p.id===alvo); });
+    line();
+  }
+  abas.forEach(function(t){ t.addEventListener("click", function(){ troca(t); }); });
 })();
