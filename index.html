@@ -1732,16 +1732,26 @@ function botPL(q){
   return Math.round(q.x*100)/100;
 }
 function botFloating(){ var f=0; for(var i=0;i<ACC.pos.length;i++) f+=botPL(ACC.pos[i]); return f; }
-function botStep(q,cur){
-  var prev=(typeof q.lp==="number")?q.lp:cur;
-  var d=Math.abs(cur-prev);
+/* Passo de um tick para uma ordem. Usa o movimento do preco entre o tick
+   anterior e o atual, entao uma ordem recem-aberta ja anda no tick seguinte,
+   sem esperar as outras abrirem. */
+function botStepOne(q,cur,d){
   var imp=(0.35+d)*q.vol*Math.min(0.9,Math.max(0.2,ACC.bal/60));
   q.x=(typeof q.x==="number")?q.x+imp:botLead(q);
-  q.lp=cur;
   var cap=botMetaPL();
   if(q.x>cap) q.x=cap;
   if(q.x<-cap) q.x=-cap;
 }
+/* Roda o tick uma vez para todas as ordens abertas (todas andam juntas,
+   cada uma com o seu proprio ponto de partida). */
+function botStep(d){
+  for(var i=0;i<ACC.pos.length;i++){
+    var q=ACC.pos[i]; if(q.sym!==BOTCFG.sym) continue;
+    botStepOne(q,curOf(q),d);
+  }
+}
+function botCurLast(){ var s=ST[BOTCFG.sym]; return s?(s.bid||0):0; }
+function botTrack(){ BOT.lastPx=botCurLast(); }
 function botCount(dir){
   var s=ST[BOTCFG.sym]; if(!s||!s.bid) return 0;
   var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
@@ -1769,8 +1779,10 @@ function botSend(dir){
   BOT.batchEntries.push(entry);
   BOT.lastEntry=entry;
   var _np={id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:vol,entry:entry,time:new Date()};
+  /* Nasce no mesmo instante, ja com o valor inicial, e anda no tick seguinte. */
   _np.x=botLead(_np); _np.lp=curOf(_np);
   ACC.pos.push(_np);
+  BOT.nextAt=Date.now()+250;
   saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
   return true;
 }
@@ -1793,10 +1805,19 @@ function botTick(){
   var sym=BOTCFG.sym, s=ST[sym]; if(!s||!s.bid||!s.ask) return;
   var now=Date.now(), i, p, bots=[];
   for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) bots.push(ACC.pos[i]);
+  var _cur=curOf({sym:sym,dir:1})||s.bid;
+  var _d=(typeof BOT.lastPx==="number")?Math.abs(_cur-BOT.lastPx):0;
+  BOT.lastPx=_cur;
   if(BOT.qleft>0){
     if(now<BOT.nextAt){ updPill(); updRows(); return; }
+    /* Ja abre a ordem (250 ms depois da anterior) e anda com ela no mesmo tick. */
     if(botSend(BOT.qdir)) BOT.qleft--;
-    BOT.nextAt=now+250;
+    botStep(_d);
+    var _tp=botMinPL({vol:botVol()}), _fecha=[];
+    /* Fecha as que ja bateram a meta antes de mandar a proxima. */
+    for(i=0;i<ACC.pos.length;i++){ p=ACC.pos[i]; if(p.sym===sym && botPL(p)>=_tp) _fecha.push(p); }
+    if(_fecha.length){ botClose(_fecha); BOT.batchEntries=[]; }
+    updPill(); updRows();
     return;
   }
   if(!bots.length){
@@ -1807,11 +1828,11 @@ function botTick(){
     return;
   }
   /* TP em pontos a favor; SL em pontos contra (0 desliga). */
+  botStep(_d);
   var tp=botMinPL(bots[0]), sl=BOTCFG.slPts>0?botMinPL(bots[0])*(BOTCFG.slPts/BOTCFG.minPts):0;
   var fecha=[];
   for(i=0;i<bots.length;i++){
     p=bots[i];
-    botStep(p,curOf(p));
     var v=botPL(p);
     if(v>=tp) fecha.push(p);
     else if(sl>0 && v<=-sl) fecha.push(p);
@@ -1958,5 +1979,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=22").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=23").catch(function(){});});}</script>
 </body></html>
