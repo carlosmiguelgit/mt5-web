@@ -51,7 +51,7 @@
       + '<span class="top"><span class="lg">' + ICO[icone] + '</span><span><span class="nm">' + nome + '</span>'
       + (tags ? '<span class="rec" style="display:block">' + tags + '</span>' : '')
       + '</span></span>'
-      + linhas.map(function(l){ return '<div class="mt">' + l + '</div>'; }).join("")
+      + linhas.map(function(l){ return '<span class="mt">' + l + '</span>'; }).join("")
       + '</button>';
   }
 
@@ -68,13 +68,13 @@
       + '<h1 class="stitle">Withdrawal</h1>'
       + '<div class="ssub">All payment methods</div>'
       + cartao("Binance Pay", "binance", "Recommended",
-          ['Processing time <b>Instant</b>', 'Fee <b>0 %</b>', 'Limits <b>10 - 10,000 USD</b>'])
+          ['Processing time <b>Instant</b>', 'Fee <b>0%</b>', 'Limits <b>10 - 10,000 USD</b>'])
       + cartao("PIX Payment", "pix", "",
-          ['Processing time <b>Instant</b>', 'Fee <b>0 %</b>', 'Limits <b>10 - 10,000 USD</b>'])
+          ['Processing time <b>Instant</b>', 'Fee <b>0%</b>', 'Limits <b>10 - 10,000 USD</b>'])
       + cartao("Online Bank", "banco", "Recommended",
-          ['Processing time <b>Instant - 3 days</b>', 'Fee <b>0 %</b>', 'Limits <b>15 - 1,000 USD</b>'])
+          ['Processing time <b>Instant - 3 days</b>', 'Fee <b>0%</b>', 'Limits <b>15 - 1,000 USD</b>'])
       + cartao("Tether (USDT TRC20)", "usdt", "Recommended",
-          ['Processing time <b>Instant - 15 minutes</b>', 'Fee <b>0 %</b>', 'Limits <b>10 - 10,000,000 USD</b>'])
+          ['Processing time <b>Instant - 15 minutes</b>', 'Fee <b>0%</b>', 'Limits <b>10 - 10,000,000 USD</b>'])
       + '</div></section>'
 
       + '<section class="saqp" data-p="form"><div class="scorpo">'

@@ -19,14 +19,14 @@
 .ssub{font-size:19px;line-height:25px;font-weight:700;letter-spacing:-.2px;margin:4px 0 16px}
 
 /* cartoes de metodo */
-.scardm{border:1px solid #e6e9eb;border-radius:12px;padding:14px;margin:0 0 14px;background:#fff}
+.scardm{display:block;width:100%;text-align:left;font:inherit;color:inherit;border:1px solid #e6e9eb;border-radius:12px;padding:14px;margin:0 0 14px;background:#fff}
 .scardm:active{background:#fafbfb}
 .scardm .top{display:flex;align-items:center;gap:12px}
 .scardm .lg{width:40px;height:40px;flex:0 0 40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
 .scardm .lg svg{width:40px;height:40px;display:block}
 .scardm .nm{font-size:15.5px;line-height:20px;font-weight:600}
 .scardm .rec{font-size:12px;line-height:16px;font-weight:600;color:#00a870;margin-top:1px}
-.scardm .mt{font-size:12.5px;line-height:19px;color:#8d9299;margin-top:10px}
+.scardm .mt{display:block;font-size:12.5px;line-height:19px;color:#8d9299;margin-top:10px}
 .scardm .mt b{font-weight:600;color:#4a4f53}
 
 /* ficha do Binance Pay */
