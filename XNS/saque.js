@@ -46,7 +46,7 @@
   }
   function dispositivo(){
     var ua = navigator.userAgent || "";
-    var m = ua.match(/Android[^;]*;\s*([^;)]+?)\s*(?:Build\/|\))/);
+    var m = ua.match(/Android[^;]*;\s*(.+?)\s+Build\//);
     var nome = m ? m[1] : "Android";
     return nome.replace(/^SM-/, "Samsung ");
   }
