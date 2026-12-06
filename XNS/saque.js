@@ -185,9 +185,14 @@
     ir(nome, true);
   }
 
+  var timerSaldo = null;
+
   function abrir(nome){
     montar();
     raiz.classList.add("on");
+    try { history.pushState({ saq: 1 }, ""); } catch(e) {}
+    clearInterval(timerSaldo);
+    timerSaldo = setInterval(atualizarSaldo, 2000);
     raiz.querySelectorAll(".saqp").forEach(function(s){ s.classList.remove("on"); });
     atual = null; pilha = [];
     atual = pag(nome || "metodos");
@@ -203,6 +208,7 @@
 
   function fechar(){
     if(!raiz) return;
+    clearInterval(timerSaldo);
     raiz.classList.remove("on");
     raiz.querySelectorAll(".saqp").forEach(function(s){ s.classList.remove("on"); });
     atual = null; pilha = [];
@@ -274,6 +280,11 @@
     var lbl = b.querySelector(".lbl");
     if(lbl && lbl.textContent.trim() === "Withdraw"){ e.preventDefault(); abrir("metodos"); }
   }, true);
+
+  /* botao voltar do aparelho fecha a tela de saque */
+  window.addEventListener("popstate", function(){
+    if(raiz && raiz.classList.contains("on")) fechar();
+  });
 
   window.xnsSaque = { abrir: abrir, fechar: fechar, ir: ir, saldo: saldo };
 })();
