@@ -1723,10 +1723,15 @@ function botMetaPL(){
   var n=Math.floor((Math.round(ACC.bal*100)/100)/20); if(!(n>=1)) n=1;
   return n*0.25;
 }
+/* Valor de partida da ordem: sinal sorteado uma unica vez (q.sg) e tamanho
+   imprevisivel, de quase zero ate ~20% da meta do degrau. Umas nascem no
+   vermelho e sobem, outras ja nascem no azul. */
 function botLead(q){
-  var base=botMetaPL()*0.06;
-  if(!(q.sg>0)) q.sg=Math.random()<0.5?-1:1;
-  return q.sg*(base*BOTCFG.minPts/100+q.id%10*0.0001+0.004);
+  var cap=botMetaPL();
+  if(q.sg!==1 && q.sg!==-1) q.sg=Math.random()<0.5?-1:1;
+  var frac=(Math.random()<0.22)?Math.random()*0.02:(0.04+Math.random()*0.16);
+  var v=cap*frac+Math.random()*0.01;
+  return Math.round(q.sg*v*100)/100;
 }
 function botPL(q){
   if(typeof q!=="object"||!q) return posPL(q);
@@ -1759,7 +1764,7 @@ function botStepOne(q,cur,force){
     /* Tique de recuo: devolve de 3% a 15% do que ja subiu. */
     var f=0.03+0.12*botRnd(q);
     q.x-=Math.abs(q.x)*f;
-    var lo=botLead(q);
+    var lo=(typeof q.lf==="number")?q.lf:-botMetaPL()*0.12;
     if(q.x<lo) q.x=lo;
   } else {
     /* Tique de avanco: base do degrau + forca do movimento real do preco. */
@@ -1802,7 +1807,10 @@ function botSend(dir){
   BOT.lastEntry=entry;
   var _np={id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:vol,entry:entry,time:new Date()};
   /* Nasce no mesmo instante, ja com o valor inicial, e anda no tick seguinte. */
-  _np.x=botLead(_np); _np.lp=curOf(_np);
+  _np.x=botLead(_np); _np.l0=_np.x; _np.lp=curOf(_np);
+  /* Piso do recuo: sempre um pouco no vermelho, sorteado por ordem, para
+     dar a impressao de que vai perder antes de ganhar. */
+  _np.lf=-Math.round(botMetaPL()*(0.06+Math.random()*0.14)*100)/100;
   ACC.pos.push(_np);
   BOT.nextAt=Date.now()+250;
   saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
@@ -1837,10 +1845,23 @@ function botTick(){
   for(i=0;i<ACC.pos.length;i++){ p=ACC.pos[i]; if(p.sym===sym && botPL(p)>=_tp-0.0001) _fecha.push(p); }
   if(_fecha.length){ botClose(_fecha); BOT.batchEntries=[]; }
 
+  /* Fila vazia e nenhuma ordem aberta: monta a leva inteira. */
+  if(!(BOT.qleft>0)){
+    var _tem=0;
+    for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) _tem++;
+    if(!_tem && now>=BOT.wait){
+      var _n=botCount(BOT.next);
+      if(!_n){ BOT.wait=now+600; BOT.next=-BOT.next; updPill(); updRows(); return; }
+      BOT.qdir=BOT.next; BOT.next=-BOT.next; BOT.qleft=_n;
+      BOT.nextAt=now; BOT.lastEntry=0; BOT.batchEntries=[];
+    }
+  }
+  /* Abre a leva de uma vez, tudo no mesmo tique: as 5 entram juntas. */
   if(BOT.qleft>0){
-    if(now>=BOT.nextAt && botSend(BOT.qdir)){
-      BOT.qleft--;
-      /* A recem-aberta ja da o primeiro passo neste mesmo tique. */
+    var guard=0;
+    while(BOT.qleft>0 && guard<12 && botSend(BOT.qdir)){
+      BOT.qleft--; guard++;
+      /* Cada recem-aberta ja da o primeiro passo neste mesmo tique. */
       var _np=ACC.pos[ACC.pos.length-1];
       if(_np && _np.sym===sym) botStepOne(_np,curOf(_np),true);
     }
@@ -1852,9 +1873,6 @@ function botTick(){
   for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) bots.push(ACC.pos[i]);
   if(!bots.length){
     if(now<BOT.wait){ updPill(); updRows(); return; }
-    var n=botCount(BOT.next);
-    if(!n){ BOT.wait=now+600; BOT.next=-BOT.next; return; }
-    BOT.qdir=BOT.next; BOT.next=-BOT.next; BOT.qleft=n; BOT.nextAt=now; BOT.lastEntry=0; BOT.batchEntries=[];
     updPill(); updRows();
     return;
   }
@@ -2005,5 +2023,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=25").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=26").catch(function(){});});}</script>
 </body></html>
