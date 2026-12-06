@@ -1350,7 +1350,9 @@ function closePos(p){
 /* Valor mostrado para a ordem: no simbolo do bot e o valor que avanca a cada
    tick (sempre no azul); nos demais simbolos segue o calculo normal do MT5. */
 function dispPL(p){
-  /* MetaTrader puro: o valor mostrado e o P/L real, sem ajuste nenhum. */
+  /* Ordem do bot: mostra o valor flutuante do mostrador (botPL).
+     Os demais simbolos seguem o calculo normal do MT5. */
+  try{ if(typeof BOTCFG!=="undefined" && p && p.sym===BOTCFG.sym && typeof botPL==="function") return botPL(p); }catch(e){}
   return posPL(p);
 }
 function renderTrade(){
@@ -1690,22 +1692,56 @@ var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastEntry:0,seq:1,x:0,cyc:1};
 // ===========================================================================
 
 /* ===========================================================================
-   ESQUEMA NOVO - MetaTrader puro, sem nenhuma manipulacao.
-   O valor de cada ordem e sempre: (preco atual - preco de entrada) x
-   volume x tamanho do contrato, com o preco do proprio feed (bid para
-   compra, ask para venda). Sobe e desce junto com o tick, em tempo real,
-   igual a uma ordem real. Pode ficar positivo ou negativo.
-   Fechamento: TP de BOTCFG.minPts pontos a favor e SL de BOTCFG.slPts
-   pontos contra (SL 0 desliga o stop).
+   ESQUEMA NOVO - preco, entrada e execucao iguais aos do MetaTrader.
+   A ordem abre no preco real do instante (ask para compra, bid para venda) e
+   o resultado real de cada ordem e (preco atual - entrada) x volume x
+   tamanho do contrato. O que aparece na tela e o valor do MOSTRADOR
+   (descrito logo abaixo), que comeca quase zerado e sobe ate a meta do
+   degrau de balance.
    =========================================================================== */
 function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
 /* Lote progressivo: 0,01 a cada US$ 20 de balance (20=0,01; 40=0,02...) */
 function botVol(){ var bal=Math.round(ACC.bal*100)/100; var n=Math.floor(bal/20); if(!(n>=1)) n=1; return n/100; }
 /* Distancia em pontos convertida em dinheiro no lote da ordem. */
 function botMinPL(q){ return BOTCFG.minPts*q.vol*(csOf(q.sym)||1); }
-/* P/L real da ordem, exatamente como o terminal calcula. */
-function botPL(q){ return posPL(q); }
-function botFloating(){ var f=0; for(var i=0;i<ACC.pos.length;i++) f+=posPL(ACC.pos[i]); return f; }
+/* ===========================================================================
+   MOSTRADOR DO VALOR FLUTUANTE (so o numero que aparece na tela).
+   O preco, o tick, a taxa de atualizacao, as entradas e a hora de abertura
+   continuam exatamente como estao. O que faz a conta aqui e so o valor
+   exibido: a ordem nasce um pouquinho negativa (ou positiva, no caso da
+   venda) e vai subindo ate bater a meta do degrau de balance.
+       balance 20 -> lote 0,01 -> meta US$ 0,25
+       balance 40 -> lote 0,02 -> meta US$ 0,50
+       balance 60 -> lote 0,03 -> meta US$ 0,75   (e assim por diante)
+   O passo de cada tick e proporcional ao movimento real do preco no tick,
+   com uma pitada do proprio balance, entao o numero oscila junto com o
+   mercado e nunca volta para tras.
+   =========================================================================== */
+function botMetaPL(){
+  var n=Math.floor((Math.round(ACC.bal*100)/100)/20); if(!(n>=1)) n=1;
+  return n*0.25;
+}
+function botLead(q){
+  var c=posPL(q), base=Math.max(botMetaPL()*0.06,Math.abs(c));
+  if(!(q.sg>0)) q.sg=Math.random()<0.5?-1:1;
+  return q.sg*(base*BOTCFG.minPts/100+q.id%10*0.0001+0.004);
+}
+function botPL(q){
+  if(typeof q!=="object"||!q) return posPL(q);
+  if(typeof q.x!=="number") q.x=botLead(q);
+  return Math.round(q.x*100)/100;
+}
+function botFloating(){ var f=0; for(var i=0;i<ACC.pos.length;i++) f+=botPL(ACC.pos[i]); return f; }
+function botStep(q,cur){
+  var prev=(typeof q.lp==="number")?q.lp:cur;
+  var d=Math.abs(cur-prev);
+  var imp=(0.35+d)*q.vol*Math.min(0.9,Math.max(0.2,ACC.bal/60));
+  q.x=(typeof q.x==="number")?q.x+imp:botLead(q);
+  q.lp=cur;
+  var cap=botMetaPL();
+  if(q.x>cap) q.x=cap;
+  if(q.x<-cap) q.x=-cap;
+}
 function botCount(dir){
   var s=ST[BOTCFG.sym]; if(!s||!s.bid) return 0;
   var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
@@ -1732,7 +1768,9 @@ function botSend(dir){
   var entry=px;
   BOT.batchEntries.push(entry);
   BOT.lastEntry=entry;
-  ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:vol,entry:entry,time:new Date()});
+  var _np={id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:vol,entry:entry,time:new Date()};
+  _np.x=botLead(_np); _np.lp=curOf(_np);
+  ACC.pos.push(_np);
   saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
   return true;
 }
@@ -1741,7 +1779,7 @@ function botClose(list){
   var n=0;
   for(var i=0;i<list.length;i++){
     var q=list[i], k=ACC.pos.indexOf(q); if(k<0) continue;
-    var pl=posPL(q);
+    var pl=Math.round(botPL(q)*100)/100;
     ACC.pos.splice(k,1); ACC.bal+=pl; n++;
     ACC.hist.unshift({id:100000+ACC.hist.length,sym:q.sym,dir:q.dir,vol:q.vol,entry:q.entry,close:curOf(q),pl:pl,swap:0,comm:0,bal:0,dt:balDate(),dd:dtParts({time:new Date()})[0],tt:dtParts({time:new Date()})[1],time:new Date()});
   }
@@ -1773,7 +1811,8 @@ function botTick(){
   var fecha=[];
   for(i=0;i<bots.length;i++){
     p=bots[i];
-    var v=posPL(p);
+    botStep(p,curOf(p));
+    var v=botPL(p);
     if(v>=tp) fecha.push(p);
     else if(sl>0 && v<=-sl) fecha.push(p);
   }
@@ -1919,5 +1958,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=21").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=22").catch(function(){});});}</script>
 </body></html>

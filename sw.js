@@ -1,4 +1,4 @@
-const CACHE='mt5web-v21';
+const CACHE='mt5web-v22';
 const SHELL=['./','manifest.json','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon-32.png','fonts/Roboto-Regular.ttf','fonts/Roboto-Bold.ttf','fonts/RobotoCondensed-Regular.ttf','fonts/RobotoCondensed-Bold.ttf','fonts/Avenir-Condensed-DemiBold.ttf','img/exness.png','img/ic_pend.svg','img/ic_qt.svg'];
 
 self.addEventListener('install',e=>{
