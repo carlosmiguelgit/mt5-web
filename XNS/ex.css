@@ -79,7 +79,7 @@ h1{font-size:38px;line-height:1.05;font-weight:500;letter-spacing:-.5px;margin:0
 .num{font-variant-numeric:tabular-nums}
 
 /* ---------- rodape ---------- */
-.bottomnav{position:fixed;left:0;right:0;bottom:0;height:80px;background:#fff;display:flex;align-items:flex-start;justify-content:space-between;padding:14px 12px 0;box-shadow:0 -1px 0 rgba(20,29,34,.06)}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:30;height:80px;background:#fff;display:flex;align-items:flex-start;justify-content:space-between;padding:14px 12px 0;box-shadow:0 -1px 0 rgba(20,29,34,.06)}
 .bottomnav .nv{flex:1;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;font-size:11.5px;line-height:1}
 .bottomnav .nv.on{color:var(--ink)}
 .bottomnav .nv span{white-space:nowrap}
@@ -128,8 +128,8 @@ h1{font-size:34px}
 .ord{display:flex;align-items:center;gap:12px;padding:9px 0}
 .ordic{position:relative;width:26px;height:26px;flex:0 0 26px}
 .ordic img{display:block}
-.ordic .coin{position:relative;z-index:2;width:24px;height:24px;object-fit:contain}
-.ordic .flag{position:absolute;right:-4px;bottom:-4px;z-index:1;width:14px;height:14px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--bg)}
+.ordic .coin{position:relative;width:24px;height:24px;object-fit:contain}
+.ordic .flag{position:absolute;right:-4px;bottom:-4px;width:14px;height:14px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--bg)}
 .ordm{flex:1;min-width:0}
 .ordl1{font-size:14.5px;line-height:20px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ordl1 b{font-weight:700}
