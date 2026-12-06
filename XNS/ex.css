@@ -92,7 +92,7 @@ h1{font-size:34px}
 .bottomnav{padding:13px 6px 0;height:80px}
 .bottomnav .nv{font-size:10.5px;letter-spacing:-.2px;gap:7px}
 .bottomnav .nv svg{width:24px;height:24px}
-#splash video{background:#fdfdfd}
+#splash video,#splash img{background:#fdfdfd}
 /* respiro do titulo ate o card maior que o padrao */.card{margin-top:26px}
 /* no APK a barra de status do sistema ocupa o topo: o respiro do titulo fica menor (vale sempre) */
 .titlerow{margin-top:6px}
