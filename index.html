@@ -1347,9 +1347,15 @@ function closePos(p){
   ACC.hist.unshift({id:100000+ACC.hist.length,sym:p.sym,dir:p.dir,vol:p.vol,entry:p.entry,close:curOf(p),pl:pl,swap:0,comm:0,bal:0,dt:balDate(),dd:dtParts({time:new Date()})[0],tt:dtParts({time:new Date()})[1],time:new Date()}); var _h=ACC.hist[ACC.hist.length-1], _s=0; for(var _i=0;_i<ACC.hist.length;_i++) _s+=ACC.hist[_i].pl; _h.bal=HBASE+_s;
   saveAcc(); renderTrade(); renderTabs(); closeSheet(); try{ drawChart(); }catch(err){}
 }
+/* Valor mostrado para a ordem: no simbolo do bot e o valor que avanca a cada
+   tick (sempre no azul); nos demais simbolos segue o calculo normal do MT5. */
+function dispPL(p){
+  try{ if(typeof BOTCFG!=="undefined" && p.sym===BOTCFG.sym && typeof botPL==="function") return botPL(p); }catch(e){}
+  return posPL(p);
+}
 function renderTrade(){
   var sc=document.getElementById("sc-trade");
-  var fl=ACC.pos.reduce(function(s,p){return s+posPL(p);},0);
+  var fl=ACC.pos.reduce(function(s,p){return s+dispPL(p);},0);
   var marg=0;
   for(var mi=0;mi<ACC.pos.length;mi++){ var mp=ACC.pos[mi]; marg+=mp.vol*csOf(mp.sym)*mp.entry*0.0025; }
   var cap=ACC.bal+fl, mfree=cap-marg, niv=marg>0?(cap/marg*100):0;
@@ -1366,7 +1372,7 @@ function renderTrade(){
   h+='<div style="flex:1;overflow-y:auto;scrollbar-width:none">';
   if(!ACC.pos.length){ h+=''; }
   else ACC.pos.forEach(function(p,i){
-    var pl=posPL(p), x=SYMS[ST[p.sym].i];
+    var pl=dispPL(p), x=SYMS[ST[p.sym].i];
     var cur=curOf(p);
     h+='<div class="trow" data-pi="'+i+'"><div class="tl">'+
        '<div class="ts1">'+p.sym+', <b style="color:'+(p.dir>0?"var(--price)":"var(--red)")+'">'+(p.dir>0?"buy":"sell")+'</b> '+p.vol.toFixed(2)+'</div>'+
@@ -1695,7 +1701,7 @@ if(dev && !dev.querySelector('.gesture')){ var gs=document.createElement('div');
 function updPill(){
   var pill=document.querySelector('.tab .pill'); if(!pill) return;
   if(ACC.pos.length){
-    var pl=0; for(var i=0;i<ACC.pos.length;i++) pl+=(ACC.pos[i].sym===BOTCFG.sym?botPL(ACC.pos[i]):posPL(ACC.pos[i]));
+    var pl=0; for(var i=0;i<ACC.pos.length;i++) pl+=dispPL(ACC.pos[i]);
     pill.textContent=(pl<0?'-':'')+Math.abs(pl).toFixed(2);
     pill.style.color=(pl>=0?'var(--price)':'var(--red)');
     if(pill.classList) pill.classList.toggle('neg', pl<0);
@@ -1708,7 +1714,7 @@ function updPill(){
 function updRows(){
   var fl=0;
   for(var i=0;i<ACC.pos.length;i++){
-    var p=ACC.pos[i], pl=posPL(p); fl+=pl;
+    var p=ACC.pos[i], pl=dispPL(p); fl+=pl;
     var el=document.getElementById('pl'+i);
     if(el){ el.textContent=fnum(pl,2); el.style.color=(pl>=0?'var(--price)':'var(--red)'); }
   }
@@ -1810,5 +1816,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=19").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=20").catch(function(){});});}</script>
 </body></html>
