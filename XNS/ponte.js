@@ -1,61 +1,78 @@
-/* Ponte MT5 -> XNS, em duas vias:
-   1) mesmo aparelho: estado gravado no armazenamento compartilhado dos dois apps;
-   2) ponte Vercel (/api/estado): o MT5 avisa que esta aberto e manda o saldo. */
+/* Ponte MT5 -> XNS.
+   Le o saldo publicado pelo app MT5 no canal ntfy: WebSocket para receber na hora
+   e uma consulta curta de tempos em tempos como rede de seguranca.
+   Se o MT5 parar de publicar por 6 s, o saldo congela no ultimo valor. */
 (function(){
-  var CHAVE="mt5bridge1";
-  var API="https://mt5-web-zeta.vercel.app/api/estado";
-  var MAX_SEM_MT5=12000;
-  var remoto=null;
+  var TOPIC = "mt5xns-27fc0b075eca4ae8a62e";
+  var TOKEN = "4dad54f78a3042c9";
+  var HTTP  = "https://ntfy.sh/" + TOPIC;
+  var WSURL = "wss://ntfy.sh/" + TOPIC + "/ws";
 
-  function lerLocal(){
-    try{
-      var j=localStorage.getItem(CHAVE); if(!j) return null;
-      var o=JSON.parse(j); if(!o||typeof o.t!=="number") return null;
-      return o;
-    }catch(e){ return null; }
-  }
+  var ultimoSinal = 0, ws = null, vivo = false;
 
-  function lerRemoto(){
-    try{
-      var x=new XMLHttpRequest();
-      x.open("GET",API+"?t="+Date.now(),false);    /* curto e sincrono: 1x por segundo, sem fila */
-      x.timeout=2500;
-      x.send();
-      if(x.status!==200) return null;
-      var o=JSON.parse(x.responseText||"{}");
-      return o;
-    }catch(e){ return null; }
-  }
-
-  function pinta(o,vivo){
-    if(o&&typeof o.bal==="number"){
-      var el=document.getElementById("acctBal");
-      if(el) el.textContent=o.bal.toFixed(2)+" USD";
+  function pintar(bal, conta, ativo){
+    if (typeof bal === "number") {
+      var el = document.getElementById("acctBal");
+      if (el) el.textContent = bal.toFixed(2) + " USD";
     }
-    if(o&&o.conta){ var no=document.getElementById("accNo"); if(no) no.textContent="# "+o.conta; }
-    var nav=document.querySelector(".bottomnav .nv");
-    if(nav) nav.classList.toggle("on",!!vivo);
-    var bal=document.getElementById("acctBal");
-    if(bal) bal.classList.toggle("frio",!vivo);
+    if (conta) {
+      var no = document.getElementById("accNo");
+      if (no) no.textContent = "# " + conta;
+    }
+    var b = document.getElementById("acctBal");
+    if (b) b.classList.toggle("frio", !ativo);
+    vivo = ativo;
+    var card = document.getElementById("acctCard");
+    if (card) card.classList.toggle("off", !ativo);
   }
 
-  function ciclo(){
-    var local=lerLocal();
-    var localVivo=!!(local && (Date.now()-local.t)<MAX_SEM_MT5);
-
-    var r=lerRemoto();
-    var remotoVivo=!!(r && r.aberto);
-
-    /* prioridade: o que estiver vivo; se os dois parados, mantem o ultimo saldo na tela */
-    if(localVivo){ pinta(local,true); remoto=r||local; return; }
-    if(remotoVivo){ pinta(r,true); return; }
-    /* ninguem vivo agora: congela o ultimo numero, sem atualizar */
-    var ult=remotoVivo?r:(r&&typeof r.bal==="number"?r:local);
-    if(ult) pinta(ult,false);
+  function aplicar(txt){
+    var o;
+    try { o = JSON.parse(txt); } catch(e) { return; }
+    if (!o || o.k !== TOKEN || typeof o.bal !== "number") return;
+    ultimoSinal = Date.now();
+    pintar(o.bal, o.conta, true);
   }
 
-  setInterval(ciclo,1000);
-  window.addEventListener("storage",function(e){ if(e.key===CHAVE) ciclo(); });
-  document.addEventListener("visibilitychange",function(){ if(!document.hidden) ciclo(); });
-  setTimeout(ciclo,300);
+  function vigiar(){
+    if (vivo && (Date.now() - ultimoSinal) > 6000) pintar(null, null, false);
+  }
+
+  function consultar(){
+    try {
+      fetch(HTTP + "/json?poll=1&since=25s&x=" + Date.now(), {cache:"no-store"})
+        .then(function(r){ return r.text(); })
+        .then(function(t){
+          if (!t) return;
+          var linhas = t.split("\n");
+          for (var i = 0; i < linhas.length; i++) {
+            if (!linhas[i]) continue;
+            try { var m = JSON.parse(linhas[i]); if (m.event === "message") aplicar(m.message); } catch(e) {}
+          }
+        }, function(){});
+    } catch(e) {}
+  }
+
+  function conectar(){
+    var w;
+    try { w = new WebSocket(WSURL); } catch(e) { setTimeout(conectar, 2000); return; }
+    ws = w;
+    w.onmessage = function(ev){
+      try {
+        var m = JSON.parse(ev.data);
+        if (m.event === "message") aplicar(m.message);
+      } catch(e) {}
+    };
+    w.onerror = function(){ try { w.close(); } catch(e) {} };
+    w.onclose = function(){
+      if (ws === w) ws = null;
+      setTimeout(function(){ conectar(); consultar(); }, 1500);
+    };
+  }
+
+  setInterval(vigiar, 1000);
+  setInterval(function(){ if (!ws || ws.readyState !== 1) consultar(); }, 3000);
+
+  consultar();
+  conectar();
 })();
