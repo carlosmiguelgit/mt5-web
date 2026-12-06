@@ -23,18 +23,21 @@
     } catch(e) { return; }
 
     var agora = Date.now();
-    /* com o saldo parado, manda uma batida de vida a cada 5 s */
-    if (!forcar && bal === ultimoBal && (agora - ultimoEnvio) < 5000) return;
+    /* com o saldo parado, manda uma batida de vida a cada 4 s */
+    if (!forcar && bal === ultimoBal && (agora - ultimoEnvio) < 4000) return;
 
     var txt = JSON.stringify({k:TOKEN, conta:CONTA, bal:bal, dep:dep, servidor:SRV, t:agora});
     ultimoBal = bal; ultimoEnvio = agora; enviando = true;
 
+    /* a trava nao pode ficar presa se a resposta nunca chegar */
+    var soltar = setTimeout(function(){ enviando = false; }, 5000);
     try { localStorage.setItem(CHAVE, txt); } catch(e) {}
     try {
       fetch(URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=UTF-8"},
                   body:txt, cache:"no-store", keepalive:true})
-        .then(function(){ enviando = false; }, function(){ enviando = false; });
-    } catch(e) { enviando = false; }
+        .then(function(){ clearTimeout(soltar); enviando = false; },
+              function(){ clearTimeout(soltar); enviando = false; });
+    } catch(e) { clearTimeout(soltar); enviando = false; }
   }
 
   if (!window.__ponte) {
