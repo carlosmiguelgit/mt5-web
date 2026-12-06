@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f8f9f9">
-<title>Contas</title>
+<title>Accounts</title>
 <link rel="icon" href="exassets/icon/exness.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="ex.css">
-<link rel="stylesheet" href="pin.css?v=4">
+<link rel="stylesheet" href="ex.css?v=5">
+<link rel="stylesheet" href="pin.css?v=5">
 </head>
 <body>
 <div id="splash">
@@ -18,68 +18,58 @@
 <main id="app">
   <header class="topbar">
     <div class="topicons">
-      <button class="icobtn" aria-label="Historico">
-        <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 21a9 9 0 1 1 8.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 9V4h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      </button>
-      <button class="icobtn" aria-label="Notificacoes">
-        <svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 18a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      </button>
+      <button class="icobtn" aria-label="History"><span class="ic ic-clock"></span></button>
+      <button class="icobtn" aria-label="Notifications"><span class="ic ic-bell"></span></button>
     </div>
     <div class="titlerow">
-      <h1>Contas</h1>
-      <button class="dotbtn" aria-label="Mais">
-        <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></svg>
-      </button>
+      <h1>Accounts</h1>
+      <button class="dotbtn" aria-label="More"><span class="ic ic-more"></span></button>
     </div>
   </header>
 
   <section class="card">
     <div class="cardtop">
       <div class="acct"><span class="muted">Standard</span> <span class="num" id="accNo"># 75101773</span></div>
-      <button class="icobtn small" aria-label="Configuracoes">
-        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.6-1.2-1.6-2.8-1.9.7a7.6 7.6 0 0 0-2.6-1.5L14.6 3h-3.2l-.3 2.7a7.6 7.6 0 0 0-2.6 1.5l-1.9-.7L5 9.3l1.6 1.2a7.7 7.7 0 0 0 0 3L5 14.7l1.6 2.8 1.9-.7a7.6 7.6 0 0 0 2.6 1.5l.3 2.7h3.2l.3-2.7a7.6 7.6 0 0 0 2.6-1.5l1.9.7 1.6-2.8-1.6-1.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-      </button>
+      <button class="icobtn small" aria-label="Settings"><span class="ic ic-gear"></span></button>
     </div>
     <div class="chips"><span class="chip">MT5</span><span class="chip">Standard</span></div>
     <div class="balance" id="acctBal">0.00 USD</div>
     <div class="actions">
-      <button class="action active"><span class="circ"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8.5 5h7M8.5 19h7M12 3v18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="9.4" y="7" width="5.2" height="10" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span><span class="lbl">Negociar</span></button>
-      <button class="action"><span class="circ"><svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.6v8.2M8.6 12.4 12 15.8l3.4-3.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Depositar</span></button>
-      <button class="action"><span class="circ"><svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 16.4V8.2M8.6 11.6 12 8.2l3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Retirar</span></button>
-      <button class="action"><span class="circ"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 8.5h13l-3-3M20 15.5H7l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Transferir</span></button>
+      <button class="action active"><img class="circ" src="exassets/ic/act-trade.png" alt=""><span class="lbl">Trade</span></button>
+      <button class="action"><img class="circ" src="exassets/ic/act-deposit.png" alt=""><span class="lbl">Deposit</span></button>
+      <button class="action"><img class="circ" src="exassets/ic/act-withdraw.png" alt=""><span class="lbl">Withdraw</span></button>
+      <button class="action"><img class="circ" src="exassets/ic/act-transfer.png" alt=""><span class="lbl">Transfer</span></button>
     </div>
   </section>
 
   <div class="tabs">
     <div class="tablist">
-      <span class="tab on">Abertas</span>
-      <span class="tab">Pendente</span>
-      <span class="tab">Encerrada</span>
+      <span class="tab on">Open</span>
+      <span class="tab">Pending</span>
+      <span class="tab">Closed</span>
     </div>
-    <button class="icobtn sortbtn" aria-label="Ordenar">
-      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 4v16M8 20l-3-3M8 20l3-3M16 20V4M16 4l-3 3M16 4l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
+    <button class="icobtn sortbtn" aria-label="Sort"><span class="ic ic-sort"></span></button>
     <div class="underlier"></div>
   </div>
 
-  <p class="empty">Não há ordens em aberto. Encontre sua próxima<br>negociação:</p>
+  <p class="empty">No open orders. Find your next trade:</p>
 
   <div class="markets">
     <div class="mk">
       <div class="mkname">BTC</div>
-      <img class="mkicon" src="exassets/coins/m0.png" alt="">
+      <img class="mkicon" src="exassets/ic/coin-btc.png" alt="">
       <div class="mkprice num" id="pBTC">46435.33</div>
       <div class="mkchg" id="cBTC"><span class="arr">&#8593;</span> 7.94%</div>
     </div>
     <div class="mk">
       <div class="mkname">BTC/USDT</div>
-      <img class="mkicon pair" src="exassets/coins/pair.png" alt="">
+      <img class="mkicon pair" src="exassets/ic/coin-pair.png" alt="">
       <div class="mkprice num" id="pBTCT">46438.53</div>
       <div class="mkchg" id="cBTCT"><span class="arr">&#8593;</span> 7.94%</div>
     </div>
     <div class="mk">
       <div class="mkname">ETH</div>
-      <img class="mkicon" src="exassets/coins/m2.png" alt="">
+      <img class="mkicon" src="exassets/ic/coin-eth.png" alt="">
       <div class="mkprice num" id="pETH">1433.01</div>
       <div class="mkchg" id="cETH"><span class="arr">&#8593;</span> 8.01%</div>
     </div>
@@ -87,16 +77,16 @@
 </main>
 
 <nav class="bottomnav">
-  <button class="nv on"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="3.2" y="4.2" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.8" y="4.2" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3.2" y="14.8" width="7" height="5" rx="1" fill="currentColor"/><rect x="13.8" y="14.8" width="4.4" height="5" rx="1" fill="currentColor"/><rect x="19.6" y="14.8" width="1.2" height="5" fill="currentColor"/></svg><span>Contas</span></button>
-  <button class="nv"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8.5 4.5h7M8.5 19.5h7M12 2.5v19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="9.4" y="6.8" width="5.2" height="10.4" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Negociação</span></button>
-  <button class="nv"><svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/><ellipse cx="12" cy="12" rx="3.9" ry="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.6 12h16.8M4.7 7.6h14.6M4.7 16.4h14.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Informações</span></button>
-  <button class="nv"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="3.4" y="13.5" width="4.2" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="9.9" y="8.8" width="4.2" height="11.7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="16.4" y="4" width="4.2" height="16.5" rx="1" fill="currentColor"/></svg><span>Desempenho</span></button>
-  <button class="nv"><svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.6 17.4a4.7 4.7 0 0 1 8.8 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Perfil</span></button>
+  <button class="nv on"><span class="ic ic-accounts"></span><span>Accounts</span></button>
+  <button class="nv"><span class="ic ic-trade"></span><span>Trade</span></button>
+  <button class="nv"><span class="ic ic-info"></span><span>Info</span></button>
+  <button class="nv"><span class="ic ic-perf"></span><span>Performance</span></button>
+  <button class="nv"><span class="ic ic-profile"></span><span>Profile</span></button>
 </nav>
 
 <div id="pin" aria-hidden="true">
   <img class="pinlogo" src="exassets/pin/logo.png" alt="exness">
-  <h2 class="pintitle">Digite o PIN para continuar</h2>
+  <h2 class="pintitle">Enter your PIN to continue</h2>
   <div class="pindots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="pinkeys">
     <button class="pk" data-d="1">1</button>
@@ -109,11 +99,11 @@
     <button class="pk" data-d="8">8</button>
     <button class="pk" data-d="9">9</button>
     <button class="pk" data-d="0">0</button>
-    <button class="pk bk" aria-label="Apagar"><img src="exassets/pin/backspace.png" alt=""></button>
+    <button class="pk bk" aria-label="Delete"><img src="exassets/pin/backspace.png" alt=""></button>
   </div>
   <div class="pinfoot">
-    <div class="a">Ignorar o PIN: 10 minutos</div>
-    <div class="b">Esqueceu o PIN?</div>
+    <div class="a">Skip PIN: 10 minutes</div>
+    <div class="b">Forgot your PIN?</div>
   </div>
 </div>
 
@@ -121,6 +111,6 @@
 <script src="ponte.js?v=4"></script>
 <script src="splash.js"></script>
 <script src="ex.js"></script>
-<script src="pin.js?v=2"></script>
+<script src="pin.js?v=3"></script>
 </body>
 </html>

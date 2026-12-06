@@ -101,3 +101,23 @@ h1{font-size:34px}
 .card{margin-top:22px}
 /* versao mobile em navegador: barra de status do sistema nao existe, sobe um pouco o topo */
 @media (display-mode:standalone){#app{padding-top:0}}
+/* ---------- icones copiados do app real (recortes 2x da tela 720x1512) ---------- */
+.ic{display:block;background:currentColor;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain;mask-repeat:no-repeat;mask-position:center;mask-size:contain}
+.ic-clock{width:19px;height:19px;-webkit-mask-image:url(exassets/ic/clock.png);mask-image:url(exassets/ic/clock.png)}
+.ic-bell{width:19px;height:20.5px;-webkit-mask-image:url(exassets/ic/bell.png);mask-image:url(exassets/ic/bell.png)}
+.ic-more{width:7px;height:16px;-webkit-mask-image:url(exassets/ic/more.png);mask-image:url(exassets/ic/more.png)}
+.ic-gear{width:15px;height:14px;-webkit-mask-image:url(exassets/ic/gear.png);mask-image:url(exassets/ic/gear.png)}
+.ic-sort{width:14px;height:12px;-webkit-mask-image:url(exassets/ic/sort.png);mask-image:url(exassets/ic/sort.png)}
+.ic-accounts{width:19px;height:19px;-webkit-mask-image:url(exassets/ic/nav-accounts.png);mask-image:url(exassets/ic/nav-accounts.png)}
+.ic-trade{width:19px;height:19px;-webkit-mask-image:url(exassets/ic/nav-trade.png);mask-image:url(exassets/ic/nav-trade.png)}
+.ic-info{width:21px;height:21px;-webkit-mask-image:url(exassets/ic/nav-info.png);mask-image:url(exassets/ic/nav-info.png)}
+.ic-perf{width:21px;height:19px;-webkit-mask-image:url(exassets/ic/nav-perf.png);mask-image:url(exassets/ic/nav-perf.png)}
+.ic-profile{width:21px;height:21px;-webkit-mask-image:url(exassets/ic/nav-profile.png);mask-image:url(exassets/ic/nav-profile.png)}
+.action .circ{width:49px;height:49px;border-radius:0;background:none;display:block;object-fit:contain}
+.action.active .circ{background:none}
+.dotbtn{background:#edeff1}
+.icobtn.small{background:#f3f5f7}
+.bottomnav .nv{color:#72777a}
+.sortbtn{color:#6f7578}
+.mkicon{width:25px;height:25px}
+.mkicon.pair{width:42px}
