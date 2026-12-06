@@ -337,6 +337,7 @@ document.addEventListener("click",function(e){
 .cinfo span{display:block}
 .cinfo b i{font-style:normal;font-size:13px;font-weight:400;letter-spacing:0;color:#fff}
 .cinfo #ci3{color:#FFFFFF}
+.cinfo #ci3{display:none}
 .acc{padding:6px 12px 10px}
 .arow{display:flex;align-items:baseline;font-size:15px;margin-top:9px;white-space:nowrap}
 .arow b{font-weight:700}
@@ -785,7 +786,7 @@ function drawChart(){
       var by=Math.round(py)-4, x0=4;
       /* se ja tem outra etiqueta da mesma direcao por perto, o BUY/SELL aparece so uma vez */
       var repete=false;
-      for(var r2=0;r2<etq.length;r2++) if(etq[r2][0]===pz.dir && Math.abs(etq[r2][1]-py)<13){ repete=true; break; }
+      for(var r2=0;r2<etq.length;r2++) if(Math.abs(etq[r2][1]-py)<15){ repete=true; break; }
       if(!repete) etq.push([pz.dir,py]);
       var w1=0, w2=0;
       if(!repete){
