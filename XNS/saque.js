@@ -335,8 +335,10 @@
 
   /* abre clicando em Withdraw na tela de contas */
   document.addEventListener("click", function(e){
-    var l = e.target.closest ? e.target.closest(".action .lbl") : null;
-    if(!l || l.textContent.trim() !== "Withdraw") return;
+    var l = e.target.closest ? e.target.closest(".action") : null;
+    if(!l) return;
+    var lbl = l.querySelector(".lbl");
+    if(!lbl || lbl.textContent.trim() !== "Withdraw") return;
     e.preventDefault(); e.stopPropagation();
     abrir("lista");
   }, true);
