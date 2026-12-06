@@ -217,7 +217,7 @@ html.theme-light{background:#e3e3e8}
 /* Splash de inicializacao: segura o primeiro paint ate layout, fontes e cotacoes ficarem prontos */
 #boot{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:1;transition:opacity .28s ease;pointer-events:auto}
 #boot.done{opacity:0;pointer-events:none}
-#boot .bootlogo{width:150px;height:150px;display:block}
+#boot .bootlogo{width:150px;height:150px;display:block;border-radius:50%}
 #boot .bootspin{width:26px;height:26px;margin-top:30px;border:2px solid rgba(255,255,255,.22);border-top-color:#fff;border-radius:50%;animation:bootspin .75s linear infinite}
 #boot .boottxt{margin-top:12px;color:#9aa0a6;font:400 13px/18px RobotoM,Roboto,"Segoe UI",sans-serif;letter-spacing:.1px}
 @keyframes bootspin{to{transform:rotate(360deg)}}
