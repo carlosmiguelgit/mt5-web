@@ -6,10 +6,10 @@
 
   var ICO = {
     pix: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#32BCAD"/>'
-       + '<path d="M20 9.4l5.3 5.3-5.3 5.3-5.3-5.3z" fill="#fff" opacity=".95"/>'
-       + '<path d="M20 20l5.3 5.3-5.3 5.3-5.3-5.3z" fill="#fff" opacity=".95"/>'
-       + '<path d="M9.4 20l5.3-5.3 5.3 5.3-5.3 5.3z" fill="#fff" opacity=".95"/>'
-       + '<path d="M20 20l5.3-5.3 5.3 5.3-5.3 5.3z" fill="#fff" opacity=".95"/></svg>',
+       + '<g fill="#fff"><path d="M20 8.6l5.2 5.2-2 2L20 12.6l-3.2 3.2-2-2z"/>'
+       + '<path d="M20 31.4l-5.2-5.2 2-2L20 27.4l3.2-3.2 2 2z"/>'
+       + '<path d="M8.6 20l5.2-5.2 2 2L12.6 20l3.2 3.2-2 2z"/>'
+       + '<path d="M31.4 20l-5.2 5.2-2-2L27.4 20l-3.2-3.2 2-2z"/></g></svg>',
     binance: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#F0B90B"/>'
        + '<g fill="#181A20"><path d="M20 11.2l3.6 3.6-3.6 3.6-3.6-3.6z"/>'
        + '<path d="M20 21.6l3.6 3.6-3.6 3.6-3.6-3.6z"/>'

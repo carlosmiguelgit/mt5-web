@@ -24,8 +24,8 @@
 .svalor small{font-size:15px;font-weight:600;color:var(--muted);margin-left:6px;letter-spacing:0}
 
 .scard{background:#fff;border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;margin:0 0 18px}
-.scard .lt{flex:1;min-width:0}
-.scard .a{font-size:14px;font-weight:600}
+.scard .lt{flex:1;min-width:0;display:flex;flex-direction:column}
+.scard .a{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scard .b{font-size:12.5px;color:var(--muted);margin-top:2px}
 .sbadge{font-size:10.5px;font-weight:600;letter-spacing:.2px;color:#4a4f53;background:#eef1f2;border-radius:6px;padding:3px 6px}
 
@@ -37,9 +37,9 @@
 .smet:active{background:#f6f7f8}
 .smet .lg{width:36px;height:36px;flex:0 0 36px;border-radius:10px;display:flex;align-items:center;justify-content:center}
 .smet .lg svg{width:36px;height:36px;display:block}
-.smet .tx{flex:1;min-width:0}
-.smet .n{font-size:14.5px;font-weight:600;line-height:19px}
-.smet .s{font-size:12px;color:var(--muted);line-height:16px;margin-top:1px}
+.smet .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.smet .n{font-size:14.5px;font-weight:600;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smet .s{font-size:12px;color:var(--muted);line-height:16px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .smet .ch{width:16px;height:16px;flex:0 0 16px;color:#b9bfc4}
 .smet:disabled{opacity:.55}
 .stag{font-size:10.5px;font-weight:600;color:#8d9299;background:#f1f3f4;border-radius:5px;padding:2px 5px;margin-left:6px}
@@ -70,14 +70,14 @@
 .sbtn{display:block;width:100%;height:52px;border:0;border-radius:14px;background:#141d22;color:#fff;font:inherit;
       font-size:15.5px;font-weight:600;letter-spacing:.1px}
 .sbtn:active{opacity:.88}
-.sbtn[disabled]{background:#e6e9ea;color:#a9afb3}
+.sbtn[disabled],.sbtn.azul[disabled]{background:#e6e9ea;color:#a9afb3}
 .sbtn.azul{background:#1f6feb}
 
 .srev{background:#fff;border-radius:14px;padding:4px 14px;margin:0 0 16px}
 .srev .li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #f0f2f3}
 .srev .li:first-child{border-top:0}
 .srev .k{font-size:13px;color:var(--muted)}
-.srev .v{font-size:13.5px;font-weight:600;text-align:right}
+.srev .v{font-size:13.5px;font-weight:600;text-align:right;max-width:66%;word-break:break-all}
 .srev .v.g{color:#00b386}
 
 .sok{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
