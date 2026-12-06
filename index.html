@@ -67,7 +67,8 @@ body{display:flex;align-items:center;justify-content:center;overflow:hidden}
 .tab{flex:1;background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-family:RobotoM,Roboto,sans-serif;font-size:12px;font-weight:700;padding:0}
 .tab svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--price)}
-.tab .pill{background:var(--pill);color:var(--sec);font-size:15px;font-weight:400;padding:3px 7px;border-radius:12px;line-height:1.25}
+.tab .pill{background:var(--pill);color:var(--sec);font-size:13px;font-weight:400;padding:2px 7px;border-radius:10px;line-height:1.15;transition:background .25s,box-shadow .25s}
+.tab .pill.neg{background:#2b1214;box-shadow:0 0 10px 1px rgba(255,70,70,.50),inset 0 0 7px rgba(255,70,70,.22)}
 .tab.on .pill{color:#fff}
 .hbody{overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
 .hbody::-webkit-scrollbar{width:0;height:0;display:none}
@@ -1392,9 +1393,11 @@ function updPill(){
     var pl=0; for(var i=0;i<ACC.pos.length;i++) pl+=posPL(ACC.pos[i]);
     pill.textContent=(pl<0?'-':'')+Math.abs(pl).toFixed(2);
     pill.style.color=(pl>=0?'#3d7dff':'#ff5a5e');
+    if(pill.classList) pill.classList.toggle('neg', pl<0);
   } else {
     pill.textContent='0.00';
     pill.style.color='#979EA5';
+    if(pill.classList) pill.classList.remove('neg');
   }
 }
 function updRows(){
