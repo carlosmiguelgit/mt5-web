@@ -77,7 +77,7 @@
 .smock .lk{display:flex;justify-content:center;color:#141414}
 .smock .lk svg{width:40px;height:40px}
 .smock .tt{font-size:16px;line-height:21px;font-weight:700;text-align:center;margin-top:10px}
-.smock .bt{height:40px;border-radius:8px;background:#f1f2f4;color:#b9bec4;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;margin-top:14px}
+.smock .bt{height:38px;border-radius:8px;background:#f1f2f4;color:#b9bec4;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;margin-top:10px}
 
 /* notificacao que desce do topo */
 #saqNotif{position:fixed;left:8px;right:8px;top:8px;z-index:80;display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(10,16,20,.3);transform:translateY(-160%);transition:transform .36s cubic-bezier(.2,.9,.3,1);pointer-events:none;cursor:pointer}
