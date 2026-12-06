@@ -1,12 +1,11 @@
-/* Saque no padrao do app real: Withdrawal -> All payment methods -> Binance Pay.
-   Saldo/ID vem do MT5 ao vivo (window.xnsSaldo e #accNo). */
+/* Saque no padrao do video do app real (Exness):
+   lista -> BinancePay -> resumo/verificacao -> notificacao -> confirmar -> Action confirmed. */
 (function(){
-  var MIN = 10;                        /* minimo de saque */
-  var raiz = null, atual = null, pilha = [], timerSaldo = null, empurrou = false;
-  var st = { metodo: "Binance Pay", icone: "binance", conta: "", valor: 0 };
+  var MIN = 10;
+  var raiz = null, atual = null, pilha = [], timerSaldo = null, empurrou = false, tVerif = null, tNotif = null;
+  var st = { metodo: "Binance Pay", icone: "binance", valor: 0 };
 
   var ICO = {
-    /* logos oficiais (caminhos do Simple Icons / Tron / Ethereum) */
     binance: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F0B90B" d="M16.624 13.9202l2.7175 2.7154-7.353 7.353-7.353-7.352 2.7175-2.7164 4.6355 4.6595 4.6356-4.6595zm4.6366-4.6366L24 12l-2.7154 2.7164L18.5682 12l2.6924-2.7164zm-9.272.001l2.7163 2.6914-2.7164 2.7174v-.001L9.2721 12l2.7164-2.7154zm-9.2722-.001L5.4088 12l-2.6914 2.6924L0 12l2.7164-2.7164zM11.9885.0115l7.353 7.329-2.7174 2.7154-4.6356-4.6356-4.6355 4.6595-2.7174-2.7154 7.353-7.353z"/></svg>',
     pix: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6.2" fill="#32BCAD"/><g transform="translate(4.56 4.56) scale(0.62)"><path fill="#fff" d="M5.283 18.36a3.505 3.505 0 0 0 2.493-1.032l3.6-3.6a.684.684 0 0 1 .946 0l3.613 3.613a3.504 3.504 0 0 0 2.493 1.032h.71l-4.56 4.56a3.647 3.647 0 0 1-5.156 0L4.85 18.36ZM18.428 5.627a3.505 3.505 0 0 0-2.493 1.032l-3.613 3.614a.67.67 0 0 1-.946 0l-3.6-3.6A3.505 3.505 0 0 0 5.283 5.64h-.434l4.573-4.572a3.646 3.646 0 0 1 5.156 0l4.559 4.559ZM1.068 9.422 3.79 6.699h1.492a2.483 2.483 0 0 1 1.744.722l3.6 3.6a1.73 1.73 0 0 0 2.443 0l3.614-3.613a2.482 2.482 0 0 1 1.744-.723h1.767l2.737 2.737a3.646 3.646 0 0 1 0 5.156l-2.736 2.736h-1.768a2.482 2.482 0 0 1-1.744-.722l-3.613-3.613a1.77 1.77 0 0 0-2.444 0l-3.6 3.6a2.483 2.483 0 0 1-1.744.722H3.791l-2.723-2.723a3.646 3.646 0 0 1 0-5.156"/></g></svg>',
     banco: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0C0D0D"/><rect x="5.2" y="7.2" width="13.6" height="8.5" rx="1.7" fill="none" stroke="#F0B90B" stroke-width="2.2"/><rect x="4.6" y="17.3" width="14.8" height="2.4" rx="1.2" fill="#F0B90B"/></svg>',
@@ -30,6 +29,10 @@
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function num(v){ return (typeof v === "number" && isFinite(v)) ? v : 0; }
   function usd(v){ return (Math.round(v * 100) / 100).toFixed(2); }
+  function milhar(v){
+    var s = usd(v).split(".");
+    return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "." + s[1];
+  }
   function saldo(){
     var s = window.xnsSaldo || {};
     if (typeof s.bal === "number") return s.bal + num(s.flut);
@@ -40,6 +43,12 @@
     var el = document.getElementById("accNo");
     var m = el ? String(el.textContent).match(/\d{5,}/) : null;
     return m ? m[0] : "75101773";
+  }
+  function dispositivo(){
+    var ua = navigator.userAgent || "";
+    var m = ua.match(/Android[^;]*;\s*([^;)]+?)\s*(?:Build\/|\))/);
+    var nome = m ? m[1] : "Android";
+    return nome.replace(/^SM-/, "Samsung ");
   }
 
   function cartao(nome, icone, tags, linhas){
@@ -52,15 +61,29 @@
   }
 
   function chevron(){ return '<svg class="ch" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
-  function fecharX(){ return '<button class="sx" data-fechar aria-label="Close"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>'; }
+  function xis(){ return '<button class="sx" data-fechar aria-label="Close"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>'; }
+  function setaEsq(){ return '<svg viewBox="0 0 24 24" fill="none"><path d="M20 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+  function cadeado(){
+    return '<svg viewBox="0 0 120 120" fill="none" aria-hidden="true">'
+      + '<path d="M38 56V40a22 22 0 0144 0v16" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-dasharray="0.1 12"/>'
+      + '<rect x="24" y="56" width="72" height="50" rx="10" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-dasharray="0.1 12"/>'
+      + '<circle cx="60" cy="77" r="5" fill="currentColor"/>'
+      + '<rect x="57.6" y="81" width="4.8" height="12" rx="2.4" fill="currentColor"/>'
+      + '</svg>';
+  }
+  function tique(){
+    return '<svg viewBox="0 0 150 120" fill="none" aria-hidden="true">'
+      + '<path d="M14 66l40 36 74-82" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.1 15"/>'
+      + '</svg>';
+  }
 
   function montar(){
     if (raiz) return raiz;
     raiz = document.createElement("div");
     raiz.id = "saq";
     raiz.innerHTML =
-      '<section class="saqp" data-p="lista"><div class="scorpo">'
-      + fecharX()
+      /* 1. lista de metodos */
+      '<section class="saqp" data-p="lista"><div class="shead">' + xis() + '</div><div class="scorpo">'
       + '<h1 class="stitle">Withdrawal</h1>'
       + '<div class="ssub">All payment methods</div>'
       + cartao("Binance Pay", "binance", "Recommended",
@@ -73,67 +96,90 @@
           ['Processing time <b>Instant - 15 minutes</b>', 'Fee <b>0%</b>', 'Limits <b>10 - 10,000,000 USD</b>'])
       + '</div></section>'
 
-      + '<section class="saqp" data-p="form"><div class="scorpo">'
-      + fecharX()
-      + '<button class="slink" data-link="lista">See all payment methods</button>'
+      /* 2. formulario */
+      + '<section class="saqp" data-p="form"><div class="shead">' + xis() + '</div><div class="scorpo">'
       + '<div class="slbl">Payment method</div>'
-      + '<div class="ssel"><span class="lg" id="saqIco"></span><span class="tx" id="saqMet"></span>' + chevron() + '</div>'
-      + '<div class="slbl">Currency</div>'
-      + '<div class="ssel dim"><span class="tx">USD</span>' + chevron() + '</div>'
+      + '<button class="ssel" data-link="lista"><span class="lg" id="saqIco"></span><span class="tx" id="saqMet"></span>' + chevron() + '</button>'
       + '<div class="slbl">From account</div>'
-      + '<div class="ssel"><span class="mt5">MT5</span><span class="tx" id="saqContaId"></span><span class="rt" id="saqAccBal"></span>' + chevron() + '</div>'
+      + '<button class="ssel" data-link="lista"><span class="mt5">MT5</span><span class="tx" id="saqContaId"></span><span class="rt" id="saqAccBal"></span>' + chevron() + '</button>'
       + '<div class="slbl">Amount</div>'
       + '<div class="samount"><input id="saqValor" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"><span class="uf">USD</span></div>'
-      + '<div class="strack"><i id="saqFill"></i></div>'
+      + '<div class="shint" id="saqHint"></div>'
       + '<div class="serro" id="saqErroV"></div>'
       + '<div class="sbox"><div class="k">To be withdrawn</div><div class="v" id="saqRet">0.00 USD</div></div>'
       + '<div class="sbt"><button id="saqContinuar" disabled>Continue</button></div>'
       + '<div class="sterms"><div class="h">Terms</div>'
       + '<div class="li"><span>Average payment time</span><b>Instant</b></div>'
       + '<div class="li"><span>Fee</span><b>0%</b></div></div>'
+      + '<div class="sfaq"><div class="h">FAQ</div>'
+      + '<a href="javascript:void(0)">Getting started with Binance Pay</a>'
+      + '<a href="javascript:void(0)">How to withdraw with Binance Pay?</a></div>'
       + '</div></section>'
 
-      + '<section class="saqp" data-p="conta"><div class="scorpo">'
-      + fecharX()
-      + '<h1 class="stitle" style="font-size:22px;line-height:28px;margin-top:6px" id="saqContaTit">Binance Pay account</h1>'
-      + '<div class="ssub" style="font-size:13.5px;font-weight:400;color:#8d9299;margin:4px 0 18px" id="saqContaSub"></div>'
-      + '<div class="slbl">Account</div>'
-      + '<div class="sinp" id="saqBoxConta"><input id="saqContaInp" type="text" inputmode="email" placeholder="Email or phone" autocomplete="off"></div>'
-      + '<div class="sdica">Enter the email or phone number linked to your account. It must be in your name.</div>'
-      + '<div class="serro" id="saqErroC">Enter your account</div>'
-      + '<div class="sbox"><div class="k">To be withdrawn</div><div class="v" id="saqRet2">0.00 USD</div></div>'
-      + '<div class="sbt"><button id="saqConfirmar" disabled>Continue</button></div>'
+      /* 3. resumo + verificacao */
+      + '<section class="saqp" data-p="resumo"><div class="shead">' + xis() + '</div><div class="scorpo">'
+      + '<button class="svoltar" data-link="form">' + setaEsq() + ' Back</button>'
+      + '<div class="srows">'
+      + '<div class="srow"><div class="k">Payment method</div><div class="v"><span class="lg">' + ICO.binance + '</span><span id="rsMet">Binance Pay</span></div></div>'
+      + '<div class="srow"><div class="k">From account</div><div class="v"><span class="mt5">MT5</span><span id="rsConta"></span></div></div>'
+      + '<div class="srow"><div class="k">Amount</div><div class="v" id="rsValor">0.00 USD</div></div>'
+      + '<div class="srow"><div class="k">Commission</div><div class="v">No commission</div></div>'
+      + '</div>'
+      + '<div class="sbox"><div class="k">To be withdrawn</div><div class="v" id="rsRet">0.00 USD</div></div>'
+      + '<div class="sverif" id="saqVerif"><div class="spin"></div><div class="tt">Starting the verification process...</div></div>'
+      + '<div class="sconfirm" id="saqConfirma">'
+      + '<div class="h">Confirm the operation</div>'
+      + '<div class="b">Open your Exness Trade app to confirm</div>'
+      + '<div class="n">You must verify this action in the app to proceed.</div>'
+      + '<div class="smock" id="saqMock"><div class="notch"></div><div class="lk">' + cadeado() + '</div>'
+      + '<div class="tt">Confirm your withdrawal</div><div class="bt">Confirm</div></div>'
+      + '</div></div></section>'
+
+      /* 4. confirmar (vem da notificacao) */
+      + '<section class="saqp" data-p="confirma"><div class="shead plano">' + xis() + '</div><div class="scorpo">'
+      + '<div class="slock">' + cadeado() + '</div>'
+      + '<div class="sbig">Confirm your<br>withdrawal</div>'
+      + '<div class="scards">'
+      + '<div class="r"><span class="k">Amount</span><span class="v" id="cfValor">0.00 USD</span></div>'
+      + '<div class="r"><span class="k">Payment method</span><span class="v" id="cfMetodo">BinancePay</span></div>'
+      + '<div class="r"><span class="k">From account</span><span class="v" id="cfConta"></span></div>'
+      + '</div>'
+      + '<div class="scards">'
+      + '<div class="r"><span class="k">Location</span><span class="v">Brazil</span></div>'
+      + '<div class="r"><span class="k">Device</span><span class="v" id="cfDev"></span></div>'
+      + '<div class="r"><span class="k">App version</span><span class="v">Exness Trade app 4.76</span></div>'
+      + '</div>'
+      + '<button class="sbtnam" id="cfConfirmar"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.6l4.6 4.6L19.5 6.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Confirm</button>'
+      + '<button class="srej" id="cfRejeitar"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.7"/><path d="M6 18L18 6" stroke="currentColor" stroke-width="1.7"/></svg>Reject</button>'
       + '</div></section>'
 
-      + '<div class="scarregando" id="saqCarregando"><div class="spin"></div><div class="tx">Processing withdrawal…</div></div>';
+      /* 5. Action confirmed */
+      + '<section class="saqp" data-p="feito"><div class="shead plano">' + xis() + '</div>'
+      + '<div class="sfeito"><div class="mid"><div class="scheck">' + tique() + '</div><div class="sbig">Action confirmed</div></div>'
+      + '<div class="pe"><button class="sbtnam" id="feitoOk">Got it</button></div></div></section>';
 
     document.body.appendChild(raiz);
 
-    /* folha que sobe no fim: "Withdrawal Completed" */
-    var fim = document.createElement("div");
-    fim.id = "saqfim";
-    fim.innerHTML = '<div class="sdim"></div>'
-      + '<div class="scardfim">'
-      + '<div class="sfcheck"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.6l4.6 4.6L19.5 6.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
-      + '<h2>Withdrawal Completed</h2>'
-      + '<div class="sfval" id="saqFimVal"></div>'
-      + '<div class="sfsta">Status: Completed · Synced to MT5</div>'
-      + '<div class="sfrows" id="saqFimRows"></div>'
-      + '<button class="sfbtn" id="saqFimOk">Done</button>'
-      + '</div>';
-    document.body.appendChild(fim);
-    fim.addEventListener("click", function(e){
-      if (e.target === fim || (e.target.id === "saqFimOk")) fecharFim();
-    });
+    var notif = document.createElement("div");
+    notif.id = "saqNotif";
+    notif.innerHTML = '<span class="ic">eX</span><span class="tx"><b>Exness</b><span>Confirm action</span></span><span class="wh">now</span>';
+    document.body.appendChild(notif);
+    notif.addEventListener("click", function(){ abrirConfirma(); });
 
     raiz.addEventListener("click", function(e){
       var b = e.target.closest ? e.target.closest("button") : null;
       if(!b) return;
-      if(b.hasAttribute("data-fechar") || b.hasAttribute("data-fechar-ok")){ fechar(); return; }
+      if(b.hasAttribute("data-fechar")){
+        if(atual && atual.getAttribute("data-p") === "confirma"){ ir("resumo", true); return; }
+        fechar(); return;
+      }
       if(b.hasAttribute("data-link")){ ir(b.getAttribute("data-link"), true); return; }
       if(b.hasAttribute("data-metodo")){ escolher(b.getAttribute("data-metodo"), b.getAttribute("data-icone")); return; }
-      if(b.id === "saqContinuar"){ ir("conta"); return; }
-      if(b.id === "saqConfirmar"){ enviar(); return; }
+      if(b.id === "saqContinuar"){ continuar(); return; }
+      if(b.id === "saqMock"){ notificar(true); return; }
+      if(b.id === "cfConfirmar"){ confirmar(); return; }
+      if(b.id === "cfRejeitar"){ rejeitar(); return; }
+      if(b.id === "feitoOk"){ concluir(); return; }
     });
 
     var iv = document.getElementById("saqValor");
@@ -144,10 +190,6 @@
       iv.value = t;
       atualizarForm();
     });
-    var ic = document.getElementById("saqContaInp");
-    ic.addEventListener("input", atualizarConta);
-    ic.addEventListener("focus", function(){ document.getElementById("saqBoxConta").classList.add("foco"); });
-    ic.addEventListener("blur", function(){ document.getElementById("saqBoxConta").classList.remove("foco"); });
     return raiz;
   }
 
@@ -155,13 +197,14 @@
 
   function ir(nome, voltando){
     var alvo = pag(nome);
-    if(!alvo || alvo === atual) return;
+    if(!alvo) return;
+    if(alvo === atual && !voltando) return;
     var antes = atual;
-    raiz.querySelectorAll(".saqp").forEach(function(s){ s.classList.remove("on"); });
+    raiz.querySelectorAll(".saqp").forEach(function(s){ s.classList.remove("on", "volta"); });
     if(!voltando && antes) pilha.push(antes.getAttribute("data-p"));
     alvo.classList.add("on");
-    alvo.classList.remove("volta");
-    if(voltando){ void alvo.offsetWidth; alvo.classList.add("volta"); }
+    void alvo.offsetWidth;
+    if(voltando) alvo.classList.add("volta");
     atual = alvo;
     var sc = alvo.querySelector(".scorpo"); if(sc) sc.scrollTop = 0;
   }
@@ -173,10 +216,8 @@
     timerSaldo = setInterval(atualizarSaldo, 2000);
     raiz.classList.add("on");
     raiz.querySelectorAll(".saqp").forEach(function(s){ s.classList.remove("on"); });
-    atual = null; pilha = [];
-    st.conta = ""; st.valor = 0;
+    atual = null; pilha = []; st.valor = 0;
     document.getElementById("saqValor").value = "";
-    document.getElementById("saqContaInp").value = "";
     ir(nome || "lista");
     atualizarSaldo();
     atualizarForm();
@@ -184,7 +225,8 @@
 
   function fechar(){
     if(!raiz) return;
-    clearInterval(timerSaldo);
+    clearInterval(timerSaldo); clearTimeout(tVerif); clearTimeout(tNotif); tVerif = tNotif = null;
+    esconderNotif();
     raiz.classList.remove("on");
     raiz.querySelectorAll(".saqp").forEach(function(s){ s.classList.remove("on"); });
     atual = null; pilha = [];
@@ -196,17 +238,15 @@
     if(b) b.textContent = usd(s) + " USD";
     var id = document.getElementById("saqContaId");
     if(id) id.textContent = conta();
+    var h = document.getElementById("saqHint");
+    if(h) h.textContent = usd(MIN) + " - " + usd(s) + " USD";
     atualizarForm();
   }
 
   function escolher(nome, icone){
     st.metodo = nome; st.icone = icone || "binance";
-    document.getElementById("saqMet").textContent = nome;
+    document.getElementById("saqMet").textContent = nome === "Binance Pay" ? "BinancePay" : nome;
     document.getElementById("saqIco").innerHTML = ICO[st.icone] || ICO.binance;
-    document.getElementById("saqContaTit").textContent = nome === "Binance Pay" ? "Binance Pay account" : "Account details";
-    document.getElementById("saqContaSub").textContent = nome === "Binance Pay"
-      ? "Withdraw to your Binance Pay wallet"
-      : "Withdraw to your " + nome + " account";
     ir("form");
     atualizarForm();
   }
@@ -221,99 +261,92 @@
     var disp = saldo(), v = lerValor();
     var ret = document.getElementById("saqRet");
     if(ret) ret.textContent = usd(v) + " USD";
-    var fill = document.getElementById("saqFill");
-    if(fill) fill.style.width = Math.min(100, disp > 0 ? (v / disp) * 100 : 0) + "%";
     var er = document.getElementById("saqErroV");
     var ok = v >= MIN && v <= disp + 0.0001;
     if(er){
-      if(v > 0 && v < MIN) { er.textContent = "Minimum withdrawal is " + usd(MIN) + " USD"; er.classList.add("on"); }
-      else if(v > disp) { er.textContent = "Amount exceeds your available balance (" + usd(disp) + " USD)"; er.classList.add("on"); }
+      if(v > 0 && v < MIN){ er.textContent = "Minimum withdrawal is " + usd(MIN) + " USD"; er.classList.add("on"); }
+      else if(v > disp){ er.textContent = "Amount exceeds your available balance (" + usd(disp) + " USD)"; er.classList.add("on"); }
       else er.classList.remove("on");
     }
     var b = document.getElementById("saqContinuar");
     if(b) b.disabled = !ok;
     st.valor = ok ? v : 0;
-    var r2 = document.getElementById("saqRet2");
-    if(r2) r2.textContent = usd(st.valor) + " USD";
-    atualizarConta();
   }
 
-  function atualizarConta(){
-    var c = (document.getElementById("saqContaInp") || {}).value || "";
-    var b = document.getElementById("saqConfirmar");
-    if(b) b.disabled = !(c.trim().length >= 3 && st.valor >= MIN);
-    var e = document.getElementById("saqErroC");
-    if(e && c.trim().length >= 3) e.classList.remove("on");
+  function continuar(){
+    if(!st.valor) return;
+    document.getElementById("rsMet").textContent = st.metodo === "Binance Pay" ? "BinancePay" : st.metodo;
+    document.getElementById("rsConta").textContent = conta();
+    document.getElementById("rsValor").textContent = usd(st.valor) + " USD";
+    document.getElementById("rsRet").textContent = usd(st.valor) + " USD";
+    document.getElementById("cfValor").textContent = usd(st.valor) + " USD";
+    document.getElementById("cfMetodo").textContent = st.metodo === "Binance Pay" ? "BinancePay" : st.metodo;
+    document.getElementById("cfConta").textContent = conta();
+    document.getElementById("cfDev").textContent = dispositivo();
+    document.getElementById("saqVerif").style.display = "flex";
+    document.getElementById("saqConfirma").classList.remove("on");
+    esconderNotif();
+    ir("resumo");
+    clearTimeout(tVerif); clearTimeout(tNotif);
+    tVerif = setTimeout(function(){
+      document.getElementById("saqVerif").style.display = "none";
+      document.getElementById("saqConfirma").classList.add("on");
+      tNotif = setTimeout(function(){ notificar(true); }, 2200);
+    }, 2000);
   }
 
-  function doisDig(n){ return ("0" + n).slice(-2); }
-  function dataTxt(d){
-    return d.getFullYear() + "." + doisDig(d.getMonth()+1) + "." + doisDig(d.getDate())
-      + " " + doisDig(d.getHours()) + ":" + doisDig(d.getMinutes()) + ":" + doisDig(d.getSeconds());
+  function notificar(forcar){
+    var n = document.getElementById("saqNotif");
+    if(!n) return;
+    n.classList.add("on");
+    clearTimeout(tNotif);
+    tNotif = setTimeout(function(){ n.classList.remove("on"); }, 9000);
   }
-  function moedaTxt(v){
-    var s = Math.abs(Number(v) || 0).toFixed(2).split(".");
-    return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "." + s[1];
+  function esconderNotif(){
+    var n = document.getElementById("saqNotif");
+    if(n) n.classList.remove("on");
   }
 
-  function enviar(){
-    var c = (document.getElementById("saqContaInp") || {}).value || "";
-    if(c.trim().length < 3){ document.getElementById("saqErroC").classList.add("on"); return; }
-    st.conta = c.trim();
-    var car = document.getElementById("saqCarregando");
-    if(car) car.classList.add("on");
+  function abrirConfirma(){
+    esconderNotif();
+    ir("confirma");
+  }
+
+  function confirmar(){
+    var b = document.getElementById("cfConfirmar");
+    if(b){ b.disabled = true; b.textContent = "Confirming..."; }
     setTimeout(function(){
-      var ref = "BAL-" + Date.now() + "-" + (Math.floor(Math.random() * 900) + 100);
-      var novo = Math.max(0, saldo() - st.valor);
-      var quando = new Date();
-      if(window.xnsTx) window.xnsTx.add("saq", st.valor, { ref: ref, metodo: st.metodo, destino: st.conta });
-      if(car) car.classList.remove("on");
-      abrirFim(ref, novo, quando);
-    }, 1700);
+      ir("feito");
+      if(b){ b.disabled = false; }
+    }, 900);
   }
 
-  function abrirFim(ref, novo, quando){
-    var accNoTxt = (document.getElementById("accNo") || {}).textContent || ("# " + conta());
-    var linhas = [
-      ["Reference ID", ref],
-      ["MT5 Account", "Standard " + accNoTxt.trim()],
-      ["Payment Method", st.metodo === "Binance Pay" ? "BinancePay" : st.metodo],
-      ["Destination", st.conta],
-      ["Date & Time", dataTxt(quando)],
-      ["New MT5 Balance", moedaTxt(novo) + " USD"]
-    ];
-    document.getElementById("saqFimVal").textContent = "-" + moedaTxt(st.valor) + " USD";
-    document.getElementById("saqFimRows").innerHTML = linhas.map(function(l){
-      return '<div class="sfr"><span class="k">' + l[0] + '</span><span class="v">' + esc(l[1]) + '</span></div>';
-    }).join("");
-    var fim = document.getElementById("saqfim");
-    if(fim) fim.classList.add("on");
+  function rejeitar(){
+    ir("resumo", true);
+  }
+
+  function concluir(){
+    if(window.xnsTx) window.xnsTx.add("saq", st.valor, { metodo: st.metodo });
     fechar();
-  }
-
-  function fecharFim(){
-    var fim = document.getElementById("saqfim");
-    if(!fim || !fim.classList.contains("on")) return;
-    fim.classList.remove("on");
     if(empurrou){ empurrou = false; try { history.back(); } catch(e) {} }
     var tb = document.querySelector('.tab[data-pane="paneClosed"]');
     if(tb) tb.click();
   }
 
-  /* botao Withdraw do card da conta */
+  /* abre clicando em Withdraw na tela de contas */
   document.addEventListener("click", function(e){
-    var b = e.target.closest ? e.target.closest(".action") : null;
-    if(!b) return;
-    var lbl = b.querySelector(".lbl");
-    if(lbl && lbl.textContent.trim() === "Withdraw"){ e.preventDefault(); abrir("lista"); }
+    var l = e.target.closest ? e.target.closest(".action .lbl") : null;
+    if(!l || l.textContent.trim() !== "Withdraw") return;
+    e.preventDefault(); e.stopPropagation();
+    abrir("lista");
   }, true);
 
   window.addEventListener("popstate", function(){
-    var fim = document.getElementById("saqfim");
-    if(fim && fim.classList.contains("on")){ empurrou = false; fim.classList.remove("on"); return; }
+    var n = document.getElementById("saqNotif");
+    if(n && n.classList.contains("on")){ esconderNotif(); return; }
     empurrou = false;
     if(raiz && raiz.classList.contains("on")) fechar();
   });
 
-  window.xnsSaque = { abrir: abrir, fechar: fechar, ir: ir, escolher: escolher, saldo: saldo, fim: abrirFim };
+  window.xnsSaque = { abrir: abrir, fechar: fechar, escolher: escolher, saldo: saldo, conta: conta };
 })();
