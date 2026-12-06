@@ -7,24 +7,8 @@
   var ACC_NO="75101773";                 /* mesmo ID do app MT5 criado na parte 1 */
   var LSKEY="mt5acc5";                   /* chave onde o MT5 do projeto guarda a conta */
 
-  var sp=document.getElementById("splash");
-  var vid=document.getElementById("splashVideo");
-  var app=document.getElementById("app");
-  var done=false;
+  /* Abertura do video: quem cuida agora e o splash.js. */
 
-  /* Abertura some quando o video termina; se falhar, um limite libera a tela. */
-  function fim(){
-    if(done) return;
-    done=true;
-    sp.classList.add("gone");
-    app.classList.add("up");
-    setTimeout(function(){ sp.style.display="none"; },400);
-  }
-  vid.addEventListener("ended",fim);
-  vid.addEventListener("error",fim);
-  setTimeout(fim,6500);
-
-  /* Dentro do APK (barra de status do sistema presente) a margem do titulo diminui. */
   /* ---- ID da conta ---- */
   var no=document.getElementById("accNo");
   if(no) no.textContent="# "+ACC_NO;

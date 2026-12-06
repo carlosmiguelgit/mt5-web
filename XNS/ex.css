@@ -11,6 +11,7 @@
   --blue:#1172cc;
   --blue-bg:#edf6ff;
   --line:#e9ebec;
+  --red:#e5473c;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
@@ -82,6 +83,8 @@ h1{font-size:38px;line-height:1.05;font-weight:500;letter-spacing:-.5px;margin:0
 .bottomnav .nv{flex:1;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;font-size:11.5px;line-height:1}
 .bottomnav .nv.on{color:var(--ink)}
 .bottomnav .nv span{white-space:nowrap}
+/* mantem o tema claro mesmo se o aparelho estiver no escuro (igual ao app) */
+@media (prefers-color-scheme:dark){html,body{background:var(--bg);color:var(--ink)}}
 /* ajustes de medida contra o print: titulo, texto quebrado em 2 linhas, rodape */
 .titlerow{margin-top:18px}
 h1{font-size:34px}
