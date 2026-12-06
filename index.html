@@ -196,7 +196,7 @@ document.addEventListener("click",function(e){
   <div class="chartwrap">
     <canvas id="cv"></canvas>
     <div class="toast" id="toast"></div>
-    <div class="cinfo" id="cinfo"><b>BCHUSDz <i>H1</i></b><span>Bitcoin Cash vs US Dollar</span><span>Market closed</span></div>
+    <div class="cinfo" id="cinfo"><b id="ci1">BTCUSDz <i>H1</i></b><span id="ci2">Bitcoin vs US Dollar</span><span id="ci3">Market closed</span></div>
   </div>
 </section>
 
@@ -521,7 +521,7 @@ var SYMS=[
  {s:"DOTUSDz",bin:"DOTUSDT",dp:5,lg:"dot",desc:"Polkadot vs US Dollar"},
  {s:"ENJUSDz",bin:"ENJUSDT",dp:5,lg:"enj",desc:"Enjin Coin vs US Dollar"}
 ];
-var ST={}, JPY=0, LIVE=false, ACT=0, CAND=[], KL=[], chartWS=null, mainWS=null;
+var ST={}, JPY=0, LIVE=false, ACT=(function(){ for(var i=0;i<SYMS.length;i++) if(SYMS[i]&&SYMS[i].s==="BTCUSDz") return i; return 0; })(), CAND=[], KL=[], chartWS=null, mainWS=null;
 SYMS.forEach(function(x,i){ ST[x.s]={i:i,bin:x.bin,dp:x.dp,jpy:x.jpy||0,bid:0,ask:0,dir:0,open:0,hi:0,lo:0,pct:0}; });
 function grp(v,dp){
   var s=Math.abs(v).toFixed(dp).split(".");
@@ -736,6 +736,13 @@ function drawChart(){
   var AXR=68, TB=24, pw=W-AXR, ph=H-TB, n=CAND.length, step=pw/n, i;
   var lo=Infinity, hi=-Infinity;
   for(i=0;i<n;i++){ if(CAND[i].l<lo)lo=CAND[i].l; if(CAND[i].h>hi)hi=CAND[i].h; }
+  /* inclui os precos de entrada do bot para a linha nao ficar fora da tela */
+  if(window.ACC && ACC.pos){
+    var kk0=SYMS[ACT].jpy?JPY:1, mid0=(lo+hi)/2, lim0=(hi-lo)*3;
+    for(i=0;i<ACC.pos.length;i++){ var pe=ACC.pos[i]; if(pe.sym!==SYMS[ACT].s) continue;
+      var e0=pe.entry/kk0; if(Math.abs(e0-mid0)>lim0) continue;
+      if(e0<lo)lo=e0; if(e0>hi)hi=e0; }
+  }
   var pad=(hi-lo)*0.04; lo-=pad; hi+=pad;
   var STP=gridStep(hi-lo, ph, 26);
   lo=Math.floor(lo/STP)*STP; hi=lo+STP*26;
@@ -761,7 +768,7 @@ function drawChart(){
   // ---- linhas das posicoes abertas ----
   window.CHPOS=[];
   if(window.ACC && ACC.pos && window.posPL){
-    var symNow=SYMS[ACT].s, kk2=SYMS[ACT].jpy?JPY:1;
+    var symNow=SYMS[ACT].s, kk2=SYMS[ACT].jpy?JPY:1, etq=[];
     for(var zi=0; zi<ACC.pos.length; zi++){
       var pz=ACC.pos[zi]; if(pz.sym!==symNow) continue;
       var py=Y(pz.entry/kk2);
@@ -773,12 +780,21 @@ function drawChart(){
       g.beginPath(); g.moveTo(0,Math.round(py)+0.5); g.lineTo(pw,Math.round(py)+0.5); g.stroke();
       g.setLineDash([]);
       var plv=posPL(pz);
-      var t1=(pz.dir>0?"BUY ":"SELL "), t2=pz.vol.toFixed(2)+", ", t3=(plv<0?"":"+")+plv.toFixed(2)+" USD";
+      var plvTxt=(plv<0?"":"+")+plv.toFixed(2)+" USD";
       g.font='bold 12px "Arial Narrow",Roboto,Arial,sans-serif'; g.textAlign="left"; g.textBaseline="alphabetic";
-      var w1=g.measureText(t1).width, w2=g.measureText(t2).width, by=Math.round(py)-4;
-      g.fillStyle=(pz.dir>0?"#4597ff":"#ff5858"); g.fillText(t1,4,by);
-      g.fillStyle="#ffffff"; g.fillText(t2,4+w1,by);
-      g.fillStyle=(plv<0?"#ff5858":"#4597ff"); g.fillText(t3,4+w1+w2,by);
+      var by=Math.round(py)-4, x0=4;
+      /* se ja tem outra etiqueta da mesma direcao por perto, o BUY/SELL aparece so uma vez */
+      var repete=false;
+      for(var r2=0;r2<etq.length;r2++) if(etq[r2][0]===pz.dir && Math.abs(etq[r2][1]-py)<13){ repete=true; break; }
+      if(!repete) etq.push([pz.dir,py]);
+      var w1=0, w2=0;
+      if(!repete){
+        var t1=(pz.dir>0?"BUY ":"SELL "), t2=pz.vol.toFixed(2)+", ";
+        w1=g.measureText(t1).width; w2=g.measureText(t2).width;
+        g.fillStyle=(pz.dir>0?"#4597ff":"#ff5858"); g.fillText(t1,x0,by);
+        g.fillStyle="#ffffff"; g.fillText(t2,x0+w1,by);
+      }
+      g.fillStyle=(plv<0?"#ff5858":"#4597ff"); g.fillText(plvTxt,x0+w1+w2,by);
       window.CHPOS.push([py,zi]);
     }
   }
@@ -889,7 +905,7 @@ document.getElementById("qlist").addEventListener("click", function(e){
 });
 document.getElementById("btn-per").addEventListener("click", function(){ setTimeout(function(){ loadChart(ACT); },0); });
 var oldInit=document.getElementById("cinfo");
-oldInit.innerHTML='<b id="ci1">BCHUSDz <i>H1</i></b><span id="ci2">Bitcoin Cash vs US Dollar</span><span id="ci3">Market closed</span>';
+oldInit.innerHTML='<b id="ci1">BTCUSDz <i>H1</i></b><span id="ci2">Bitcoin vs US Dollar</span><span id="ci3">Market closed</span>';
 loadStats(); connectMain(); connectBtc(); loadChart(0);
 window.addEventListener("resize", function(){ drawChart(); });
 </script>
@@ -1430,5 +1446,5 @@ function isStandalone(){ try{ if(/[?&]app=1/.test(location.search)) return true;
 function fitDev(){var d=document.querySelector(".device");if(!d)return;var sa=isStandalone();if(sa){d.classList.add("full");var z=window.innerWidth/436;d.style.zoom=z;d.style.width="436px";d.style.height=Math.round(window.innerHeight/z)+"px";d.style.transform="none";document.body.style.background="#000";return;}d.classList.remove("full");d.style.zoom="";d.style.width="";d.style.height="";var s=Math.min(1,(window.innerHeight-16)/970,(window.innerWidth-16)/436);d.style.transform="scale("+s+")";d.style.transformOrigin="center center";}
 window.addEventListener("resize",fitDev);fitDev();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=2").catch(function(){});});}</script>
 </body></html>
