@@ -16,6 +16,7 @@
     if(pin.classList.contains("show")) return;
     clearTimeout(timer);
     digitos=[]; ocupado=false; pinta();
+    for(var i=0;i<dots.length;i++) dots[i].classList.remove("pulse");
     pin.style.display="flex"; void pin.offsetWidth;
     pin.classList.add("show");
     pin.setAttribute("aria-hidden","false");
@@ -44,8 +45,14 @@
       ocupado=true;
       timer=setTimeout(function(){
         if(digitos.join("")===PIN){
-          esconde();
-          try { localStorage.setItem("xns_pin_ok", String(Date.now())); } catch(e) {}
+          /* a bolinha acende em sequencia, da primeira a sexta, e so entao abre */
+          for(var i=0;i<dots.length;i++){
+            (function(k){ setTimeout(function(){ dots[k].classList.add("pulse"); }, 80*k); })(i);
+          }
+          setTimeout(function(){
+            esconde();
+            try { localStorage.setItem("xns_pin_ok", String(Date.now())); } catch(e) {}
+          }, 80*5+200);
         }
         else { errado(); }
       },200);

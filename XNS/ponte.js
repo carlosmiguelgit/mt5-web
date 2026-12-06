@@ -53,18 +53,27 @@
   }
   window.xnsOrdens = ordens;   /* usado no teste fora do aparelho */
 
+  /* 23 713.66 USD: milhar com espaco, como no app */
+  function usd(v){
+    var s = Math.abs(Number(v) || 0).toFixed(2).split(".");
+    var i = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    return (v < 0 ? "-" : "") + i + "." + s[1] + " USD";
+  }
+  var ultimoBal = null, ultimoFlut = 0;
+
   function pintar(bal, conta, ativo2, flut){
-    if (typeof bal === "number") {
+    if (typeof bal === "number") ultimoBal = bal;
+    if (typeof flut === "number") ultimoFlut = flut;
+    if (ultimoBal !== null) {
+      /* numero grande = saldo + flutuante (equity), igual a foto */
       var el = document.getElementById("acctBal");
-      if (el) el.textContent = bal.toFixed(2) + " USD";
+      if (el) el.textContent = usd(ultimoBal + ultimoFlut);
       var real = document.getElementById("balReal");
-      if (real) real.textContent = bal.toFixed(2) + " USD";
-    }
-    if (typeof flut === "number") {
+      if (real) real.textContent = usd(ultimoBal);
       var f = document.getElementById("balFloat");
       if (f) {
-        f.textContent = sinal(flut);
-        f.className = flut >= 0 ? "up" : "dn";
+        f.textContent = sinal(ultimoFlut);
+        f.className = ultimoFlut >= 0 ? "up" : "dn";
       }
     }
     if (conta) {
