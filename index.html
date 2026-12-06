@@ -1702,8 +1702,10 @@ var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastEntry:0,seq:1,x:0,cyc:1};
 function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
 /* Lote progressivo: 0,01 a cada US$ 20 de balance (20=0,01; 40=0,02...) */
 function botVol(){ var bal=Math.round(ACC.bal*100)/100; var n=Math.floor(bal/20); if(!(n>=1)) n=1; return n/100; }
-/* Distancia em pontos convertida em dinheiro no lote da ordem. */
-function botMinPL(q){ return BOTCFG.minPts*q.vol*(csOf(q.sym)||1); }
+/* Distancia em pontos convertida em dinheiro no lote da ordem.
+   Arredonda no centavo: sem isso 25*0,07 dava 1,7500000000000002 e a ordem
+   travava em 1,75 sem nunca fechar. */
+function botMinPL(q){ var v=BOTCFG.minPts*q.vol*(csOf(q.sym)||1); return Math.round(v*100)/100; }
 /* ===========================================================================
    MOSTRADOR DO VALOR FLUTUANTE (so o numero que aparece na tela).
    O preco, o tick, a taxa de atualizacao, as entradas e a hora de abertura
@@ -1713,16 +1715,16 @@ function botMinPL(q){ return BOTCFG.minPts*q.vol*(csOf(q.sym)||1); }
        balance 20 -> lote 0,01 -> meta US$ 0,25
        balance 40 -> lote 0,02 -> meta US$ 0,50
        balance 60 -> lote 0,03 -> meta US$ 0,75   (e assim por diante)
-   O passo de cada tick e proporcional ao movimento real do preco no tick,
-   com uma pitada do proprio balance, entao o numero oscila junto com o
-   mercado e nunca volta para tras.
+   Um tique do preco = um passo do numero. Entre tiques ele fica parado, e
+   de vez em quando o tique devolve parte do valor; mesmo assim a meta do
+   degrau e sempre alcancada e a ordem fecha.
    =========================================================================== */
 function botMetaPL(){
   var n=Math.floor((Math.round(ACC.bal*100)/100)/20); if(!(n>=1)) n=1;
   return n*0.25;
 }
 function botLead(q){
-  var c=posPL(q), base=Math.max(botMetaPL()*0.06,Math.abs(c));
+  var base=botMetaPL()*0.06;
   if(!(q.sg>0)) q.sg=Math.random()<0.5?-1:1;
   return q.sg*(base*BOTCFG.minPts/100+q.id%10*0.0001+0.004);
 }
@@ -1831,8 +1833,8 @@ function botTick(){
   botStep();
 
   /* Fecha o que ja bateu a meta do degrau (a qualquer momento). */
-  var _tp=botMinPL({vol:botVol()}), _fecha=[];
-  for(i=0;i<ACC.pos.length;i++){ p=ACC.pos[i]; if(p.sym===sym && botPL(p)>=_tp) _fecha.push(p); }
+  var _tp=botMetaPL(), _fecha=[];
+  for(i=0;i<ACC.pos.length;i++){ p=ACC.pos[i]; if(p.sym===sym && botPL(p)>=_tp-0.0001) _fecha.push(p); }
   if(_fecha.length){ botClose(_fecha); BOT.batchEntries=[]; }
 
   if(BOT.qleft>0){
@@ -2003,5 +2005,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=24").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=25").catch(function(){});});}</script>
 </body></html>
