@@ -1,0 +1,10 @@
+<resources>
+    <style name="ExTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/brandBg</item>
+        <item name="android:colorBackground">@color/brandBg</item>
+        <item name="android:statusBarColor">@color/brandBg</item>
+        <item name="android:navigationBarColor">@color/brandBg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>
