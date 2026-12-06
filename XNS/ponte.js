@@ -31,7 +31,7 @@
       ? nome + " (" + (compra ? "BUY" : "SELL") + ")"
       : nome + ' <span class="' + (compra ? "db" : "ds") + '">&middot; ' + (compra ? "BUY" : "SELL") + '</span> ' + dois(o.v) + " lot";
     var sub = hist ? dataHora(o.t) : preco(o.e) + ' <span class="ar">&rarr;</span> ' + preco(o.c);
-    var estado = hist ? '<div class="ordst">Closed</div>' : '<div class="ordst">Floating</div>';
+    var estado = hist ? '<div class="ordst">Closed</div>' : '<div class="ordst">Live MT5</div>';
     return '<div class="ord">'
       + '<span class="ordic"><img class="flag" src="exassets/ic/flag-us-round.png?v=1" alt=""><img class="coin" src="' + ativo(o.s) + '" alt=""></span>'
       + '<div class="ordm"><div class="ordl1">' + titulo + '</div><div class="ordl2">' + sub + '</div></div>'
