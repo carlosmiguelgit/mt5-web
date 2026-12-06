@@ -213,8 +213,18 @@ html.theme-light{background:#e3e3e8}
 .theme-light .tk-ft button{color:#000}
 .theme-light .tk-ft button small{color:#808080}
 .theme-light .tk-ft .sep{background:#e3e3e8}
+
+/* Splash de inicializacao: segura o primeiro paint ate layout, fontes e cotacoes ficarem prontos */
+#boot{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:1;transition:opacity .28s ease;pointer-events:auto}
+#boot.done{opacity:0;pointer-events:none}
+#boot .bootlogo{width:150px;height:150px;display:block}
+#boot .bootspin{width:26px;height:26px;margin-top:30px;border:2px solid rgba(255,255,255,.22);border-top-color:#fff;border-radius:50%;animation:bootspin .75s linear infinite}
+#boot .boottxt{margin-top:12px;color:#9aa0a6;font:400 13px/18px RobotoM,Roboto,"Segoe UI",sans-serif;letter-spacing:.1px}
+@keyframes bootspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#boot .bootspin{animation:none;border-color:rgba(255,255,255,.55)}}
 </style>
 </head><body>
+<div id="boot" role="status" aria-label="Carregando MetaTrader 5"><img class="bootlogo" src="icons/icon-192.png" alt="MetaTrader 5"><div class="bootspin"></div><div class="boottxt">Carregando...</div></div>
 <div class="device">
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer">
@@ -1608,8 +1618,66 @@ function updRows(){
 setInterval(function(){ updPill(); updRows(); updTradebar(); updPbar(); spotAll(); },600); updPill(); spotAll();
 
 function isStandalone(){ try{ if(/[?&]app=1/.test(location.search)) return true; return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true; }catch(e){ return false; } }
-function fitDev(){var d=document.querySelector(".device");if(!d)return;var sa=isStandalone();if(sa){d.classList.add("full");var z=window.innerWidth/436;d.style.zoom=z;d.style.width="436px";d.style.height=Math.round(window.innerHeight/z)+"px";d.style.transform="none";document.body.style.background="#000";return;}d.classList.remove("full");d.style.zoom="";d.style.width="";d.style.height="";var s=Math.min(1,(window.innerHeight-16)/970,(window.innerWidth-16)/436);d.style.transform="scale("+s+")";d.style.transformOrigin="center center";}
-window.addEventListener("resize",fitDev);fitDev();
+function fitDev(){
+  var d=document.querySelector(".device"); if(!d) return;
+  var vv=window.visualViewport;
+  var w=(vv&&vv.width)||window.innerWidth||document.documentElement.clientWidth||436;
+  var h=(vv&&vv.height)||window.innerHeight||document.documentElement.clientHeight||970;
+  var sa=isStandalone();
+  if(sa){
+    d.classList.add("full");
+    var z=w/436; if(!(z>0.1)) z=1;
+    d.style.zoom=z;
+    d.style.width="436px";
+    d.style.height=Math.max(1,Math.round(h/z))+"px";
+    d.style.transform="none";
+    document.body.style.background="#000";
+    return;
+  }
+  d.classList.remove("full"); d.style.zoom=""; d.style.width=""; d.style.height="";
+  var s=Math.min(1,(h-16)/970,(w-16)/436); if(!(s>0.1)) s=1;
+  d.style.transform="scale("+s+")"; d.style.transformOrigin="center center";
+}
+function refitDev(){
+  fitDev();
+  if(window.requestAnimationFrame) requestAnimationFrame(fitDev);
+  [40,120,350,900].forEach(function(ms){ setTimeout(fitDev,ms); });
+}
+window.addEventListener("resize",refitDev);
+window.addEventListener("orientationchange",refitDev);
+window.addEventListener("load",refitDev);
+window.addEventListener("pageshow",refitDev);
+try{ if(window.visualViewport){ window.visualViewport.addEventListener("resize",fitDev); } }catch(e){}
+refitDev();
+/* Splash: so libera a interface depois que o primeiro quadro esta completo */
+(function(){
+  var el=document.getElementById("boot"); if(!el) return;
+  var t0=Date.now(), limite=t0+6000;
+  function dadosProntos(){
+    try{
+      var rows=document.querySelectorAll("#qlist .qrow");
+      if(rows.length<SYMS.length) return false;
+      var n=0;
+      for(var i=0;i<SYMS.length;i++){ var s=ST[SYMS[i].s]; if(s && s.bid>0) n++; }
+      return n>=SYMS.length;
+    }catch(e){ return false; }
+  }
+  function fontesProntas(){ try{ return !document.fonts || document.fonts.status!=="loading"; }catch(e){ return true; } }
+  function fechar(){
+    if(el.classList.contains("done")) return;
+    el.classList.add("done");
+    try{ fitDev(); }catch(e){}
+    setTimeout(function(){ el.style.display="none"; }, 330);
+  }
+  function conferir(){
+    if(el.classList.contains("done")) return;
+    var pronto=(Date.now()-t0>=600 && dadosProntos() && fontesProntas() && document.readyState==="complete");
+    if(pronto || Date.now()>=limite){ setTimeout(fechar,60); return; }
+    setTimeout(conferir,80);
+  }
+  setTimeout(fechar,9000);
+  setTimeout(conferir,100);
+})();
 </script>
 <script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=2").catch(function(){});});}</script>
 </body></html>
