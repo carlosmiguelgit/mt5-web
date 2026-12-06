@@ -689,7 +689,17 @@ function askPaint(i){
   if(paintQ[i]) return;
   paintQ[i]=1;
   var raf=window.requestAnimationFrame||function(f){ return setTimeout(f,16); };
-  raf(function(){ paintQ[i]=0; try{ paint(i); }catch(e){} try{ if(SYMS[i].s===BOTCFG.sym) botTick(); }catch(e){} });
+  raf(function(){
+
+    paintQ[i]=0;
+
+    try{ paint(i); }catch(e){}
+
+    try{ if(SYMS[i].s===SYMS[ACT].s){ updPbar(); updTradebar(); liveChart(); } }catch(e){}
+
+    try{ if(SYMS[i].s===BOTCFG.sym) botTick(); }catch(e){}
+
+  });
 }
 function paint(i){
   var x=SYMS[i], s=ST[x.s], k=s.jpy?JPY:1;
@@ -772,7 +782,7 @@ function connectBtc(){
   btcWS.onclose=function(){ btcTry++; setTimeout(connectBtc,700); };
   btcWS.onerror=function(){ try{ btcWS.close(); }catch(e){} };
 }
-var WS_HOSTS=["wss://stream.binance.com:9443","wss://data-stream.binance.vision"];
+var WS_HOSTS=["wss://stream.binance.com:443","wss://data-stream.binance.vision:443"];
 var wsTry=0, lastMsg=0, restBusy=false;
 function pollPrices(){
   if(restBusy) return; restBusy=true;
@@ -991,6 +1001,22 @@ function updPbar(){
   document.getElementById("pbBuyPx").innerHTML=bandPx(a*k,x.dp);
   document.getElementById("pbVol").textContent=open[0].vol.toFixed(2);
 }
+var lastLiveChart=0;
+function liveChart(){
+  var x=SYMS[ACT], s=ST[x.s]; if(!s||!s.bid||!CAND.length) return;
+  if(CAND.bin!==x.bin) return;
+  var k=s.jpy?JPY:1, px=(s.bid||s.ask)*k;
+  if(!(px>0)) return;
+  var c=CAND[CAND.length-1];
+  if(px>c.h) c.h=px;
+  if(px<c.l) c.l=px;
+  c.c=px;
+  var now=Date.now();
+  if(now-lastLiveChart<80) return;
+  lastLiveChart=now;
+  if(document.getElementById("sc-chart").classList.contains("hidden")) return;
+  try{ drawChart(); }catch(e){}
+}
 function updTradebar(){
   var x=SYMS[ACT], s=ST[x.s]; if(!s) return;
   var b=s.bid||s.open, a=s.ask||s.open;
@@ -1038,7 +1064,7 @@ function loadChart(idx){
 }
 function connectChart(bin,iv){
   if(chartWS) try{chartWS.close();}catch(e){}
-  chartWS=new WebSocket("wss://stream.binance.com:9443/ws/"+bin.toLowerCase()+"@kline_"+iv);
+  chartWS=new WebSocket("wss://stream.binance.com:443/ws/"+bin.toLowerCase()+"@kline_"+iv);
   chartWS.onmessage=function(ev){
     if(bin!==SYMS[ACT].bin) return;
     var gf=(bin===SYMS[ACT].bin && SYMS[ACT].s===GOLD_SYM)?GOLD_OFF:0;
@@ -1698,5 +1724,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=11").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=13").catch(function(){});});}</script>
 </body></html>
