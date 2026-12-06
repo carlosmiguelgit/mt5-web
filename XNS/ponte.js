@@ -31,7 +31,7 @@
       ? nome + " (" + (compra ? "BUY" : "SELL") + ")"
       : nome + ' <span class="' + (compra ? "db" : "ds") + '">&middot; ' + (compra ? "BUY" : "SELL") + '</span> ' + dois(o.v) + " lot";
     var sub = hist ? dataHora(o.t) : preco(o.e) + ' <span class="ar">&rarr;</span> ' + preco(o.c);
-    var estado = hist ? '<div class="ordst">Closed</div>' : "";
+    var estado = hist ? '<div class="ordst">Closed</div>' : '<div class="ordst">Floating</div>';
     return '<div class="ord">'
       + '<span class="ordic"><img src="' + ativo(o.s) + '" alt=""><img class="flag" src="exassets/ic/flag-us.png" alt=""></span>'
       + '<div class="ordm"><div class="ordl1">' + titulo + '</div><div class="ordl2">' + sub + '</div></div>'
@@ -53,10 +53,19 @@
   }
   window.xnsOrdens = ordens;   /* usado no teste fora do aparelho */
 
-  function pintar(bal, conta, ativo2){
+  function pintar(bal, conta, ativo2, flut){
     if (typeof bal === "number") {
       var el = document.getElementById("acctBal");
       if (el) el.textContent = bal.toFixed(2) + " USD";
+      var real = document.getElementById("balReal");
+      if (real) real.textContent = bal.toFixed(2) + " USD";
+    }
+    if (typeof flut === "number") {
+      var f = document.getElementById("balFloat");
+      if (f) {
+        f.textContent = sinal(flut);
+        f.className = flut >= 0 ? "up" : "dn";
+      }
     }
     if (conta) {
       var no = document.getElementById("accNo");
@@ -73,7 +82,9 @@
     if (!o || typeof o.bal !== "number") return false;
     ultimoOk = Date.now();
     var conta = String(o.conta || "").split('"')[0];
-    pintar(o.bal, conta, (ultimoOk - Number(o.t || 0)) < SEM_MT5);
+    var pos = o.pos || [], flut = 0;
+    for (var i = 0; i < pos.length; i++) flut += num(pos[i].p);
+    pintar(o.bal, conta, (ultimoOk - Number(o.t || 0)) < SEM_MT5, flut);
     if (o.pos || o.hist) ordens(o.pos, o.hist);
     return true;
   }
