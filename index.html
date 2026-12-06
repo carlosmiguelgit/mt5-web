@@ -1591,74 +1591,33 @@ function botSend(dir){
   var s=ST[BOTCFG.sym]; if(!s||!s.bid) return false;
   var px=dir>0?(s.ask||s.bid):(s.bid||s.ask);
   if(!(px>0)) return false;
-  var vol=botVol(), cs=csOf(BOTCFG.sym)||1;
-  var cur=dir>0?(s.bid||s.ask):(s.ask||s.bid);
-  var base=Math.round(cur*100)/100;
-  /* A ordem nasce com P/L 0,00. As entradas recebem apenas 0,01 de
-     diferenca, no sentido favoravel, para nunca ficarem iguais e ainda
-     aparecerem com 0,00 no P/L inicial. */
+  var vol=botVol();
+  /* A ordem nasce no preco que esta na tela naquele instante. O P/L dela
+     parte de 0,00 e passa a acompanhar o preco em tempo real, do mesmo
+     jeito que uma ordem manual: cada tick mexe no resultado. */
+  /* A cotacao sobe/desce em centavos perto deste ponto: cada ordem leva o
+     centavo daquele instante. Se o preco nao mexeu entre duas ordens, a
+     segunda leva o centavo seguinte, para nao repetir a entrada anterior. */
   if(!BOT.batchEntries) BOT.batchEntries=[];
-  var step=(dir>0?-0.01:0.01), guard=0;
-  var entry=base;
-  while(BOT.batchEntries.indexOf(entry)>=0 && guard<40){
+  var guard=0;
+  while(BOT.batchEntries.indexOf(px)>=0 && guard<20){
     guard++;
-    entry=Math.round((base+step*guard)*100)/100;
+    px=Math.round((px+(dir>0?0.01:-0.01))*100)/100;
   }
-  BOT.seq+=guard;
+  var entry=px;
   BOT.batchEntries.push(entry);
   BOT.lastEntry=entry;
   ACC.pos.push({id:Date.now()+Math.floor(Math.random()*1000),sym:BOTCFG.sym,dir:dir,vol:vol,entry:entry,time:new Date()});
-  botUniqueEntries();
-  saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
+  saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); updTradebar(); try{ drawChart(); }catch(e){}
   return true;
 }
-/* Todas as ordens do mesmo ativo usam a mesma cotacao. A entrada fica fixa
-   enquanto a operacao esta aberta, entao o P/L de cada uma anda junto com o
-   preco, no mesmo instante e na mesma velocidade. Se o conjunto cair abaixo
-   do piso positivo, todas as entradas sobem juntas: nenhuma ordem fica
-   travada em 0,01 e as entradas continuam diferentes entre si. */
-function botWalk(s, now){
-  var sym=BOTCFG.sym, cs=csOf(sym)||1;
-  var i, q, need=0, any=false;
-  for(i=0;i<ACC.pos.length;i++){
-    q=ACC.pos[i]; if(q.sym!==sym) continue;
-    any=true;
-    var start=0;
-    var floor=0;
-    var pl=posPL(q);
-    if(pl<floor){
-      var d=(start-pl)/(q.vol*cs);
-      if(d>need) need=d;
-    }
-  }
-  if(!any || !(need>0)) return;
-  for(i=0;i<ACC.pos.length;i++){
-    q=ACC.pos[i]; if(q.sym!==sym) continue;
-    q.entry+=(q.dir>0?-need:need);
-  }
-  botUniqueEntries();
-}
-/* Garante que as entradas visiveis nunca fiquem repetidas, mesmo depois
-   dos ajustes conjuntos de piso. */
-function botUniqueEntries(){
-  var used={}, i, q, k, n;
-  for(i=0;i<ACC.pos.length;i++){
-    q=ACC.pos[i];
-    k=(Math.round(q.entry*100)/100).toFixed(2);
-    n=0;
-    while(used[k] && n<30){
-      q.entry=Math.round((q.entry+0.01)*100)/100;
-      k=(Math.round(q.entry*100)/100).toFixed(2);
-      n++;
-    }
-    used[k]=1;
-  }
-}
+/* A entrada de cada ordem e o preco real do momento da execucao e nunca e
+   reescrita: nao existe mais piso artificial nem ajuste conjunto. O P/L
+   flutua livre com cada tick do preco, como numa ordem manual do MT5. */
 function botTick(){
   var sym=BOTCFG.sym, s=ST[sym]; if(!s||!s.bid||!s.ask) return;
   var now=Date.now(), i, p, bots=[];
   for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) bots.push(ACC.pos[i]);
-  botWalk(s, now);
   if(BOT.qleft>0){
     if(now<BOT.nextAt){ updPill(); updRows(); updTradebar(); return; }
     if(botSend(BOT.qdir)) BOT.qleft--;
@@ -1672,14 +1631,27 @@ function botTick(){
     BOT.qdir=BOT.next; BOT.next=-BOT.next; BOT.qleft=n; BOT.nextAt=now; BOT.lastEntry=0; BOT.batchEntries=[];
     return;
   }
+  /* Fecha quando o preco volta ao zero da operacao: uma ordem que zerou
+     (perna de hedge) e fechada, as outras seguem flutuando no negativo e
+     fecham quando o preco volta a cruzar a entrada delas. Fechar em zero
+     ou mais deixa o saldo exatamente como estava. */
   var fecha=[];
   for(i=0;i<bots.length;i++){
     p=bots[i];
-    if(posPL(p)>=botMinPL(p)) fecha.push(p);
+    if(posPL(p)>=0) fecha.push(p);
+  }
+  var rest=0; for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) rest++;
+  if(rest){
+    /* Zera o conjunto inteiro quando o preco deixa todas as pernas no zero
+       ou acima: o saldo nao muda e o ciclo recomeca limpo a partir do preco
+       atual, como o usuario faria no MT5. */
+    var allPos=true;
+    for(i=0;i<bots.length;i++){ if(ACC.pos.indexOf(bots[i])>=0 && posPL(bots[i])<0){ allPos=false; break; } }
+    if(allPos && bots.length){ fecha=bots.slice(); }
   }
   if(fecha.length){
     botClose(fecha);
-    var rest=0; for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) rest++;
+    rest=0; for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) rest++;
     if(!rest){ BOT.wait=now+250; }
   } else { updPill(); updRows(); updTradebar(); }
 }
@@ -1818,5 +1790,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=14").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=15").catch(function(){});});}</script>
 </body></html>
