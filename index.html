@@ -2169,8 +2169,9 @@ function updPill(){
     pill.style.color=(pl>=0?'var(--price)':'var(--red)');
     if(pill.classList) pill.classList.toggle('neg', pl<0);
   } else {
-    pill.textContent='0.00';
-    pill.style.color=cssv('--sec');
+    /* sem posicao aberta o rodape mostra o saldo da conta */
+    pill.textContent=fnum(ACC.bal,2);
+    pill.style.color=cssv('--fg');
     if(pill.classList) pill.classList.remove('neg');
   }
 }
