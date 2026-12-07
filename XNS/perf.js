@@ -28,16 +28,17 @@
   }
   function usd(v){ return milhar(v) + " USD"; }
 
-  /* inicio do periodo escolhido */
-  function corte(){
-    var p = porId(periodo);
-    if(!p.dias){
-      var d = new Date();
-      d.setHours(0, 0, 0, 0);
-      return d.getTime();
-    }
-    return Date.now() - p.dias * 86400000;
-  }
+  /* numeros demo por periodo: 1 saque de 1.000 por dia e lucro de ~1.000 por dia.
+     O deposito de 20 aparece so no Last year (foi feito no ano passado). */
+  var DADOS = {
+    "hoje": { saqN: 0,   dep: 0,  net: 1004.12 },
+    "7":    { saqN: 7,   dep: 0,  net: 7046.83 },
+    "30":   { saqN: 30,  dep: 0,  net: 30128.55 },
+    "90":   { saqN: 90,  dep: 0,  net: 90384.21 },
+    "365":  { saqN: 365, dep: 20, net: 365946.37 }
+  };
+  var DIA = 86400000;
+  function dados(){ return DADOS[periodo] || DADOS.hoje; }
 
   /* equity = o numero grande do MT5 (saldo + flutuante) */
   function equity(){
@@ -49,16 +50,23 @@
     return num(t);
   }
 
-  function totais(){
-    var a = window.xnsTx ? window.xnsTx.todos() : [];
-    var c = corte(), dep = 0, saq = 0;
+  /* saques simulados hoje entram no Today; nos outros periodos valem os numeros demo */
+  function saquesReais(){
+    var a = (window.xnsTx ? window.xnsTx.todos() : []), r = [], d = new Date();
+    d.setHours(0, 0, 0, 0);
     for(var i = 0; i < a.length; i++){
       var o = a[i];
-      if(num(o.t) < c) continue;
-      if(o.tipo === "dep") dep += num(o.v);
-      else if(o.tipo === "saq") saq += num(o.v);
+      if(o.tipo !== "saq" || num(o.v) <= 0) continue;
+      if(num(o.t) < d.getTime()) continue;
+      r.push(o);
     }
-    return { dep: dep, saq: saq };
+    return r;
+  }
+
+  function dataHora(t){
+    var d = new Date(t), p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "." + p(d.getMonth() + 1) + "." + p(d.getDate())
+      + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
   }
 
   function texto(id, txt, cls){
@@ -68,25 +76,55 @@
     if(cls) el.className = "v " + cls;
   }
 
+  var SETA = {
+    up: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    dn: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 5v13M6.5 12.5L12 18l5.5-5.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  function linha(t, dep, v){
+    var h = '<div class="ord">';
+    h += '<span class="ordic fx ' + (dep ? "dep" : "saq") + '">' + (dep ? SETA.dn : SETA.up) + '</span>';
+    h += '<div class="ordm"><div class="ordl1"><b>' + (dep ? "Deposit" : "Withdrawal") + '</b></div>';
+    h += '<div class="ordl2">' + dataHora(t) + '</div></div>';
+    h += '<div><div class="ordpl ' + (dep ? "up" : "dn") + '">' + (dep ? "+" : "-") + usd(Math.abs(v)) + '</div>';
+    h += '<div class="ordst done">' + (dep ? "Synced to MT5" : "Completed") + '</div></div>';
+    return h + '</div>';
+  }
+
   function lista(){
     var el = document.getElementById("pfLista");
     if(!el) return;
-    var a = (window.xnsTx ? window.xnsTx.todos() : []).slice();
-    a.sort(function(x, y){ return num(y.t) - num(x.t); });
-    var h = "";
-    for(var i = 0; i < a.length; i++){
-      if(window.xnsLinhaTx) h += window.xnsLinhaTx(a[i]);
+    var d = dados(), h = "", agora = new Date().getTime(), i;
+    if(periodo === "hoje"){
+      var r = saquesReais();
+      r.sort(function(x, y){ return num(y.t) - num(x.t); });
+      for(i = 0; i < r.length; i++) h += linha(num(r[i].t), false, num(r[i].v));
+    } else {
+      for(i = 0; i < d.saqN; i++){
+        var t = new Date(agora - i * DIA);
+        t.setHours(9 + ((i * 3) % 10), (i * 17) % 60, (i * 29) % 60, 0);
+        h += linha(t.getTime(), false, 1000);
+      }
+      if(d.dep > 0){
+        var td = new Date(agora - 366 * DIA);
+        td.setHours(10, 42, 11, 0);
+        h += linha(td.getTime(), true, d.dep);
+      }
     }
     el.innerHTML = h;
   }
 
   function pintar(){
-    var d = totais(), eq = equity();
-    var net = eq - d.dep + d.saq;
-    texto("pfNet", (net >= 0 ? "+" : "-") + usd(Math.abs(net)), net >= 0 ? "up" : "dn");
+    var d = dados(), eq = equity(), saq = d.saqN * 1000, r, i;
+    if(periodo === "hoje"){
+      r = saquesReais();
+      saq = 0;
+      for(i = 0; i < r.length; i++) saq += num(r[i].v);
+    }
+    texto("pfNet", (d.net >= 0 ? "+" : "-") + usd(Math.abs(d.net)), d.net >= 0 ? "up" : "dn");
     texto("pfEq", usd(eq), "");
-    texto("pfDep", (d.dep < 0 ? "-" : "+") + usd(Math.abs(d.dep)), "up");
-    texto("pfSaq", "-" + usd(Math.abs(d.saq)), "dn");
+    texto("pfDep", "+" + usd(d.dep), "up");
+    texto("pfSaq", "-" + usd(saq), "dn");
     lista();
   }
 
