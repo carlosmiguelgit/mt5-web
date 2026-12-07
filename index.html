@@ -2225,14 +2225,14 @@ function updPill(){
     var pl=0; for(var i=0;i<ACC.pos.length;i++) pl+=dispPL(ACC.pos[i]);
     pill.textContent=(pl<0?'-':'')+Math.abs(pl).toFixed(2);
     pill.style.color=(pl>=0?'var(--price)':'var(--red)');
-    pill.style.background=(pl<0?'#43181c':'');   /* negativo: fundo vermelho, nada mais */
+    pill.style.backgroundColor=(pl<0?'#43181c':'');   /* negativo: fundo vermelho, nada mais */
     pill.style.boxShadow='none';
     if(pill.classList) pill.classList.toggle('neg', pl<0);
   } else {
     /* sem posicao aberta o rodape mostra o saldo da conta */
     pill.textContent=fnum(ACC.bal,2);
     pill.style.color=cssv('--fg');
-    pill.style.background='';
+    pill.style.backgroundColor='';
     pill.style.boxShadow='none';
     if(pill.classList) pill.classList.remove('neg');
   }
