@@ -14,7 +14,7 @@
 .pfcal{width:15px;height:15px;flex:0 0 15px;display:block;color:#141d22;margin-top:-1px}
 .pfgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;margin:0 0 18px}
 .pfitem .k{font-size:12.5px;line-height:17px;color:#6c7176}
-.pfitem .v{margin-top:4px;font-size:22px;line-height:28px;font-weight:700;color:var(--ink);white-space:nowrap;letter-spacing:-.4px;max-width:100%;overflow:hidden}
+.pfitem .v{margin-top:4px;font-size:20px;line-height:26px;font-weight:700;color:var(--ink);white-space:nowrap;letter-spacing:-.4px;max-width:100%;overflow:hidden}
 .pfitem .v.up{color:#00b386}
 .pfitem .v.dn{color:#e5473c}
 .pfact{display:flex;align-items:center;gap:12px;margin:2px 0 22px}

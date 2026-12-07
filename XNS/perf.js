@@ -22,10 +22,10 @@
     for(var i = 0; i < PERIODOS.length; i++) if(PERIODOS[i].id === id) return PERIODOS[i];
     return PERIODOS[0];
   }
-  /* 1.004,12 (padrao brasileiro) */
+  /* 1004,12 (virgula decimal, sem separador de milhar) */
   function milhar(v){
     var s = Math.abs(num(v)).toFixed(2).split(".");
-    return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + s[1];
+    return s[0] + "," + s[1];
   }
   function usd(v){ return milhar(v) + " USD"; }
 
@@ -76,8 +76,8 @@
     if(!el) return;
     el.textContent = txt;
     if(cls) el.className = "v " + cls;
-    var tam = Math.round(300 / Math.max(9, txt.length));
-    el.style.fontSize = Math.max(14, Math.min(22, tam)) + "px";
+    var tam = Math.round(272 / Math.max(9, txt.length));
+    el.style.fontSize = Math.max(14, Math.min(20, tam)) + "px";
   }
 
   var SETA = {
