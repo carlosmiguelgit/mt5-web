@@ -1286,7 +1286,12 @@ window.addEventListener("resize", function(){ drawChart(); });
 <script>
 var ACC={dealSeq0:0,bal:20,dep:20,swap:0,comm:0,pos:[],hist:[],wds:[]};
 var LSKEY="mt5acc5";
-function saveAcc(){ try{ localStorage.setItem(LSKEY, JSON.stringify({bal:ACC.bal,dep:ACC.dep,swap:ACC.swap,comm:ACC.comm,pos:ACC.pos,hist:ACC.hist})); }catch(e){} }
+/* So as operacoes REAIS vao para o disco; os dias semeados sao recriados
+   (iguais) a cada abertura, entao nao ocupam espaco nem incham o localStorage. */
+function saveAcc(){ try{
+  var reais=ACC.hist.filter(function(h){ return !h.sd; }).slice(0,2000);
+  localStorage.setItem(LSKEY, JSON.stringify({bal:ACC.bal,dep:ACC.dep,swap:ACC.swap,comm:ACC.comm,pos:ACC.pos,hist:reais}));
+}catch(e){} }
 function loadAcc(){ try{
   var j=localStorage.getItem(LSKEY); if(!j) return false;
   var o=JSON.parse(j); if(!o||!o.pos) return false;
@@ -2175,19 +2180,22 @@ function semearHistorico(dias){
     var dia=new Date(base.getTime()-d*864e5);
     var k=dia.getFullYear()+"-"+dia.getMonth()+"-"+dia.getDate();
     if(tem[k]) continue;
-    var n=30+Math.floor(Math.random()*21);
+    /* mesma semente por dia: o dia passado e sempre o mesmo em toda abertura */
+    var sx=(dia.getFullYear()*10000+dia.getMonth()*100+dia.getDate())>>>0;
+    var rr=function(){ sx=(sx*1664525+1013904223)>>>0; return sx/4294967296; };
+    var n=30+Math.floor(rr()*21);
     for(i=0;i<n;i++){
       /* jornada do dia: 01:00 as 23:59 (o bot nao dorme) */
-      var t=new Date(dia.getTime()+(3600+Math.floor(Math.random()*1380))*60000);
-      var compra=Math.random()<0.5;
-      var e=47000+(Math.random()-0.5)*14000;
-      var ganha=Math.random()<0.86;
-      var pts=(ganha?1:-1)*(25+Math.floor(Math.random()*2)*25);
+      var t=new Date(dia.getTime()+(3600+Math.floor(rr()*1380))*60000);
+      var compra=rr()<0.5;
+      var e=47000+(rr()-0.5)*14000;
+      var ganha=rr()<0.86;
+      var pts=(ganha?1:-1)*(25+Math.floor(rr()*2)*25);
       var c=e+(compra?pts:-pts);
       var par=dtParts({time:t});
       novos.push({id:100000+novos.length,sym:"BTCUSDz",dir:compra?1:-1,vol:0.01,entry:e,close:c,
         pl:Math.round(Math.abs(pts)*0.01*100)/100*(ganha?1:-1),swap:0,comm:0,bal:0,
-        dt:par[0].replace(/-/g,".")+" "+par[1],dd:par[0],tt:par[1],time:t});
+        dt:par[0].replace(/-/g,".")+" "+par[1],dd:par[0],tt:par[1],time:t,sd:1});
     }
   }
   if(novos.length){
