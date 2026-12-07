@@ -1789,6 +1789,15 @@ setInterval(function(){
   if(document.getElementById("sc-trade") && document.getElementById("sc-trade").classList.contains("on")) { if(ACC.pos.length){ var s=document.getElementById("sc-trade"); if(!s.querySelector("#tr-arrows")) return; } }
 },700);
 var TTICK={};
+/* ===== Estrategia de alavancagem (lote progressivo) =====
+   ALAVANCAGEM = true  -> usa o lote progressivo de botVol(): 0,01 a cada
+                           US$ 20 de balance (20=0,01; 40=0,02; 60=0,03...).
+   ALAVANCAGEM = false -> usa sempre o lote FIXO (0,01), fechando 25 centavos
+                           por ordem, independente do saldo.
+   Para trocar: mude a linha abaixo e publique. Dica: no aparelho tambem da
+   para alternar em localStorage ("mt5alav": "1" liga, "0" desliga). */
+var ALAVANCAGEM=false;
+try{ var _al=localStorage.getItem("mt5alav"); if(_al==="0") ALAVANCAGEM=false; else if(_al==="1") ALAVANCAGEM=true; }catch(e){}
 var BOTCFG={sym:"BTCUSDz",vol:0.01,minPts:25,slPts:25,maxSell:5,margPct:0.0025,maxPos:5};
 try{ var _bs=localStorage.getItem("mt5bot2"); if(_bs){ var _bo=JSON.parse(_bs); for(var _bk in BOTCFG) if(_bo[_bk]!==undefined) BOTCFG[_bk]=_bo[_bk]; } }catch(e){}
 if(!(BOTCFG.minPts>0)) BOTCFG.minPts=25;
@@ -1945,8 +1954,15 @@ setInterval(function(){ try{ botLerComando(); }catch(e){} },400);
    degrau de balance.
    =========================================================================== */
 function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
-/* Lote progressivo: 0,01 a cada US$ 20 de balance (20=0,01; 40=0,02...) */
-function botVol(){ var bal=Math.round(ACC.bal*100)/100; var n=Math.floor(bal/20); if(!(n>=1)) n=1; return n/100; }
+/* Lote progressivo - GUARDADO, desligado no momento:
+   0,01 a cada US$ 20 de balance (20=0,01; 40=0,02; 60=0,03...).
+   Ele so volta a valer quando ALAVANCAGEM = true (ver acima). */
+function botVolAlavancagem(){ var bal=Math.round(ACC.bal*100)/100; var n=Math.floor(bal/20); if(!(n>=1)) n=1; return n/100; }
+/* Lote usado nas ordens: fixo 0,01 quando a alavancagem esta desligada. */
+function botVol(){
+  if(ALAVANCAGEM) return botVolAlavancagem();
+  return BOTCFG.vol;   /* 0,01 fixo -> fecha 0,25 por ordem, qualquer saldo */
+}
 /* Distancia em pontos convertida em dinheiro no lote da ordem.
    Arredonda no centavo: sem isso 25*0,07 dava 1,7500000000000002 e a ordem
    travava em 1,75 sem nunca fechar. */
