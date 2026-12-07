@@ -62,18 +62,19 @@
       + '<div class="ordm"><div class="ordl1"><b>' + (dep ? "Deposit" : "Withdrawal") + '</b></div>'
       + '<div class="ordl2">' + dataHora(o.t) + '</div></div>'
       + '<div><div class="ordpl ' + (dep ? "up" : "dn") + '">' + (dep ? "+" : "-") + moeda(o.v) + '</div>'
-      + '<div class="ordst done">Completed</div></div>'
+      + '<div class="ordst done">' + (dep ? "Synced to MT5" : "Completed") + '</div></div>'
       + '</div>';
   }
   function renderFechadas(){
     var el = document.getElementById("closedList");
     if(!el) return;
-    var lista = txLer().concat(histAtual);
+    var lista = histAtual.slice();
     lista.sort(function(a,b){ return num(b.t) - num(a.t); });
     var h = "";
     for(var i = 0; i < lista.length; i++) h += (lista[i].tipo ? linhaTx(lista[i]) : linha(lista[i], true));
     el.innerHTML = h;
   }
+  window.xnsLinhaTx = linhaTx;
   window.xnsTx = {
     add: function(tipo, valor, extra){
       var a = txLer();
@@ -81,6 +82,7 @@
       if(extra) for(var k in extra) if(extra.hasOwnProperty(k)) o[k] = extra[k];
       a.push(o); txGravar(a);
       renderFechadas();
+      if(window.xnsPerfAtualiza) window.xnsPerfAtualiza();
       return o;
     },
     todos: txLer,

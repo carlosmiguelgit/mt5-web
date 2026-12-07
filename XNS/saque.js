@@ -473,8 +473,8 @@
     if(window.xnsTx) window.xnsTx.add("saq", st.valor, { metodo: st.metodo });
     fechar();
     if(empurrou){ empurrou = false; try { history.back(); } catch(e) {} }
-    var tb = document.querySelector('.tab[data-pane="paneClosed"]');
-    if(tb) tb.click();
+    if(window.xnsPerfMostrar) window.xnsPerfMostrar();
+    else { var tb = document.querySelector('.tab[data-pane="paneClosed"]'); if(tb) tb.click(); }
   }
 
   /* abre clicando em Withdraw na tela de contas */
