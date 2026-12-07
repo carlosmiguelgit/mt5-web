@@ -11,7 +11,7 @@
 .pfs{display:flex;align-items:center;gap:6px;border:0;background:transparent;font:inherit;font-size:15px;line-height:20px;font-weight:600;color:var(--ink);padding:2px 0;max-width:47%}
 .pfs .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pfs .cw{width:7px;height:7px;border-right:1.7px solid currentColor;border-bottom:1.7px solid currentColor;transform:rotate(45deg) translate(-1px,-1px);flex:0 0 auto;margin-left:2px}
-.pfflag{width:16px;height:11px;border-radius:2px;flex:0 0 16px;display:block}
+.pfcal{width:15px;height:15px;flex:0 0 15px;display:block;color:#141d22;margin-top:-1px}
 .pfgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;margin:0 0 18px}
 .pfitem .k{font-size:12.5px;line-height:17px;color:#6c7176}
 .pfitem .v{margin-top:4px;font-size:22px;line-height:28px;font-weight:700;color:var(--ink);white-space:nowrap;letter-spacing:-.4px}

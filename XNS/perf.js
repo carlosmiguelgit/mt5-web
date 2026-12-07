@@ -160,7 +160,6 @@
   function mostrar(){
     fecharMenu();
     PERF.classList.add("on");
-    if(app) app.style.display = "none";
     nvs.forEach(function(b, i){ b.classList.toggle("on", i === 3); });
     pintar();
     clearInterval(tick);
@@ -169,7 +168,6 @@
   function esconder(){
     fecharMenu();
     PERF.classList.remove("on");
-    if(app) app.style.display = "";
     nvs.forEach(function(b, i){ b.classList.toggle("on", i === 0); });
     clearInterval(tick); tick = null;
   }
