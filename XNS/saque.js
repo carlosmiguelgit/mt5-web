@@ -34,11 +34,23 @@
     var s = usd(v).split(".");
     return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "." + s[1];
   }
+  /* o saldo e lido do card (ja formatado em USD); 234.25 e 0.00 viram 234.25 e 0 */
+  function paraNumero(t){
+    var s = String(t || "").split("USD")[0].replace(/[^0-9.,-]/g, "").replace(/ /g, "");
+    if (!s) return 0;
+    s = s.replace(/,/g, ".");
+    if (s.indexOf(".") >= 0) {
+      var p = s.split(".");
+      s = p.shift() + "." + p.join("");
+    }
+    var v = Number(s);
+    return isFinite(v) ? v : 0;
+  }
   function saldo(){
     var s = window.xnsSaldo || {};
     if (typeof s.bal === "number") return s.bal + num(s.flut);
     var t = (document.getElementById("acctBal") || {}).textContent || "0";
-    return Number(t.replace(/[^0-9.]/g, "")) || 0;
+    return paraNumero(t);
   }
   function conta(){
     var el = document.getElementById("accNo");
@@ -302,7 +314,7 @@
 
   function lerValor(){
     var iv = document.getElementById("saqValor");
-    var v = Number(String(iv.value).replace(",", "."));
+    var v = Number(String(iv.value).replace(/[^0-9.,-]/g, "").replace(",", "."));
     return isFinite(v) ? Math.round(v * 100) / 100 : 0;
   }
 
