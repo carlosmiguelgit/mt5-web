@@ -1312,22 +1312,18 @@ function loadAcc(){ try{
   }
   return true;
 }catch(e){ return false; } }
-/* Saques: base de um ano (1000 por dia nos ultimos 365 dias) + os saques
-   feitos pelo app. O total e o valor do periodo sao calculados na hora. */
-/* A base cobre DoD 1 ano inteiro com margem (366) e, ao lado dele, o Last 3
-   months do calendario: 1o dia do mes-2 -> agora. Out/1 + 68 dias (ate 07/12)
-   passa dos 90 dias corridos da base antiga e fechava 67.000 no Last 3 months. */
+/* Saques: base de um ano (1.000 por dia) + os saques feitos pelo app. O total e
+   o valor do periodo sao calculados na hora.
+   A base e so dos dias que JA passaram: ontem e os 365 dias antes dele. O dia
+   de HOJE nunca entra na base: hoje so mostra saque quando ele e feito de
+   verdade (sacado no Exness pelo app). Sem sacar, Today fica zerado. */
 var WD_DIA=1000, WD_N=365;
-function wdNDias(){
-  var h=new Date(), n=WD_N+1;
-  var m3=Math.floor((h.getTime()-new Date(h.getFullYear(),h.getMonth()-2,1).getTime())/864e5)+1;
-  return Math.max(n,m3);
-}
+function wdNDias(){ return WD_N; }
 function wdBase(){
   var out=[], h=new Date(), i, d, k;
   var n=wdNDias();
   for(i=1;i<=n;i++){
-    d=new Date(h.getFullYear(),h.getMonth(),h.getDate()-(i-1));
+    d=new Date(h.getFullYear(),h.getMonth(),h.getDate()-i);
     k=((d.getFullYear()*372+d.getMonth()*31+d.getDate())>>>0).toString(16);
     out.push({amt:WD_DIA,t:d.getTime(),id:"W-Real-USD-"+("00000000"+k).slice(-8)});
   }
