@@ -2341,6 +2341,11 @@ function botClose(list){
   for(var i=0;i<list.length;i++){
     var q=list[i], k=ACC.pos.indexOf(q); if(k<0) continue;
     var pl=Math.round(botPL(q)*100)/100;
+    /* Meta do dia: o ultimo fechamento encosta exatamente em 1.000, sem passar. */
+    if(pl>0 && BOTATIVO && !BOTPAUSA){
+      var falta=Math.round((BOTALVO-(botGanhoHoje()-BOTDIAINI))*100)/100;
+      if(falta>0 && pl>falta) pl=falta;
+    }
     ACC.pos.splice(k,1); ACC.bal+=pl; n++;
     ACC.hist.unshift({id:100000+ACC.hist.length,sym:q.sym,dir:q.dir,vol:q.vol,entry:q.entry,close:curOf(q),pl:pl,swap:0,comm:0,bal:0,dt:balDate(),dd:dtParts({time:new Date()})[0],tt:dtParts({time:new Date()})[1],time:new Date()});
   }
