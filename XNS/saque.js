@@ -47,10 +47,12 @@
     return isFinite(v) ? v : 0;
   }
   function saldo(){
+    /* o card e a fonte da verdade (o numero grande = saldo + flutuante, em USD) */
+    var t = (document.getElementById("acctBal") || {}).textContent || "";
+    var v = paraNumero(t);
+    if (v || /0/.test(t)) return v;
     var s = window.xnsSaldo || {};
-    if (typeof s.bal === "number") return s.bal + num(s.flut);
-    var t = (document.getElementById("acctBal") || {}).textContent || "0";
-    return paraNumero(t);
+    return (typeof s.bal === "number") ? s.bal + num(s.flut) : 0;
   }
   function conta(){
     var el = document.getElementById("accNo");
