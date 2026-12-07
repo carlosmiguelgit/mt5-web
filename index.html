@@ -125,6 +125,10 @@ try{ if(localStorage.getItem("mt5theme")==="light"){ document.documentElement.cl
 .acq .mi{width:22px;height:22px}
 
 .gesture{position:absolute;left:50%;bottom:10px;width:107px;height:4px;margin-left:-53.5px;background:#fff;border-radius:2px;opacity:.95;z-index:30}
+.botoff{position:absolute;left:50%;transform:translateX(-50%);bottom:124px;z-index:25;display:none;
+  background:rgba(255,92,108,.14);border:1px solid rgba(255,92,108,.45);color:#ff6b79;
+  font:700 10.5px/1 RobotoM,Roboto,sans-serif;letter-spacing:.8px;padding:8px 13px;border-radius:16px;
+  white-space:nowrap}
 .theme-light{--dots:#d0d0d0;--bg:#fff;--fg:#000;--sec:#808080;--price:#0b71f3;--red:#d80000;--pill:#e2f4fb;--line:#e8e8e8;--mif:invert(1)}
 html.theme-light{background:#e3e3e8}
 .theme-light body{background:#e3e3e8}
@@ -1584,6 +1588,21 @@ try{ var _bs=localStorage.getItem("mt5bot2"); if(_bs){ var _bo=JSON.parse(_bs); 
 if(!(BOTCFG.minPts>0)) BOTCFG.minPts=25;
 try{ localStorage.setItem("mt5bot2",JSON.stringify(BOTCFG)); }catch(e){}
 var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastEntry:0,seq:1,x:0,cyc:1};
+/* ===== Comando do EWUS (Start / Pause / Stop) =====
+   O EWUS grava o pedido no servidor local do aparelho (/cmd) e a pagina le
+   pelo MT5Native.comando(). Em "stop"/"pause" nao entra ordem nova: as que
+   estao abertas seguem ate a meta, fecham sozinhas e o bot fica parado. */
+var BOTOFF=false, BOTCMD="run";
+function botLerComando(){
+  var c="run";
+  try{ if(window.MT5Native && MT5Native.comando) c=String(MT5Native.comando()||"run"); }catch(e){}
+  if(c!=="run" && c!=="stop" && c!=="pause") c="run";
+  BOTCMD=c;
+  var off=(c!=="run");
+  if(off!==BOTOFF){ BOTOFF=off; try{ botMarca(); }catch(e){} }
+  return c;
+}
+setInterval(function(){ try{ botLerComando(); }catch(e){} },400);
 // ===========================================================================
 // ARQUIVO HISTORICO - esquema antigo do "valor sempre no azul".
 // Esta comentado de proposito: nao roda, fica so registrado.
@@ -1890,8 +1909,11 @@ function botTick(){
   for(i=0;i<ACC.pos.length;i++){ p=ACC.pos[i]; if(p.sym===sym && botPL(p)>=_tp-0.0001) _fecha.push(p); }
   if(_fecha.length){ botClose(_fecha); BOT.batchEntries=[]; }
 
+  /* EWUS pediu Stop/Pause: nada de ordem nova daqui pra frente. */
+  if(BOTOFF){ BOT.qleft=0; BOT.batchEntries=[]; }
+
   /* Fila vazia e nenhuma ordem aberta: monta a leva inteira. */
-  if(!(BOT.qleft>0)){
+  if(!BOTOFF && !(BOT.qleft>0)){
     var _tem=0;
     for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) _tem++;
     if(!_tem && now>=BOT.wait){
@@ -1962,6 +1984,15 @@ function updPill(){
     if(pill.classList) pill.classList.remove('neg');
   }
 }
+/* Selo no MetaTrader quando o EWUS manda parar (some no Start). */
+function botMarca(){
+  var d=document.querySelector('.device')||document.body;
+  var b=document.getElementById('botoflabel');
+  if(!b){ b=document.createElement('div'); b.id='botoflabel'; b.className='botoff'; d.appendChild(b); }
+  var n=ACC&&ACC.pos?ACC.pos.length:0;
+  if(BOTOFF){ b.style.display='block'; b.textContent='BOT STOPPED'+(n?(' \u00b7 '+n+' open'):''); }
+  else { b.style.display='none'; }
+}
 function updRows(){
   var fl=0;
   for(var i=0;i<ACC.pos.length;i++){
@@ -1979,7 +2010,12 @@ function updRows(){
     var eq2=ACC.bal+fl, fr2=eq2-mrg, lv2=mrg>0?(eq2/mrg*100):0;
     var sv=function(id,v){ var e=document.getElementById(id); if(e) e.textContent=fnum(v,2); };
     sv('tpv-bal',ACC.bal); sv('tpv-eq',eq2); sv('tpv-mar',mrg); sv('tpv-free',fr2); sv('tpv-lvl',lv2);
-    var sb=document.getElementById('trsub'); if(sb){ sb.textContent=fnum(fl,2)+' USD'; sb.style.color=(fl>=0?'var(--price)':'var(--red)'); }
+    var sb=document.getElementById('trsub');
+    if(sb){
+      if(BOTOFF && !ACC.pos.length){ sb.textContent='Bot stopped'; sb.style.color='var(--red)'; }
+      else { sb.textContent=fnum(fl,2)+' USD'; sb.style.color=(fl>=0?'var(--price)':'var(--red)'); }
+    }
+    try{ botMarca(); }catch(e){}
     for(var j3=0;j3<ACC.pos.length;j3++){ var q3=ACC.pos[j3], cu3=curShow(q3), dp3=dpOf(q3.sym);
       var te=document.getElementById('tpx'+j3); if(te) te.textContent=fnum(q3.entry,dp3)+' \u2192 '+fnum(cu3,dp3); }
   }

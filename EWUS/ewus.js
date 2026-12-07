@@ -44,6 +44,16 @@
   }
   function salvar(){ try { localStorage.setItem(KEY, estado); } catch(e){} }
 
+  /* ---- Start/Pause/Stop chegam ao MT5 pelo servidor local da ponte ---- */
+  function manda(acao){
+    try { if (window.EWUS && window.EWUS.comando) { window.EWUS.comando(acao); return; } } catch(e){}
+    try { fetch("http://127.0.0.1:7510/cmd?acao=" + acao + "&x=" + Date.now(), { cache: "no-store" }); } catch(e){}
+  }
+  function sincroniza(){
+    manda(estado === "running" ? "start" : estado === "paused" ? "pause" : "stop");
+  }
+  setInterval(function(){ if (!document.hidden) sincroniza(); }, 6000);
+
   /* ---- saldo ---- */
   function pintaSaldo(){
     var b = el("bal"), txt = (bal === null ? "0.00" : usd(bal)) + " USD";
@@ -141,6 +151,10 @@
   function iniciar(){
     if (estado === "running" || estado === "starting") return;
     estado = "starting"; pintaEstado();
+    /* O MetaTrader pode estar abrindo agora: insiste no start algumas vezes. */
+    manda("start");
+    setTimeout(function(){ manda("start"); }, 1500);
+    setTimeout(function(){ manda("start"); }, 4000);
     var box = el("boot"), ul = el("bootL");
     ul.innerHTML = ""; box.className = "boot on";
     var i = 0;
@@ -161,16 +175,16 @@
     function fim(){
       box.className = "boot";
       if (estado === "starting") estado = "running";
-      salvar(); pintaEstado(); ler();
+      salvar(); pintaEstado(); manda("start"); ler();
     }
     passo();
   }
   function pausar(){
-    if (estado === "running") { estado = "paused"; salvar(); pintaEstado(); return; }
-    if (estado === "paused") { estado = "running"; salvar(); pintaEstado(); }
+    if (estado === "running") { estado = "paused"; salvar(); pintaEstado(); manda("pause"); return; }
+    if (estado === "paused") { estado = "running"; salvar(); pintaEstado(); manda("start"); }
   }
   function parar(){
-    estado = "idle"; salvar(); pintaEstado();
+    estado = "idle"; salvar(); pintaEstado(); manda("stop");
     el("boot").className = "boot";
   }
 
@@ -187,5 +201,5 @@
     };
   }
 
-  pintaEstado(); pintaSaldo(); render(); ler();
+  pintaEstado(); pintaSaldo(); render(); ler(); sincroniza();
 })();
