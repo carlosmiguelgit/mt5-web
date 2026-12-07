@@ -26,7 +26,7 @@
         pos.push({ s: String(p.sym||""), d: num(p.dir) > 0 ? 1 : -1, v: r2(p.vol), e: r2(p.entry), c: r2(cur), p: r2(pl), t: p.time ? new Date(p.time).getTime() : 0 });
       }
       var H = (window.ACC && ACC.hist) || [];
-      for (i = 0; i < H.length && i < 25; i++) {
+      for (i = 0; i < H.length && i < 400; i++) {
         h = H[i];
         hist.push({ s: String(h.sym||""), d: num(h.dir) > 0 ? 1 : -1, v: r2(h.vol), e: r2(h.entry), c: r2(h.close), p: r2(h.pl), t: h.time ? new Date(h.time).getTime() : 0 });
       }

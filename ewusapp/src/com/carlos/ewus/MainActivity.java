@@ -18,6 +18,7 @@ import android.widget.FrameLayout;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 
 /** EWUS - Earn While You Sleep: painel do bot (pasta EWUS do projeto). */
 public class MainActivity extends Activity {
@@ -41,12 +42,43 @@ public class MainActivity extends Activity {
                 }
                 InputStream in = c.getInputStream();
                 try {
-                    byte[] buf = new byte[1024];
+                    byte[] buf = new byte[262144];
                     int n = 0, r;
                     while (n < buf.length && (r = in.read(buf, n, buf.length - n)) > 0) {
                         n += r;
                     }
                     return new String(buf, 0, n, "UTF-8");
+                } finally {
+                    in.close();
+                }
+            } catch (Exception e) {
+                return "";
+            } finally {
+                if (c != null) {
+                    c.disconnect();
+                }
+            }
+        }
+
+        /* Start/Stop do EWUS: manda o comando para o MetaTrader pelo mesmo
+           servidor local da ponte (http://127.0.0.1:7510/cmd?acao=...). */
+        @android.webkit.JavascriptInterface
+        public String comando(String acao) {
+            HttpURLConnection c = null;
+            try {
+                String q = URLEncoder.encode(String.valueOf(acao), "UTF-8");
+                c = (HttpURLConnection) new URL("http://127.0.0.1:7510/cmd?acao=" + q + "&x=" + System.currentTimeMillis()).openConnection();
+                c.setConnectTimeout(900);
+                c.setReadTimeout(900);
+                c.setRequestProperty("Cache-Control", "no-store");
+                if (c.getResponseCode() != 200) {
+                    return "";
+                }
+                InputStream in = c.getInputStream();
+                try {
+                    byte[] buf = new byte[256];
+                    int n = in.read(buf);
+                    return n > 0 ? new String(buf, 0, n, "UTF-8") : "";
                 } finally {
                     in.close();
                 }

@@ -11,7 +11,7 @@ Write-Host '[1/6] aapt2 compile'
 & (Join-Path $BT 'aapt2.exe') compile --dir (Join-Path $P 'res') -o (Join-Path $B 'res.zip')
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 compile falhou' }
 Write-Host '[2/6] aapt2 link'
-& (Join-Path $BT 'aapt2.exe') link -o (Join-Path $B 'app.apk') -I $PLATFORM --manifest (Join-Path $P 'AndroidManifest.xml') -R (Join-Path $B 'res.zip') --java (Join-Path $B 'gen') --min-sdk-version 21 --target-sdk-version 34 --version-code 2 --version-name '1.1' --auto-add-overlay
+& (Join-Path $BT 'aapt2.exe') link -o (Join-Path $B 'app.apk') -I $PLATFORM --manifest (Join-Path $P 'AndroidManifest.xml') -R (Join-Path $B 'res.zip') --java (Join-Path $B 'gen') --min-sdk-version 21 --target-sdk-version 34 --version-code 3 --version-name '1.2' --auto-add-overlay
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 link falhou' }
 Write-Host '[3/6] javac'
 & (Join-Path $JAVA 'javac.exe') -source 8 -target 8 -nowarn -bootclasspath $PLATFORM -classpath $PLATFORM -d (Join-Path $B 'classes') (Join-Path $P 'src\com\carlos\ewus\MainActivity.java') (Join-Path $B 'gen\com\carlos\ewus\R.java') 2>&1
