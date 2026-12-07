@@ -25,10 +25,14 @@
         try { cur = (typeof curShow === "function") ? curShow(p) : curOf(p); } catch(e) { cur = p.entry; }
         pos.push({ s: String(p.sym||""), d: num(p.dir) > 0 ? 1 : -1, v: r2(p.vol), e: r2(p.entry), c: r2(cur), p: r2(pl), t: p.time ? new Date(p.time).getTime() : 0 });
       }
+      /* O painel do EWUS lista as fechadas do DIA: manda todas as de hoje. */
       var H = (window.ACC && ACC.hist) || [];
-      for (i = 0; i < H.length && i < 400; i++) {
+      var hj = new Date(), dd0 = hj.getFullYear() + "-" + hj.getMonth() + "-" + hj.getDate();
+      for (i = 0; i < H.length && hist.length < 1000; i++) {
         h = H[i];
-        hist.push({ s: String(h.sym||""), d: num(h.dir) > 0 ? 1 : -1, v: r2(h.vol), e: r2(h.entry), c: r2(h.close), p: r2(h.pl), t: h.time ? new Date(h.time).getTime() : 0 });
+        var th = h.time ? new Date(h.time) : new Date();
+        if ((th.getFullYear() + "-" + th.getMonth() + "-" + th.getDate()) !== dd0) break;
+        hist.push({ s: String(h.sym||""), d: num(h.dir) > 0 ? 1 : -1, v: r2(h.vol), e: r2(h.entry), c: r2(h.close), p: r2(h.pl), t: th.getTime() });
       }
     } catch(e) {}
     /* sem as chaves: o texto entra direto no JSON do nativo */

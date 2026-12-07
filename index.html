@@ -1883,7 +1883,7 @@ setInterval(function(){ try{ botLerComando(); }catch(e){} },400);
 //   if(!n) return;
 //   var soma=0; for(var i2=0;i2<ACC.hist.length;i2++) soma+=ACC.hist[i2].pl;
 //   for(var i3=0;i3<n && i3<ACC.hist.length;i3++) ACC.hist[i3].bal=HBASE+soma;
-//   if(ACC.hist.length>300) ACC.hist.length=300;
+//   if(ACC.hist.length>1200) ACC.hist.length=1200;
 //   saveAcc(); renderTrade(); renderTabs(); updPill(); try{ drawChart(); }catch(e){}
 // }
 // function botTick(){
@@ -2088,7 +2088,7 @@ function botClose(list){
   if(!n) return;
   var soma=0; for(var i2=0;i2<ACC.hist.length;i2++) soma+=ACC.hist[i2].pl;
   for(var i3=0;i3<n && i3<ACC.hist.length;i3++) ACC.hist[i3].bal=HBASE+soma;
-  if(ACC.hist.length>300) ACC.hist.length=300;
+  if(ACC.hist.length>1200) ACC.hist.length=1200;
   saveAcc(); renderTrade(); renderTabs(); updPill(); try{ drawChart(); }catch(e){}
 }
 function botTick(){
