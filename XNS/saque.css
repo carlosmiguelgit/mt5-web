@@ -1,16 +1,19 @@
 /* Saque no padrao do video do app real: lista -> formulario -> resumo/verificacao
    -> notificacao no topo -> Confirm your withdrawal -> Action confirmed. */
-#saq{position:fixed;inset:0;z-index:60;display:none;background:rgba(9,14,18,.42)}
+/* tela cheia: sem janela flutuante, sai de baixo com a barra de status no topo */
+#saq{position:fixed;inset:0;z-index:60;display:none;background:#fff}
 #saq.on{display:block}
-.saqp{position:absolute;left:0;right:0;top:8px;bottom:0;display:none;flex-direction:column;background:#fff;border-radius:14px 14px 0 0;overflow:hidden}
+.saqp{position:absolute;inset:0;display:none;flex-direction:column;background:#fff;overflow:hidden}
+.saqp.on{animation:saqsobe .22s ease-out both}
+@keyframes saqsobe{from{transform:translateY(14px)}to{transform:none}}
 .saqp.on{display:flex}
 .saqp.volta{animation:saqentra .24s ease both}
 @keyframes saqentra{from{transform:translateX(18px);opacity:.55}to{transform:none;opacity:1}}
-.shead{flex:0 0 auto;height:48px;display:flex;align-items:center;padding:0 16px;background:#f7f7f9;border-bottom:1px solid #eceef0}
-.shead.plano{background:#fff;border-bottom:0;height:54px}
+.shead{flex:0 0 auto;height:calc(48px + env(safe-area-inset-top,0px));display:flex;align-items:center;padding:env(safe-area-inset-top,0px) 16px 0;background:#fff}
+.shead.plano{background:#fff;border-bottom:0;height:calc(54px + env(safe-area-inset-top,0px))}
 .sx{width:36px;height:36px;margin-left:-8px;border:0;background:transparent;padding:0;color:#141414;display:flex;align-items:center;justify-content:center}
 .sx svg{width:21px;height:21px}
-.scorpo{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 18px 26px}
+.scorpo{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 18px calc(26px + env(safe-area-inset-bottom,0px))}
 
 /* lista de metodos */
 .stitle{font-size:27px;line-height:33px;font-weight:700;margin:16px 0 2px;letter-spacing:-.4px}
