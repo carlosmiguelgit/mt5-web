@@ -137,3 +137,23 @@
 .smsg .l2{font-size:13.5px;line-height:19px;font-weight:700;color:#141414}
 .cd2{display:block;margin-top:10px;padding:0;border:0;background:transparent;font:inherit;font-size:13px;line-height:18px;color:#8a8f95;text-align:left}
 .cd2.on{color:#2f6be6}
+/* tela final: transacao em andamento */
+.shead.two{height:56px;background:#f3f3f5;border-bottom:0;position:relative;justify-content:space-between;overflow:hidden}
+.shead.two .bolha2{position:absolute;left:50%;top:-34px;width:84px;height:84px;margin-left:-42px;border-radius:50%;background:#e4e4e8}
+.shead.two .sx{position:relative;z-index:2}
+.shead.two .sup{position:relative;z-index:2;width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:#141414}
+.shead.two .sup svg{width:22px;height:22px}
+.f2{padding:16px 20px 28px;text-align:center}
+.f2 .rocket{width:54px;height:54px;margin:8px auto 0;color:#8c9298}
+.f2 .rocket svg{width:54px;height:54px;display:block;transform:rotate(45deg)}
+.f2 .t1{margin-top:14px;font-size:23px;line-height:29px;font-weight:700;color:#141414;letter-spacing:-.3px}
+.f2 .t2{margin:10px 2px 0;font-size:13.5px;line-height:19px;color:#7d848c}
+.f2 .sbtnam{width:100%;height:50px;margin-top:20px;font-size:14.5px}
+.f2 .hr{height:1px;background:#eceef0;margin:22px 4px 18px}
+.f2 .t3{font-size:13.5px;line-height:19px;font-weight:700;color:#141414}
+.f2 .estrelas{display:flex;justify-content:space-between;margin:16px 10px 0}
+.f2 .estrelas .st{flex:0 0 auto;padding:0;border:0;background:transparent;color:#8c9298}
+.f2 .estrelas .st svg{width:26px;height:26px;display:block}
+.f2 .estrelas .st.on{color:#FFD600}
+.f2 .estrelas .st.on svg{fill:#FFD600;stroke:#FFD600}
+.f2 .lb{display:flex;justify-content:space-between;margin:8px 6px 0;font-size:11.5px;line-height:16px;color:#9aa0a6}
