@@ -1763,15 +1763,17 @@ function renderTabs(){
     depr+=c0.ok?wdParte(c0.a,c0.b):0; wdp=wdSem(c0.a,c0.b); wdtot=wdSum(wdp); wwl=wdp;
   }
   wdtot+=depr;
-  /* Comissao simulada do periodo (BTCUSD): o MT5 cobra 2 USD por lote em cada
-     lado (Exness Raw Spread), ou seja 4 USD por lote de ida e volta. O saque de
-     1.000 do dia sai de 0,01 lote de BTCUSD: 1 lote = 100.000 USD de notional,
-     entao 1.000 / 100.000 = 0,01 lote e 0,01 x 4 = 0,04 USD por dia sacado.
-     Same de 1.000 por dia: 7 dias = 0,28, 30 = 1,20, 90 = 3,60, 365 = 14,60. */
-  var COMM_LOTE=4, COMM_DIA=COMM_LOTE*(WD_DIA/100000);
-  var commPer=-Math.round(wdtot/1000*COMM_DIA*100)/100;
-  /* Hoje: so a comissao do que foi sacado de verdade no app. */
-  if(cortes.length){ commPer=-Math.round(wdParte(cortes[0].a,cortes[0].b)/1000*COMM_DIA*100)/100; }
+  /* Comissao simulada = a taxa de cada entrada, vezes quantas entradas foram
+     precisas. Uma entrada: 0,01 lote de BTCUSD que fecha com take de 0,25.
+     Para 1.000: 4.000 entradas (100 % de lucro sobre o notional de cada uma).
+     Comissao BTCUSD na Exness Raw Spread: 2 USD por lote de cada lado, ou seja
+     4 USD por lote na entrada + saida -> 4.000 x 0,01 lote x 4 = 160 USD a cada
+     1.000. Fica igual em qualquer periodo: comissao = saque / 4, negativa.
+     (7 dias = 1.750, 30 = 7.500, 90 = 22.500, 365 = 91.250.) */
+  var COMM_POR_DOLAR=4;
+  var commPer=-Math.round(wdtot/COMM_POR_DOLAR*100)/100;
+  /* A comissao e taxa paga: entra sempre negativa. Today sem saque no app = 0. */
+  if(cortes.length){ commPer=-Math.round(wdParte(cortes[0].a,cortes[0].b)/COMM_POR_DOLAR*100)/100; }
   var h="";
   h+='<div class="hdr" style="height:58px;padding-top:4px">';
   h+='<button class="ico" data-drawer data-i="menu"></button>';
