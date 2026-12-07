@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Continue'
-$SDK = 'D:\android-sdk'
-$BT  = Join-Path $SDK 'build-tools\34.0.0'
-$PLATFORM = Join-Path $SDK 'platforms\android-34\android.jar'
+$SDK = 'D:\mt5app\sdk'
+$BT  = Join-Path $SDK 'bt\android-14'
+$PLATFORM = Join-Path $SDK 'plat\android-35\android.jar'
 $JAVA = $env:JAVA_BIN
 if (-not $JAVA) { $JAVA = 'D:\mt5app\jdk17\jdk-17.0.21.1+2\bin' }
 $P = 'D:\mt5web\exnessapp'
