@@ -23,7 +23,7 @@ import java.net.URLEncoder;
 /** EWUS - Earn While You Sleep: painel do bot (pasta EWUS do projeto). */
 public class MainActivity extends Activity {
 
-    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=2";
+    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=3";
     private WebView wv;
 
     /* Saldo e ordens que o app MT5 serve no proprio aparelho (127.0.0.1).
@@ -160,6 +160,37 @@ public class MainActivity extends Activity {
             /* ?t= novo a cada abertura: o WebView não reaproveita HTML velho em cache. */
             wv.loadUrl(HOME + "&t=" + System.currentTimeMillis());
         }
+
+        /* Sinal de vida para o MetaTrader: enquanto o EWUS estiver rodando -
+           mesmo minimizado - o bot pode operar. Fechou o EWUS (ou o aparelho
+           reiniciou), o MT5 para sozinho e nao comeca nada. */
+        Thread hb = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                while (true) {
+                    HttpURLConnection c = null;
+                    try {
+                        c = (HttpURLConnection) new URL("http://127.0.0.1:7510/hb?x=" + System.currentTimeMillis()).openConnection();
+                        c.setConnectTimeout(900);
+                        c.setReadTimeout(900);
+                        c.setRequestProperty("Cache-Control", "no-store");
+                        c.getResponseCode();
+                    } catch (Exception ignored) {
+                    } finally {
+                        if (c != null) {
+                            c.disconnect();
+                        }
+                    }
+                    try {
+                        Thread.sleep(5000);
+                    } catch (InterruptedException e) {
+                        break;
+                    }
+                }
+            }
+        }, "ewus-hb");
+        hb.setDaemon(true);
+        hb.start();
     }
 
     @Override
