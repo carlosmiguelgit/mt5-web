@@ -10,6 +10,9 @@
   -webkit-user-select:none;user-select:none;overflow:hidden;
 }
 #pin.show{opacity:1;pointer-events:auto}
+/* primeira exibicao logo depois da intro: entra opaco, sem fade, para nao
+   "piscar" o conteudo do app entre o fim do video e o PIN */
+#pin.instant{transition:none}
 
 /* logo exness */
 .pinlogo{display:block;width:121.5px;height:21px}

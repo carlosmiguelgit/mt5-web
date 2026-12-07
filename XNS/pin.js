@@ -12,13 +12,15 @@
   function pinta(){
     for(var i=0;i<dots.length;i++){ dots[i].classList.toggle("on", i<digitos.length); }
   }
-  function mostra(){
+  function mostra(instant){
     if(pin.classList.contains("show")) return;
     clearTimeout(timer);
     digitos=[]; ocupado=false; pinta();
     for(var i=0;i<dots.length;i++) dots[i].classList.remove("pulse");
+    if(instant) pin.classList.add("instant");
     pin.style.display="flex"; void pin.offsetWidth;
     pin.classList.add("show");
+    if(instant){ void pin.offsetWidth; setTimeout(function(){ pin.classList.remove("instant"); }, 80); }
     pin.setAttribute("aria-hidden","false");
     if(app) app.setAttribute("aria-hidden","true");
   }
@@ -86,8 +88,9 @@
   function liberar(){
     if(liberado) return;
     liberado=true;
-    setTimeout(mostra,120);
+    mostra(true);   /* ja opaco, sem fade: cobre o app antes da intro sair */
   }
+  window.xnsMostrarPin=liberar;
   if(sp){
     var mo=new MutationObserver(function(){
       if(sp.classList.contains("gone")||sp.style.display==="none") liberar();

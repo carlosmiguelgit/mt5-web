@@ -6,6 +6,9 @@
   var fimFeito=false;
   function fim(){
     if(fimFeito) return; fimFeito=true;
+    /* primeiro o PIN cobre a tela; so depois a intro sai (senao o app aparece
+       por um instante antes do pedido de senha) */
+    if(window.xnsMostrarPin) window.xnsMostrarPin();
     sp.classList.add("gone"); if(app) app.classList.add("up");
     setTimeout(function(){ sp.style.display="none"; },400);
   }
