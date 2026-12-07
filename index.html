@@ -1831,8 +1831,17 @@ function botLerComando(){
 function botPrecoCongelado(){
   var s=ST[BOTCFG.sym]; if(!s || !s.bid) return;
   if(BOTATIVO){ BOTPRECO=s.bid; return; }          /* operando: so acompanha a referencia */
-  if(BOTPRECO){ s.bid=BOTPRECO; s.ask=BOTPRECO+Math.max(Math.pow(10,-15),BOTPRECO*0.0001); }
+  /* Parado: o par do bot fica no ultimo preco do fechamento anterior. */
+  if(!(BOTPRECO>0)){
+    try{ var c0=JSON.parse(localStorage.getItem("mt5tk")||"null"); if(c0 && c0.bid>0) BOTPRECO=c0.bid; }catch(e){}
+  }
+  if(!(BOTPRECO>0)) BOTPRECO=s.bid;
+  s.bid=BOTPRECO; s.ask=BOTPRECO+Math.max(Math.pow(10,-15),BOTPRECO*0.0001);
 }
+/* Guarda o ultimo preco do par do bot para congelar na proxima abertura. */
+setInterval(function(){
+  try{ var s0=ST[BOTCFG.sym]; if(BOTATIVO && s0 && s0.bid>0) localStorage.setItem("mt5tk", JSON.stringify({bid:s0.bid,t:Date.now()})); }catch(e){}
+},3000);
 setInterval(function(){ try{ botLerComando(); }catch(e){} },400);
 /* Avisa a ponte que o MT5 esta aberto (sem isso o comando do EWUS nao conta
    e o MT5 abre sempre parado). */
@@ -2148,6 +2157,7 @@ function botEsperando(){
   if(BOTATIVO){ if(BOTBAL!==null){ ACC.bal=BOTBAL; BOTBAL=null; } return false; }
   if(BOTBAL===null) BOTBAL=ACC.bal;   /* saldo congelado ate o Start */
   ACC.bal=BOTBAL;
+  try{ botPrecoCongelado(); }catch(e){}
   return true;
 }
 function botTick(){
