@@ -2163,12 +2163,6 @@ var dev=document.querySelector('.device');
 if(dev && !dev.querySelector('.gesture')){ var gs=document.createElement('div'); gs.className='gesture'; dev.appendChild(gs); }
 function updPill(){
   var pill=document.querySelector('.tab .pill'); if(!pill) return;
-  if(BOTOFF){
-    pill.textContent='STOP';
-    pill.style.color='var(--red)';
-    if(pill.classList) pill.classList.add('neg');
-    return;
-  }
   if(ACC.pos.length){
     var pl=0; for(var i=0;i<ACC.pos.length;i++) pl+=dispPL(ACC.pos[i]);
     pill.textContent=(pl<0?'-':'')+Math.abs(pl).toFixed(2);
@@ -2180,7 +2174,8 @@ function updPill(){
     if(pill.classList) pill.classList.remove('neg');
   }
 }
-/* Selo no MetaTrader quando o EWUS manda parar (some no Start). */
+/* O MT5 nao mostra nada do EWUS: sem selo, sem texto, sem botao.
+   O comando so decide se entra ordem nova. */
 function botMarca(){}
 function updRows(){
   var fl=0;
