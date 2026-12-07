@@ -17,6 +17,8 @@
   var balEl=document.getElementById("acctBal");
   function pinta(b){
     if(!balEl) return;
+    /* quem manda no numero e a ponte do MT5 (ou os 20 USD de fabrica) */
+    if(window.xnsSaldo) return;
     balEl.textContent=(isFinite(b)?b:0).toFixed(2)+" USD";
   }
   function doStore(){
