@@ -165,12 +165,12 @@
       li.innerHTML = "<i></i><span>" + PASSOS[i] + "</span>";
       ul.appendChild(li);
       if (i === PASSOS.length - 1) {
-        setTimeout(function(){ abrirMT5(); }, 420);
-        setTimeout(function(){ if (ul.lastChild) ul.lastChild.className = "ok"; }, 1400);
-        setTimeout(fim, 2000);
+        setTimeout(function(){ abrirMT5(); }, 900);
+        setTimeout(function(){ if (ul.lastChild) ul.lastChild.className = "ok"; }, 2600);
+        setTimeout(fim, 3400);
       }
       i++;
-      if (i < PASSOS.length) setTimeout(passo, 620);
+      if (i < PASSOS.length) setTimeout(passo, i <= 1 ? 950 : 1650);
     }
     function fim(){
       box.className = "boot";
