@@ -158,6 +158,10 @@
       r = saquesReais();
       for(i = 0; i < r.length; i++) saq += num(r[i].v);
     }
+    /* Last 7/30/90 days e Last year: o Net Profit / Loss e exatamente o saque do
+       periodo (o mesmo numero do Total Cashouts), sem variar de um dia para o
+       outro: 7 dias = 7.000, 30 = 30.000, 90 = 90.000, 365 = 365.000. */
+    else net = saq;
     texto("pfNet", (net >= 0 ? "+" : "-") + usd(Math.abs(net)), net >= 0 ? "up" : "dn");
     texto("pfEq", usd(eq), "");
     texto("pfDep", "+" + usd(r0.dep), "up");
