@@ -1658,10 +1658,6 @@ function renderTabs(){
     h+='<div style="display:flex;align-items:baseline;font-size:14.5px;padding:5px 0;font-weight:700"><span>'+r[0]+'</span><span style="flex:1;display:inline-block;vertical-align:baseline;height:2px;margin:0 8px 2px;background-image:radial-gradient(circle,var(--dots) 1px,transparent 1.1px);background-size:4.6px 2px;background-repeat:repeat-x;background-position:0 bottom"></span><span style="color:'+col+'">'+fnum(r[1],2)+'</span></div>';
   }
   h+='</div>';
-  var wl=wdp.length?wdp[wdp.length-1]:null;
-  if(wl){
-    h+='<div><div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+wl.id+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(wl.t))[0]+' '+dtParts(new Date(wl.t))[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(wl.amt,2)+'</div></div></div></div>';
-  }
   h+='<div style="flex:1;overflow-y:auto" id="hbody">';
   if(HTAB==="pos"){
     if(hh.length){ for(var pj=hh.length-1;pj>=0;pj--){ var dd=ACC.hist[hh[pj]], i=hh[pj];
