@@ -4,6 +4,7 @@
   var MIN = 10;
   var raiz = null, atual = null, pilha = [], timerSaldo = null, empurrou = false, tVerif = null, tNotif = null;
   var st = { metodo: "Binance Pay", icone: "binance", valor: 0 };
+  var cod = "";
 
   var ICO = {
     binance: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F0B90B" d="M16.624 13.9202l2.7175 2.7154-7.353 7.353-7.353-7.352 2.7175-2.7164 4.6355 4.6595 4.6356-4.6595zm4.6366-4.6366L24 12l-2.7154 2.7164L18.5682 12l2.6924-2.7164zm-9.272.001l2.7163 2.6914-2.7164 2.7174v-.001L9.2721 12l2.7164-2.7154zm-9.2722-.001L5.4088 12l-2.6914 2.6924L0 12l2.7164-2.7164zM11.9885.0115l7.353 7.329-2.7174 2.7154-4.6356-4.6356-4.6355 4.6595-2.7174-2.7154 7.353-7.353z"/></svg>',
@@ -133,6 +134,12 @@
       + '<div class="n">You must verify this action in the app to proceed.</div>'
       + '<div class="smock" id="saqMock"><div class="notch"></div><div class="lk">' + cadeado() + '</div>'
       + '<div class="tt">Confirm your withdrawal</div><div class="bt">Confirm</div></div>'
+      + '<div class="scod" id="saqCod"><div class="hd">Verification code</div>'
+      + '<div class="tx">Type the 6-digit code sent to your notifications.</div>'
+      + '<div class="sbx" id="saqBx"><span class="b"></span><span class="b"></span><span class="b"></span><span class="b"></span><span class="b"></span><span class="b"></span>'
+      + '<input class="in" id="saqCodIn" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="Verification code"></div>'
+      + '<div class="er" id="saqCodEr">Incorrect code. Try again.</div>'
+      + '<button class="rs" id="saqResend" type="button">Send the code again</button></div>'
       + '</div></div></section>'
 
       /* 4. confirmar (vem da notificacao) */
@@ -162,9 +169,9 @@
 
     var notif = document.createElement("div");
     notif.id = "saqNotif";
-    notif.innerHTML = '<span class="ic">eX</span><span class="tx"><b>Exness</b><span>Confirm action</span></span><span class="wh">now</span>';
+    notif.innerHTML = '<span class="ic">eX</span><span class="tx"><b>Exness</b><span>Verification code: <b class="cd" id="saqNotifCod">------</b></span></span><span class="wh">now</span>';
     document.body.appendChild(notif);
-    notif.addEventListener("click", function(){ abrirConfirma(); });
+    notif.addEventListener("click", function(){ focarCodigo(); });
 
     raiz.addEventListener("click", function(e){
       var b = e.target.closest ? e.target.closest("button") : null;
@@ -177,6 +184,7 @@
       if(b.hasAttribute("data-metodo")){ escolher(b.getAttribute("data-metodo"), b.getAttribute("data-icone")); return; }
       if(b.id === "saqContinuar"){ continuar(); return; }
       if(b.id === "saqMock"){ notificar(true); return; }
+      if(b.id === "saqResend"){ notificar(true); focarCodigo(); return; }
       if(b.id === "cfConfirmar"){ confirmar(); return; }
       if(b.id === "cfRejeitar"){ rejeitar(); return; }
       if(b.id === "feitoOk"){ concluir(); return; }
@@ -190,6 +198,9 @@
       iv.value = t;
       atualizarForm();
     });
+
+    var ic = document.getElementById("saqCodIn");
+    ic.addEventListener("input", function(){ conferirCodigo(); });
     return raiz;
   }
 
@@ -285,22 +296,77 @@
     document.getElementById("cfDev").textContent = dispositivo();
     document.getElementById("saqVerif").style.display = "flex";
     document.getElementById("saqConfirma").classList.remove("on");
+    document.getElementById("saqCod").classList.remove("on");
+    document.getElementById("saqMock").classList.remove("off");
+    document.getElementById("saqCodIn").value = "";
+    document.getElementById("saqCodEr").classList.remove("on");
+    pintarCodigo();
+    cod = String(Math.floor(100000 + Math.random() * 900000));
     esconderNotif();
     ir("resumo");
     clearTimeout(tVerif); clearTimeout(tNotif);
     tVerif = setTimeout(function(){
       document.getElementById("saqVerif").style.display = "none";
       document.getElementById("saqConfirma").classList.add("on");
-      tNotif = setTimeout(function(){ notificar(true); }, 2200);
+      tNotif = setTimeout(function(){ notificar(true); }, 2400);
     }, 2000);
+  }
+
+  function pintarCodigo(){
+    var iv = document.getElementById("saqCodIn");
+    var v = String(iv.value || "").replace(/\D/g, "").slice(0, 6);
+    iv.value = v;
+    var bx = document.getElementById("saqBx");
+    if(!bx) return v;
+    var sp = bx.querySelectorAll(".b");
+    for(var i = 0; i < sp.length; i++){
+      sp[i].textContent = v[i] || "";
+      sp[i].classList.toggle("on", v.length === i && v.length < 6);
+    }
+    return v;
+  }
+
+  function focarCodigo(){
+    var c = document.getElementById("saqCod");
+    if(!c || !c.classList.contains("on")) return;
+    var iv = document.getElementById("saqCodIn");
+    try { c.scrollIntoView({ block: "center" }); } catch(e) {}
+    try { iv.focus(); } catch(e) {}
+  }
+
+  function conferirCodigo(){
+    var v = pintarCodigo();
+    var er = document.getElementById("saqCodEr");
+    if(er) er.classList.remove("on");
+    if(v.length < 6) return;
+    if(v === cod){
+      esconderNotif();
+      setTimeout(function(){ ir("confirma"); }, 260);
+    } else {
+      var bx = document.getElementById("saqBx");
+      if(er) er.classList.add("on");
+      if(bx){ bx.classList.add("tremer"); setTimeout(function(){ bx.classList.remove("tremer"); }, 480); }
+      setTimeout(function(){
+        document.getElementById("saqCodIn").value = "";
+        pintarCodigo();
+        focarCodigo();
+      }, 620);
+    }
   }
 
   function notificar(forcar){
     var n = document.getElementById("saqNotif");
     if(!n) return;
+    var cc = document.getElementById("saqNotifCod");
+    if(cc) cc.textContent = cod;
+    var cb = document.getElementById("saqCod");
+    if(cb) cb.classList.add("on");
+    var mk = document.getElementById("saqMock");
+    if(mk) mk.classList.add("off");
+    pintarCodigo();
     n.classList.add("on");
     clearTimeout(tNotif);
-    tNotif = setTimeout(function(){ n.classList.remove("on"); }, 9000);
+    tNotif = setTimeout(function(){ n.classList.remove("on"); }, 12000);
   }
   function esconderNotif(){
     var n = document.getElementById("saqNotif");
