@@ -1766,14 +1766,19 @@ function renderTabs(){
   /* Comissao simulada = a taxa de cada entrada, vezes quantas entradas foram
      precisas. Uma entrada: 0,01 lote de BTCUSD que fecha com take de 0,25.
      Para 1.000: 4.000 entradas (100 % de lucro sobre o notional de cada uma).
-     Comissao BTCUSD na Exness Raw Spread: 2 USD por lote de cada lado, ou seja
-     4 USD por lote na entrada + saida -> 4.000 x 0,01 lote x 4 = 160 USD a cada
-     1.000. Fica igual em qualquer periodo: comissao = saque / 4, negativa.
-     (7 dias = 1.750, 30 = 7.500, 90 = 22.500, 365 = 91.250.) */
-  var COMM_POR_DOLAR=4;
-  var commPer=-Math.round(wdtot/COMM_POR_DOLAR*100)/100;
+     Conta Zero da Exness (spread zero a maior parte do tempo e comissao maior):
+     BTCUSD a 4,375 USD por lote de cada lado, 8,75 por lote na entrada + saida.
+     Cada entrada custa 0,01 x 8,75 = 0,0875 e cada entrada deixa 0,25 de take,
+     entao entradas = saque / 0,25 -> 4.000 x 0,0875 = 350 USD a cada 1.000
+     (a Zero custa o dobro da Raw Spread: 350 por mil contra 160). Fica igual em
+     qualquer periodo: comissao = -saque x 0,35, negativa. (7 dias = 2.450,
+     30 = 10.500, 90 = 31.500, 365 = 127.750.) Entrada custa 0,0875, que nao e
+     redondo: o total e arredondado no fim. */
+  var COMM_POR_LOTE=8.75, COMM_LOTE=0.01, TAKE=0.25;
+  function commDe(w){ return -Math.round(w/TAKE*(COMM_LOTE*COMM_POR_LOTE)*100)/100; }
+  var commPer=commDe(wdtot);
   /* A comissao e taxa paga: entra sempre negativa. Today sem saque no app = 0. */
-  if(cortes.length){ commPer=-Math.round(wdParte(cortes[0].a,cortes[0].b)/COMM_POR_DOLAR*100)/100; }
+  if(cortes.length){ commPer=commDe(wdParte(cortes[0].a,cortes[0].b)); }
   var h="";
   h+='<div class="hdr" style="height:58px;padding-top:4px">';
   h+='<button class="ico" data-drawer data-i="menu"></button>';
