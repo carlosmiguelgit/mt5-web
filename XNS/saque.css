@@ -120,7 +120,7 @@
 .scod .hd{font-size:14px;line-height:19px;font-weight:700;margin-bottom:5px}
 .scod .tx{font-size:13px;line-height:18px;color:#8a8f95;margin-bottom:12px}
 .sbx{position:relative;display:flex;gap:8px}
-.sbx .b{flex:1 1 0;height:52px;border:1px solid #e3e5e9;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;color:#141414}
+.sbx .b{flex:1 1 0;height:50px;border:1px solid #e3e5e9;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;color:#141414}
 .sbx .b.on{border-color:#141414;box-shadow:0 0 0 1px #141414 inset}
 .sbx .in{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px;color:transparent;caret-color:transparent;background:transparent}
 .scod .er{display:none;font-size:12.5px;line-height:17px;color:#d64545;margin-top:8px}
@@ -130,10 +130,10 @@
 @keyframes trem{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .sbx.tremer{animation:trem .45s}
 #saqNotif .tx .cd{display:inline;font-size:12.5px;line-height:17px;font-weight:700;letter-spacing:1.4px;color:#fff}
-.smsg{display:flex;gap:10px;margin-bottom:14px}
-.smsg .ic{flex:0 0 22px;width:22px;height:22px;color:#141414;margin-top:1px}
-.smsg .ic svg{width:22px;height:22px}
+.smsg{display:flex;gap:10px;margin-bottom:12px}
+.smsg .sic{flex:0 0 22px;width:22px;height:22px;color:#141414;margin-top:1px;display:block}
+.smsg .sic svg{width:22px;height:22px;display:block}
 .smsg .l1{font-size:13.5px;line-height:19px;color:#141414}
 .smsg .l2{font-size:13.5px;line-height:19px;font-weight:700;color:#141414}
-.cd2{display:block;margin-top:12px;padding:0;border:0;background:transparent;font:inherit;font-size:13px;line-height:18px;color:#8a8f95;text-align:left}
+.cd2{display:block;margin-top:10px;padding:0;border:0;background:transparent;font:inherit;font-size:13px;line-height:18px;color:#8a8f95;text-align:left}
 .cd2.on{color:#2f6be6}

@@ -135,7 +135,7 @@
       + '<div class="smock" id="saqMock"><div class="notch"></div><div class="lk">' + cadeado() + '</div>'
       + '<div class="tt">Confirm your withdrawal</div><div class="bt">Confirm</div></div>'
       + '<div class="scod" id="saqCod">'
-      + '<div class="smsg"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.6h16v10.2H9.4L4 20V5.6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
+      + '<div class="smsg"><span class="sic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.6h16v10.2H9.4L4 20V5.6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
       + '<path d="M8 9.3h8M8 12.1h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>'
       + '<div class="tx"><div class="l1">Enter the code you received to:</div><div class="l2" id="saqFone"></div></div></div>'
       + '<div class="sbx" id="saqBx"><span class="b"></span><span class="b"></span><span class="b"></span><span class="b"></span><span class="b"></span><span class="b"></span>'
