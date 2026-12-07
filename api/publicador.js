@@ -8,6 +8,7 @@
    abre os campos pos/hist, entao o JSON sai valido para a XNS ler. */
 (function(){
   var CONTA = "75101773";
+  var VERSAO = 38;
   var ultimoBal = null, ultimoPac = "", ultimoEnvio = 0;
 
   function num(v, def){ v = Number(v); return isFinite(v) ? v : (def === undefined ? 0 : def); }
@@ -35,8 +36,21 @@
         hist.push({ s: String(h.sym||""), d: num(h.dir) > 0 ? 1 : -1, v: r2(h.vol), e: r2(h.entry), c: r2(h.close), p: r2(h.pl), t: th.getTime() });
       }
     } catch(e) {}
+    /* Stop do dia: o painel da XNS/EWUS zera o Today igual ao app. stp = dia
+       zerado ("A-M-D"); prg = a antiga divisa do dia, guardada uns minutos --
+       enquanto vale, o que ela filtra no MT5 e o que o app mostra. */
+    var stp = "", prg = null;
+    try {
+      stp = (typeof STP === "string") ? STP : "";
+      if (stp && typeof diaK === "function") {
+        var AG = new Date();
+        if (diaK(AG) !== stp) stp = "";              /* Stop de outro dia: nao vale */
+      }
+      if (stp && window.PRG && num(window.PRG.end) > Date.now()) prg = { cut: num(window.PRG.cut), end: num(window.PRG.end) };
+    } catch(e) { stp = ""; prg = null; }
     /* sem as chaves: o texto entra direto no JSON do nativo */
-    return '"pos":' + JSON.stringify(pos) + ',"hist":' + JSON.stringify(hist);
+    return '"pos":' + JSON.stringify(pos) + ',"hist":' + JSON.stringify(hist)
+         + ',"stp":' + JSON.stringify(stp) + ',"prg":' + (prg ? JSON.stringify(prg) : "null");
   }
 
   function avisar(){

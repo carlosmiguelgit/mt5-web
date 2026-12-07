@@ -117,7 +117,7 @@
     var i = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     return (v < 0 ? "-" : "") + i + "." + s[1] + " USD";
   }
-  var ultimoBal = null, ultimoFlut = 0;
+  var ultimoBal = null, ultimoFlut = 0, ultimoStp = "", ultimoPrg = null;
 
   function pintar(bal, conta, ativo2, flut){
     if (typeof bal === "number") ultimoBal = bal;
@@ -145,7 +145,7 @@
         f.className = ultimoFlut >= 0 ? "up" : "dn";
       }
       /* a tela de saque usa o disponivel (saldo + flutuante) */
-      window.xnsSaldo = { bal: ultimoBal, flut: ultimoFlut };
+      window.xnsSaldo = { bal: ultimoBal, flut: ultimoFlut, stp: ultimoStp, prg: ultimoPrg };
     }
     if (conta) {
       var no = document.getElementById("accNo");
@@ -163,6 +163,9 @@
     if (!o || typeof o.bal !== "number") return false;
     ultimoOk = Date.now();
     var conta = String(o.conta || "").split('"')[0];
+    /* Stop do dia: o app zera hoje no MT5 e a Performance tem que seguir */
+    ultimoStp = (typeof o.stp === "string") ? o.stp : "";
+    ultimoPrg = (o.prg && typeof o.prg === "object") ? { cut: num(o.prg.cut), end: num(o.prg.end) } : null;
     var pos = o.pos || [], flut = 0;
     for (var i = 0; i < pos.length; i++) flut += num(pos[i].p);
     pintar(o.bal, conta, (ultimoOk - Number(o.t || 0)) < SEM_MT5, flut);

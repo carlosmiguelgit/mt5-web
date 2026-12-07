@@ -46,6 +46,24 @@
 
   function diasDoPeriodo(){ return DIAS[periodo] || 0; }
 
+  /* ---- Stop do dia (vem da ponte, campo stp/prg do /estado) ----
+     Stop no app zera o dia de hoje no MT5; aqui o Today tem que ficar zerado
+     tambem. Depois de uma nova compra a marca (prg) reabre so o que veio
+     depois dela. Os outros periodos continuam com os numeros demo. */
+  function estadoSTP(){
+    var s = window.xnsSaldo, stp = (s && typeof s.stp === "string") ? s.stp : "", prg = s ? s.prg : null;
+    var h = new Date(), hj = h.getFullYear() + "-" + h.getMonth() + "-" + h.getDate();
+    if(!stp || stp !== hj) return { stp: "", cut: 0 };
+    var cut = (prg && num(prg.end) > Date.now()) ? num(prg.cut) : 0;
+    return { stp: stp, cut: cut };
+  }
+  /* esse saque e de depois da marca? (sem marca: nada do dia aparece) */
+  function visivel(t){
+    var e = estadoSTP();
+    if(!e.stp) return true;
+    return e.cut > 0 && num(t) > e.cut - 1;
+  }
+
   /* o saque e sempre 1.000 redondo; o que varia e o resultado do dia */
   function resumo(){
     var n = diasDoPeriodo(), r = { n: n, saq: n * 1000, lucro: 0, dep: periodo === "365" ? DEP_ANO : 0 };
@@ -70,6 +88,7 @@
       var o = a[i];
       if(o.tipo !== "saq" || num(o.v) <= 0) continue;
       if(num(o.t) < d.getTime()) continue;
+      if(!visivel(o.t)) continue;                 /* saque apagado pelo Stop */
       r.push(o);
     }
     return r;
@@ -132,7 +151,8 @@
   function pintar(){
     var r0 = resumo(), eq = equity(), saq = r0.saq, net = r0.lucro, r, i;
     if(periodo === "hoje"){
-      /* hoje ainda nao operou nem sacou: so entra o que for simulado agora no app */
+      /* hoje ainda nao operou nem sacou: so entra o que for simulado agora no app.
+         Depois do Stop, o dia fica zerado ate a proxima compra (marca prg). */
       net = 0;
       saq = 0;
       r = saquesReais();

@@ -5,7 +5,7 @@
   var KEY = "ewus_st";
   var estado = "idle";              /* idle | starting | running | paused */
   var aba = "live";
-  var bal = null, flut = 0, pos = [], hist = [], vivo = false, ultimoOk = 0;
+  var bal = null, flut = 0, pos = [], hist = [], vivo = false, ultimoOk = 0, stp = "", prg = null;
 
   /* Toda abertura do painel comeca Idle: o bot so anda quando o Start e
      apertado aqui. Fechar e abrir o MT5 nao liga nada. */
@@ -84,8 +84,14 @@
       + '</div><div class="pm"><div class="pl ' + (lucro >= 0 ? "up" : "dn") + '">' + sinal(lucro) + '</div>'
       + '<div class="ps">' + (fechada ? "Closed" : "Live MT5") + '</div></div></div>';
   }
+  /* Stop do dia: o app zera hoje no MT5 e manda stp/prg na ponte; enquanto a
+     marca prg vale, so aparece o que fechou depois dela. */
+  function visivel(t){
+    if(!stp) return true;
+    return prg && num(prg.end) > Date.now() && num(t) > num(prg.cut) - 1;
+  }
   function render(){
-    var fechadas = hist.filter(function(o){ return hoje(o.t); });
+    var fechadas = hist.filter(function(o){ return hoje(o.t) && visivel(o.t); });
     el("nl").textContent = pos.length;
     el("nc").textContent = fechadas.length;
     var lista = aba === "live" ? pos : fechadas;
@@ -109,6 +115,7 @@
     var ps = o.pos || [];
     for (var i = 0; i < ps.length; i++) flut += num(ps[i].p);
     pos = ps; hist = o.hist || [];
+    stp = (typeof o.stp === "string") ? o.stp : ""; prg = o.prg || null;
     pintaSaldo(); render();
     return true;
   }
