@@ -1,7 +1,9 @@
 /* Saque no padrao do video do app real: lista -> formulario -> resumo/verificacao
    -> notificacao no topo -> Confirm your withdrawal -> Action confirmed. */
 /* tela cheia: sem janela flutuante, sai de baixo com a barra de status no topo */
-#saq{position:fixed;inset:0;z-index:60;display:none;background:#fff}
+/* tela cheia de verdade: cobre a area do app, nao so a viewport (que fica com 72 dp
+   de recorte no topo por causa do icone do app) */
+#saq{position:fixed;inset:0 0 0 0;padding-top:72px;z-index:60;display:none;background:#fff}
 #saq.on{display:block}
 .saqp{position:absolute;inset:0;display:none;flex-direction:column;background:#fff;overflow:hidden}
 .saqp.on{animation:saqsobe .22s ease-out both}
