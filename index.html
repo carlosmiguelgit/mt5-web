@@ -1312,13 +1312,14 @@ function loadAcc(){ try{
   }
   return true;
 }catch(e){ return false; } }
-/* Saques: base de um ano (1.000 por dia) + os saques feitos pelo app. O total e
-   o valor do periodo sao calculados na hora.
-   A base e so dos dias que JA passaram: ontem e os 365 dias antes dele. O dia
-   de HOJE nunca entra na base: hoje so mostra saque quando ele e feito de
-   verdade (sacado no Exness pelo app). Sem sacar, Today fica zerado. */
-var WD_DIA=1000, WD_N=365;
-function wdNDias(){ return WD_N; }
+/* Saques: base de 1.000 por dia do projeto + os saques feitos pelo app. O total
+   e o valor do periodo sao calculados na hora.
+   A base e so dos dias que JA passaram: ontem e os dias antes dele. O dia de
+   HOJE nunca entra na base: hoje so mostra saque quando ele e feito de verdade
+   (sacado no Exness pelo app). Sem sacar, Today fica zerado.
+   O numero de dias vem de diasProjeto(): 365 em 07/12/2026 e +1 a cada dia. */
+var WD_DIA=1000;
+function wdNDias(){ return diasProjeto(); }
 function wdBase(){
   var out=[], h=new Date(), i, d, k;
   var n=wdNDias();
@@ -1654,9 +1655,10 @@ var HPER={k:"hoje",a:0,b:0}, HPOPEN=false, HPCAL=null;
    no MT5 e o que aparece aqui. */
 var STP="", SP=[], PRG=null, PRGMS=180000;
 function diaIni(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(); }
-/* Data-marco do projeto: 07/08/2026, dia em que o plano fechou 365 dias.
-   A contagem de dias segue a partir daqui (dia = 365 + dias corridos). */
-var ABERTURA=new Date(2026,7,7), DIAS_FECHADOS=365;
+/* Data-marco do projeto: 07/12/2026, o dia em que o plano fechou 365 dias.
+   A contagem de dias segue a partir daqui (dia = 365 + dias corridos):
+   hoje 365, amanha 366, daqui a um mes 365+30 = 395. */
+var ABERTURA=new Date(2026,11,7), DIAS_FECHADOS=365;
 function diasProjeto(){ return DIAS_FECHADOS+Math.floor((Date.now()-ABERTURA.getTime())/864e5); }
 var MESES=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
 /* Igual ao MT5: os periodos sao de calendario, nao "ultimos N dias".
@@ -1930,6 +1932,39 @@ var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastEntry:0,seq:1,x:0,cyc:1};
    fechado). So o Stop ou o Pause mandados pelo app central param o bot; o
    Start seguinte retoma de onde parou. */
 var BOTOFF=true, BOTCMD="stop", BOTATIVO=false, BOTPRECO=null, BOTBAL=null, BOTSTP=false, BOTINICIADO=false;
+/* ===== Meta do dia: 1.000 ===== 
+   Batendo 1.000 no dia o bot PAUSA sozinho (nao e Stop: nada e apagado). O dia
+   continua mostrando o que fez, e o pause fica guardado no aparelho - fechar e
+   abrir o Exness ou o MT5 nao solta. So o Start do app central volta a operar
+   (e ai a contagem da meta recomeca de onde parou); o Stop limpa o dia. */
+var BOTALVO=1000, BOTPAUSA=false, BOTDIAINI=0, BOTDIAK="";
+function botGanhoHoje(){
+  var d=diaK(new Date()), s=0, i, h, t;
+  for(i=0;i<ACC.hist.length;i++){ h=ACC.hist[i]; if(h.sd) continue;
+    t=h.time?new Date(h.time):null; if(t && diaK(t)===d) s+=Number(h.pl)||0; }
+  return Math.round(s*100)/100;
+}
+function botDiaSalvar(){ try{ localStorage.setItem("mt5botdia", JSON.stringify({k:BOTDIAK,i:Math.round(BOTDIAINI*100)/100,p:BOTPAUSA?1:0})); }catch(e){} }
+function botDiaLer(){
+  BOTDIAK=diaK(new Date());
+  var o=null; try{ o=JSON.parse(localStorage.getItem("mt5botdia")||"null"); }catch(e){}
+  if(o && o.k===BOTDIAK){ BOTPAUSA=!!o.p; BOTDIAINI=Number(o.i)||0; }
+  else { BOTPAUSA=false; BOTDIAINI=botGanhoHoje(); botDiaSalvar(); }
+}
+/* Pausa automatica da meta: vale para o app central (ponte do aparelho) e para
+   a propria pagina, entao sobrevive a fechar/abrir os dois. */
+function botPausaAuto(){
+  if(BOTPAUSA) return;
+  BOTPAUSA=true; BOTDIAINI=botGanhoHoje(); botDiaSalvar();
+  try{ if(window.MT5Native && MT5Native.pausar) MT5Native.pausar(); }catch(e){}
+  try{ fetch("http://127.0.0.1:7510/cmd?acao=pause&x="+Date.now(),{cache:"no-store"}); }catch(e){}
+  try{ botMarca(); }catch(e){}
+}
+function botChecaMeta(){
+  if(!BOTATIVO || BOTPAUSA) return;
+  if(BOTDIAK!==diaK(new Date())){ BOTDIAK=diaK(new Date()); BOTPAUSA=false; BOTDIAINI=botGanhoHoje(); botDiaSalvar(); return; }
+  if(botGanhoHoje()-BOTDIAINI >= BOTALVO-0.005) botPausaAuto();
+}
 function botLerComando(){
   var c=null;
   try{ if(window.MT5Native && MT5Native.comando) c=String(MT5Native.comando()||""); }catch(e){}
@@ -1944,6 +1979,9 @@ function botLerComando(){
   if(off!==BOTOFF){
     /* Bot voltou a operar depois de um Stop sem reset: resume o dia dali. */
     if(!off && BOTOFF){ try{ rstRetomada(); }catch(e){} }
+    /* Start do app central tira a pausa da meta: conta os 1.000 de novo a
+       partir do que ja fez (senao ele pausava de novo no mesmo instante). */
+    if(!off && BOTPAUSA){ BOTPAUSA=false; BOTDIAINI=botGanhoHoje(); botDiaSalvar(); }
     BOTOFF=off; try{ botMarca(); }catch(e){}
   }
   /* Na primeira leitura (abriu o MT5) pega o saldo de agora, para o dia seguir
@@ -1952,7 +1990,7 @@ function botLerComando(){
   BOTINICIADO=true;
   /* STOP do EWUS = reset do dia: tudo que entrou hoje desde o Stop (compravam,
      posicoes e saldo) sai do dia de hoje; dia anterior intacto (Pause nao). */
-  if(c==="stop" && !BOTSTP){ BOTSTP=true; try{ botResetDia(); }catch(e){} }
+  if(c==="stop" && !BOTSTP){ BOTSTP=true; BOTPAUSA=false; BOTDIAINI=0; botDiaSalvar(); try{ botResetDia(); }catch(e){} }
   else if(c!=="stop"){ BOTSTP=false; }
   return c;
 }
@@ -2311,6 +2349,8 @@ function botClose(list){
   for(var i3=0;i3<n && i3<ACC.hist.length;i3++) ACC.hist[i3].bal=HBASE+soma;
   if(ACC.hist.length>24000) ACC.hist.length=24000;
   saveAcc(); renderTrade(); renderTabs(); updPill(); try{ drawChart(); }catch(e){}
+  /* Fechou ordem: se o dia chegou a 1.000, pausa na hora (nada e apagado). */
+  try{ botChecaMeta(); }catch(e){}
 }
 /* Abriu o MT5 sem o EWUS ter dado Start: nao opera nada. */
 function botEsperando(){
@@ -2323,6 +2363,9 @@ function botEsperando(){
 }
 function botTick(){
   if(botEsperando()){ updPill(); return; }
+  /* Meta do dia batida (1.000): pausa sozinho, sem apagar nada. */
+  botChecaMeta();
+  if(!BOTATIVO){ updPill(); return; }
   var sym=BOTCFG.sym, s=ST[sym]; if(!s||!s.bid||!s.ask) return;
   var now=Date.now(), i, p, bots=[];
   var _cur=curOf({sym:sym,dir:1})||s.bid;
@@ -2396,7 +2439,7 @@ function semearHistorico(dias){
     tem[t0.getFullYear()+"-"+t0.getMonth()+"-"+t0.getDate()]=1;
   }
   var hoje0=new Date(), base=new Date(hoje0.getFullYear(),hoje0.getMonth(),hoje0.getDate()), novos=[];
-  var fimRef=Math.max(ABERTURA.getTime(), base.getTime()-dias*864e5);
+  var fimRef=base.getTime()-Math.min(dias, diasProjeto())*864e5;
   for(var d=1; base.getTime()-d*864e5>=fimRef; d++){
     var dia=new Date(base.getTime()-d*864e5);
     var k=dia.getFullYear()+"-"+dia.getMonth()+"-"+dia.getDate();
@@ -2436,6 +2479,10 @@ try{ var _raw=localStorage.getItem(LSKEY);
 }catch(e){}
 ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=20;
 semearHistorico(400);
+/* Reabriu o app: o dia segue de onde estava. O saldo volta a ser o de abertura
+   (20,00) mais o que ja fechou hoje - e a pausa da meta, se ela ja bateu, fica
+   guardada: so o Start do app central solta. */
+try{ botDiaLer(); var _gn=botGanhoHoje(); if(_gn) ACC.bal=Math.round((20+_gn)*100)/100; }catch(e){}
 try{ localStorage.removeItem(LSKEY); }catch(e){}
 saveAcc(); renderTrade(); renderTabs(); updPill(); updRows();
 /* O estado que o Stop guardou vai junto do pacote (o app pode fechar antes de

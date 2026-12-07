@@ -4,6 +4,7 @@
   var URL = "http://127.0.0.1:7510/estado";
   var KEY = "ewus_st";
   var estado = "idle";              /* idle | starting | running | paused */
+  var cmdMt5 = "";                   /* ultimo comando visto na ponte do MT5 */
   var aba = "live";
   var bal = null, flut = 0, pos = [], hist = [], vivo = false, ultimoOk = 0, stp = "", prg = null;
 
@@ -52,6 +53,8 @@
     try { fetch("http://127.0.0.1:7510/cmd?acao=" + acao + "&x=" + Date.now(), { cache: "no-store" }); } catch(e){}
   }
   function sincroniza(){
+    /* Meta batida no MT5: nao reenvia start por cima da pausa. */
+    if (estado === "running" && cmdMt5 === "pause") { estado = "paused"; salvar(); pintaEstado(); return; }
     manda(estado === "running" ? "start" : estado === "paused" ? "pause" : "stop");
   }
   setInterval(function(){ if (!document.hidden) sincroniza(); }, 6000);
@@ -116,6 +119,10 @@
     for (var i = 0; i < ps.length; i++) flut += num(ps[i].p);
     pos = ps; hist = o.hist || [];
     stp = (typeof o.stp === "string") ? o.stp : ""; prg = o.prg || null;
+    /* O MT5 pausa sozinho quando o dia bate a meta de 1.000: adota a pausa
+       aqui tambem, senao o start periodico reabria o bot no mesmo instante. */
+    cmdMt5 = (typeof o.cmd === "string") ? o.cmd : "";
+    if (cmdMt5 === "pause" && estado === "running") { estado = "paused"; salvar(); pintaEstado(); }
     pintaSaldo(); render();
     return true;
   }
