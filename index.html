@@ -1971,7 +1971,9 @@ function botLerComando(){
   /* Sem leitura agora (ponte do aparelho nao respondeu): continua com o
      estado que ja estava, nunca inventa parada. */
   if(c===null || c==="") c=BOTCMD||"run";
-  if(c!=="run" && c!=="stop" && c!=="pause") c="run";
+  /* "hold" = o app central (EWUS) nao esta aberto: o MT5 fica parado sem
+     zerar nada - so o Start do EWUS solta. */
+  if(c!=="run" && c!=="stop" && c!=="pause" && c!=="hold") c="run";
   try{ rstDia(); }catch(e){}           /* virou o dia: o Stop de ontem nao vale */
   BOTCMD=c;
   var off=(c!=="run");
@@ -2484,10 +2486,18 @@ try{ var _raw=localStorage.getItem(LSKEY);
 }catch(e){}
 ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=20;
 semearHistorico(400);
-/* Reabriu o app: o dia segue de onde estava. O saldo volta a ser o de abertura
-   (20,00) mais o que ja fechou hoje - e a pausa da meta, se ela ja bateu, fica
-   guardada: so o Start do app central solta. */
-try{ botDiaLer(); var _gn=botGanhoHoje(); if(_gn) ACC.bal=Math.round((20+_gn)*100)/100; }catch(e){}
+/* Reabriu o app: o dia segue de onde estava. O saldo iguala o que o EWUS e a
+   XNS estao mostrando (a ponte guarda o ultimo valor publicado); se o MT5 nao
+   tem esse valor, cai no de abertura (20,00) mais o que ja fechou hoje. A
+   pausa da meta, se ela ja bateu, fica guardada: so o Start do app central solta. */
+try{
+  botDiaLer();
+  var _xg=0, _xd="";
+  if(window.MT5Native && MT5Native.saldoGuardado) _xg=parseFloat(MT5Native.saldoGuardado())||0;
+  if(window.MT5Native && MT5Native.diaGuardado) _xd=String(MT5Native.diaGuardado()||"");
+  if(_xg>0 && _xd===diaK(new Date())){ ACC.bal=Math.round(_xg*100)/100; }
+  else { var _gn=botGanhoHoje(); if(_gn) ACC.bal=Math.round((20+_gn)*100)/100; }
+}catch(e){}
 try{ localStorage.removeItem(LSKEY); }catch(e){}
 saveAcc(); renderTrade(); renderTabs(); updPill(); updRows();
 /* O estado que o Stop guardou vai junto do pacote (o app pode fechar antes de

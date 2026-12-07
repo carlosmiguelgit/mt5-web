@@ -53,11 +53,16 @@
     try { fetch("http://127.0.0.1:7510/cmd?acao=" + acao + "&x=" + Date.now(), { cache: "no-store" }); } catch(e){}
   }
   function sincroniza(){
+    /* Idle nao manda nada: abrir o painel nao zera nem liga o MetaTrader. */
+    if (estado === "idle" || estado === "starting") return;
     /* Meta batida no MT5: nao reenvia start por cima da pausa. */
     if (estado === "running" && cmdMt5 === "pause") { estado = "paused"; salvar(); pintaEstado(); return; }
-    manda(estado === "running" ? "start" : estado === "paused" ? "pause" : "stop");
+    manda(estado === "running" ? "start" : "pause");
   }
   setInterval(function(){ if (!document.hidden) sincroniza(); }, 6000);
+  /* Abriu o painel: o bot fica PARADO ate o Start daqui (pausa, sem zerar
+     nada). O Start e o unico jeito de o MetaTrader comecar a operar. */
+  setTimeout(function(){ if (estado === "idle") manda("pause"); }, 1500);
 
   /* ---- saldo ---- */
   function pintaSaldo(){
