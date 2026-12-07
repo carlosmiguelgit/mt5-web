@@ -22,10 +22,10 @@
     for(var i = 0; i < PERIODOS.length; i++) if(PERIODOS[i].id === id) return PERIODOS[i];
     return PERIODOS[0];
   }
-  /* 1004,12 (virgula decimal, sem separador de milhar) */
+  /* 1 352.35 (espaco no milhar, ponto nos centavos) */
   function milhar(v){
     var s = Math.abs(num(v)).toFixed(2).split(".");
-    return s[0] + "," + s[1];
+    return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "." + s[1];
   }
   function usd(v){ return milhar(v) + " USD"; }
 
