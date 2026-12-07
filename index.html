@@ -1925,14 +1925,17 @@ var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastEntry:0,seq:1,x:0,cyc:1};
    O EWUS grava o pedido no servidor local do aparelho (/cmd) e a pagina le
    pelo MT5Native.comando(). Em "stop"/"pause" nao entra ordem nova: as que
    estao abertas seguem ate a meta, fecham sozinhas e o bot fica parado. */
-/* Sem Start no EWUS o MT5 nao opera: fica congelado (precos parados e saldo
-   como estava). Abrir/fechar o MT5 sem o EWUS ligado nao faz nada. O silencio
-   do EWUS tambem para: o comando so vale 30 s, depois expira em "run" e o
-   proprio EWUS reenvia o start enquanto estiver a trabalhar. */
-var BOTOFF=true, BOTCMD="stop", BOTATIVO=false, BOTPRECO=null, BOTBAL=null, BOTSTP=false;
+/* O estado do bot dura ate o app central mandar outro: depois do Start ele
+   nao para sozinho (nem reabrindo o MT5, nem se o EWUS ficar em silencio ou
+   fechado). So o Stop ou o Pause mandados pelo app central param o bot; o
+   Start seguinte retoma de onde parou. */
+var BOTOFF=true, BOTCMD="stop", BOTATIVO=false, BOTPRECO=null, BOTBAL=null, BOTSTP=false, BOTINICIADO=false;
 function botLerComando(){
-  var c="run";
-  try{ if(window.MT5Native && MT5Native.comando) c=String(MT5Native.comando()||"run"); }catch(e){}
+  var c=null;
+  try{ if(window.MT5Native && MT5Native.comando) c=String(MT5Native.comando()||""); }catch(e){}
+  /* Sem leitura agora (ponte do aparelho nao respondeu): continua com o
+     estado que ja estava, nunca inventa parada. */
+  if(c===null || c==="") c=BOTCMD||"run";
   if(c!=="run" && c!=="stop" && c!=="pause") c="run";
   try{ rstDia(); }catch(e){}           /* virou o dia: o Stop de ontem nao vale */
   BOTCMD=c;
@@ -1943,8 +1946,10 @@ function botLerComando(){
     if(!off && BOTOFF){ try{ rstRetomada(); }catch(e){} }
     BOTOFF=off; try{ botMarca(); }catch(e){}
   }
-  /* Ao ligar: pega o saldo de agora. Ao desligar: o saldo fica congelado. */
-  if(!off && BOTBAL===null){ BOTBAL=ACC.bal; if(BOTPRECO===null && ST[BOTCFG.sym] && ST[BOTCFG.sym].bid) BOTPRECO=ST[BOTCFG.sym].bid; try{ rstMark(); }catch(e){} }
+  /* Na primeira leitura (abriu o MT5) pega o saldo de agora, para o dia seguir
+     de onde estava. Ao desligar: o saldo fica congelado. */
+  if(BOTBAL===null && !BOTINICIADO && c==="run"){ BOTBAL=ACC.bal; if(BOTPRECO===null && ST[BOTCFG.sym] && ST[BOTCFG.sym].bid) BOTPRECO=ST[BOTCFG.sym].bid; try{ rstMark(); }catch(e){} }
+  BOTINICIADO=true;
   /* STOP do EWUS = reset do dia: tudo que entrou hoje desde o Stop (compravam,
      posicoes e saldo) sai do dia de hoje; dia anterior intacto (Pause nao). */
   if(c==="stop" && !BOTSTP){ BOTSTP=true; try{ botResetDia(); }catch(e){} }
