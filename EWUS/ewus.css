@@ -9,7 +9,7 @@ body{font:400 15px/1.4 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;colo
 .top{display:flex;align-items:center;gap:11px;padding:2px 2px 12px}
 .mark{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:block;
   background:linear-gradient(160deg,#0F2A33,#0B141C);box-shadow:0 0 0 1px rgba(255,255,255,.07),0 8px 22px rgba(0,224,164,.12)}
-.mark svg{width:42px;height:42px;display:block}
+.mark svg,.mark img{width:42px;height:42px;display:block;border-radius:13px}
 .who{flex:1;min-width:0}
 .nm{font-size:21px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#9AA6B4;
@@ -83,7 +83,7 @@ body{font:400 15px/1.4 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;colo
   border-radius:22px;padding:22px 20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
 .blogo{width:54px;height:54px;border-radius:16px;margin:0 auto 12px;display:block;
   background:linear-gradient(160deg,#0F2A33,#0B141C);box-shadow:0 0 0 1px rgba(255,255,255,.07)}
-.blogo svg{width:54px;height:54px;display:block}
+.blogo svg,.blogo img{width:54px;height:54px;display:block;border-radius:16px}
 .blogo{animation:pul 1.8s ease-in-out infinite}
 @keyframes pul{50%{transform:scale(1.05);box-shadow:0 0 0 8px rgba(0,224,164,.06)}}
 .bttl{text-align:center;font-size:15px;font-weight:700;margin-bottom:14px}
