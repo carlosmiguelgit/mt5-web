@@ -46,9 +46,10 @@
 
   /* ---- saldo ---- */
   function pintaSaldo(){
-    var b = el("bal");
-    if (bal === null) { b.textContent = "0.00 USD"; b.className = "bv dim"; }
-    else { b.textContent = usd(bal) + " USD"; b.className = "bv"; }
+    var b = el("bal"), txt = (bal === null ? "0.00" : usd(bal)) + " USD";
+    b.textContent = txt;
+    b.className = "bv" + (bal === null ? " dim" : "");
+    b.style.fontSize = (txt.length > 13 ? 20 : txt.length > 11 ? 24 : 28) + "px";
     var f = el("flt"), q = el("eq");
     if (bal === null) {
       f.textContent = "\u2014"; q.textContent = "\u2014"; f.className = ""; q.className = "";

@@ -22,7 +22,7 @@
         var pl = 0;
         try { pl = (typeof dispPL === "function") ? dispPL(p) : posPL(p); } catch(e) { pl = 0; }
         var cur = 0;
-        try { cur = curOf(p); } catch(e) { cur = p.entry; }
+        try { cur = (typeof curShow === "function") ? curShow(p) : curOf(p); } catch(e) { cur = p.entry; }
         pos.push({ s: String(p.sym||""), d: num(p.dir) > 0 ? 1 : -1, v: r2(p.vol), e: r2(p.entry), c: r2(cur), p: r2(pl), t: p.time ? new Date(p.time).getTime() : 0 });
       }
       var H = (window.ACC && ACC.hist) || [];
