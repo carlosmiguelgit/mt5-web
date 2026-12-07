@@ -102,11 +102,11 @@
     } else {
       for(i = 0; i < d.saqN; i++){
         var t = new Date(agora - i * DIA);
-        t.setHours(9 + ((i * 3) % 10), (i * 17) % 60, (i * 29) % 60, 0);
+        t.setHours(9 + ((i * 3) % 9), (i * 17 + 41) % 60, (i * 29 + 13) % 60, 0);
         h += linha(t.getTime(), false, 1000);
       }
       if(d.dep > 0){
-        var td = new Date(agora - 366 * DIA);
+        var td = new Date(agora - 365 * DIA);
         td.setHours(10, 42, 11, 0);
         h += linha(td.getTime(), true, d.dep);
       }
