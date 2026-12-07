@@ -1670,10 +1670,15 @@ var MESES=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SE
 function seg0(d){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); var w=(x.getDay()+6)%7; x.setDate(x.getDate()-w); return x.getTime(); }
 function rangeOf(k){
   var now=new Date(), b=now.getTime(), a=b, d;
-  if(k==="hoje") a=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  /* Today sem Stop = nada ainda: o dia corrente so mostra saque depois que o
+     Stop zera (o dia ainda nao sacou). Com Stop, e o dia inteiro. */
+  if(k==="hoje"){ a=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(); if(!STP) return [a,a]; }
   else if(k==="1w"){ var ini=seg0(now); a=ini-7*864e5; b=ini; }
-  else if(k==="1m"){ a=new Date(now.getFullYear(),now.getMonth()-1,1).getTime(); b=new Date(now.getFullYear(),now.getMonth(),1).getTime(); }
-  else if(k==="3m"){ a=new Date(now.getFullYear(),now.getMonth()-2,1).getTime(); b=now.getTime()+1; }
+  else if(k==="1m"){ a=new Date(now.getFullYear(),now.getMonth()-1,1).getTime(); b=new Date(now.getFullYear(),now.getMonth(),1).getTime()-1; }
+  /* Last 3 months = 90 dias: 7 dias = 7.000, 30 dias = 30.000, 90 dias = 90.000.
+     Termina no fim do dia de hoje, entao o dia corrente (que ainda nao sacou)
+     nao entra: ontem e os 89 dias antes dele. */
+  else if(k==="3m"){ var fimDia=new Date(now.getFullYear(),now.getMonth(),now.getDate()); a=fimDia.getTime()-90*864e5; b=fimDia.getTime()+1; }
   else if(k==="custom") return HPER.a?[HPER.a,HPER.b]:[0,b];
   else a=0;
   return [a,b];
