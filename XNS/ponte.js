@@ -122,6 +122,17 @@
   function pintar(bal, conta, ativo2, flut){
     if (typeof bal === "number") ultimoBal = bal;
     if (typeof flut === "number") ultimoFlut = flut;
+    if (ultimoBal === null) {
+      /* o MT5 ainda nao empurrou nada: o app abre com 20 USD de fabrica */
+      var demo = document.getElementById("acctBal");
+      if (demo) demo.textContent = usd(20);
+      var demoReal = document.getElementById("balReal");
+      if (demoReal) demoReal.textContent = usd(20);
+      var demoF = document.getElementById("balFloat");
+      if (demoF) { demoF.textContent = sinal(0); demoF.className = "up"; }
+      var sd = window.xnsSaldo;
+      if (!sd || sd.demo !== true) window.xnsSaldo = { bal: 20, flut: 0, demo: true };
+    }
     if (ultimoBal !== null) {
       /* numero grande = saldo + flutuante (equity), igual a foto */
       var el = document.getElementById("acctBal");
@@ -143,6 +154,7 @@
     var b = document.getElementById("acctBal");
     if (b) b.classList.toggle("frio", !ativo2);
     vivo = ativo2;
+    window.xnsPonte = { vivo: !!ativo2 };
     var card = document.getElementById("acctCard");
     if (card) card.classList.toggle("off", !ativo2);
   }

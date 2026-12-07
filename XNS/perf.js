@@ -29,26 +29,41 @@
   }
   function usd(v){ return milhar(v) + " USD"; }
 
-  /* numeros demo por periodo: 1 saque de 1.000 por dia e lucro de ~1.000 por dia.
-     O deposito de 20 aparece so no Last year (foi feito no ano passado). */
-  var DADOS = {
-    "hoje": { saqN: 0,   dep: 0,  net: 1004.12 },
-    "7":    { saqN: 7,   dep: 0,  net: 7046.83 },
-    "30":   { saqN: 30,  dep: 0,  net: 30128.55 },
-    "90":   { saqN: 90,  dep: 0,  net: 90384.21 },
-    "365":  { saqN: 365, dep: 20, net: 365946.37 }
-  };
+  /* Um saque por dia, nunca redondo: 1.000 e pouco, chegando perto de 2.000.
+     O lucro do dia tambem varia. O deposito de 20 aparece so no Last year. */
   var DIA = 86400000;
-  function dados(){ return DADOS[periodo] || DADOS.hoje; }
+  var DIAS = { "hoje": 0, "7": 7, "30": 30, "90": 90, "365": 365 };
+  var DIAS_PER = 365;
+  var DEP_ANO = 20;
+
+  /* sorteio sempre igual para o mesmo dia (nao muda a cada redesenho) */
+  function rnd(i, sal){
+    var x = Math.sin((i + 1) * 12.9898 + sal * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
+  function valorDia(i, sal){ return 1000 + Math.pow(rnd(i, sal), 2.1) * 1000; }
+  function saqueDia(i){ return valorDia(i, 1); }
+  function lucroDia(i){ return valorDia(i, 2); }
+
+  function diasDoPeriodo(){ return DIAS[periodo] || 0; }
+
+  /* soma do periodo: um saque e um lucro por dia, do dia de hoje para tras */
+  function resumo(){
+    var n = diasDoPeriodo(), r = { n: n, saq: 0, lucro: 0, dep: periodo === "365" ? DEP_ANO : 0 };
+    for(var i = 0; i < n; i++){
+      r.saq += saqueDia(i);
+      r.lucro += lucroDia(i);
+    }
+    return r;
+  }
 
   /* equity = o numero grande do MT5 (saldo + flutuante) */
+  /* saldo de fabrica: o app abre com 20 USD ate o MT5 empurrar o saldo real */
+  var SALDO_DEMO = 20;
   function equity(){
     var s = window.xnsSaldo;
-    if(s && typeof s.bal === "number") return s.bal + num(s.flut);
-    var el = document.getElementById("acctBal");
-    var t = el ? String(el.textContent) : "0";
-    t = t.replace(/[^0-9.]/g, "");
-    return num(t);
+    if(s && typeof s.bal === "number" && !s.demo) return s.bal + num(s.flut);
+    return SALDO_DEMO;
   }
 
   /* saques simulados hoje entram no Today; nos outros periodos valem os numeros demo */
@@ -98,36 +113,38 @@
   function lista(){
     var el = document.getElementById("pfLista");
     if(!el) return;
-    var d = dados(), h = "", agora = new Date().getTime(), i;
+    var r0 = resumo(), h = "", agora = new Date().getTime(), i;
     if(periodo === "hoje"){
       var r = saquesReais();
       r.sort(function(x, y){ return num(y.t) - num(x.t); });
       for(i = 0; i < r.length; i++) h += linha(num(r[i].t), false, num(r[i].v));
     } else {
-      for(i = 0; i < d.saqN; i++){
+      for(i = 0; i < r0.n; i++){
         var t = new Date(agora - i * DIA);
         t.setHours(9 + ((i * 3) % 9), (i * 17 + 41) % 60, (i * 29 + 13) % 60, 0);
-        h += linha(t.getTime(), false, 1000);
+        h += linha(t.getTime(), false, saqueDia(i));
       }
-      if(d.dep > 0){
+      if(r0.dep > 0){
         var td = new Date(agora - 365 * DIA);
         td.setHours(10, 42, 11, 0);
-        h += linha(td.getTime(), true, d.dep);
+        h += linha(td.getTime(), true, r0.dep);
       }
     }
     el.innerHTML = h;
   }
 
   function pintar(){
-    var d = dados(), eq = equity(), saq = d.saqN * 1000, r, i;
+    var r0 = resumo(), eq = equity(), saq = r0.saq, net = r0.lucro, r, i;
     if(periodo === "hoje"){
-      r = saquesReais();
+      /* hoje ainda nao operou nem sacou: so entra o que for simulado agora no app */
+      net = 0;
       saq = 0;
+      r = saquesReais();
       for(i = 0; i < r.length; i++) saq += num(r[i].v);
     }
-    texto("pfNet", (d.net >= 0 ? "+" : "-") + usd(Math.abs(d.net)), d.net >= 0 ? "up" : "dn");
+    texto("pfNet", (net >= 0 ? "+" : "-") + usd(Math.abs(net)), net >= 0 ? "up" : "dn");
     texto("pfEq", usd(eq), "");
-    texto("pfDep", "+" + usd(d.dep), "up");
+    texto("pfDep", "+" + usd(r0.dep), "up");
     texto("pfSaq", "-" + usd(saq), "dn");
     lista();
   }
