@@ -1327,7 +1327,7 @@ function wdBase(){
 function wdAll(){ return wdBase().concat(ACC.wds); }
 function wdSum(l){ var s=0, i; for(i=0;i<l.length;i++) s+=l[i].amt; return s; }
 function wdPeriodo(){
-  var r=perCortes(), c=diaIni(new Date()).getTime(), a, o=[], i, t, ini, fim;
+  var r=perCortes(), c=diaIni(new Date()), a, o=[], i, t, ini, fim;
   if(!r.length){
     a=wdAll(); ini=perRange()[0]; fim=perRange()[1];
     for(i=0;i<a.length;i++){ t=a[i].t; if(!ini||(t>=ini&&t<fim)) o.push(a[i]); }
