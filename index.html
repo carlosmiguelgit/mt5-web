@@ -798,6 +798,7 @@ function onBook(bin,d){
     if(s.pask && na!==s.pask) s.adir=na>s.pask?1:-1;
     s.pbid=nb; s.pask=na;
     s.bid=nb; s.ask=na; s.tk=Date.now();
+    try{ botPrecoCongelado(); }catch(e){}
     var T=window.TTICK||(window.TTICK={});
     var arr=T[SYMS[i].s]||(T[SYMS[i].s]=[]);
     if(arr[arr.length-1]!==nb){ arr.push(nb); if(arr.length>240) arr.shift(); }
@@ -916,6 +917,7 @@ function pollPrices(){
          s.last=p;
          if(!s.bid){ s.bid=p; s.ask=p; }
          s.tk=Date.now();
+         try{ botPrecoCongelado(); }catch(e){}
          paint(i);
        }
      });
@@ -1807,17 +1809,40 @@ var BOT={next:1,qdir:1,qleft:0,nextAt:0,wait:0,lastEntry:0,seq:1,x:0,cyc:1};
    O EWUS grava o pedido no servidor local do aparelho (/cmd) e a pagina le
    pelo MT5Native.comando(). Em "stop"/"pause" nao entra ordem nova: as que
    estao abertas seguem ate a meta, fecham sozinhas e o bot fica parado. */
-var BOTOFF=false, BOTCMD="run";
+/* Sem Start no EWUS o MT5 nao opera: fica congelado (precos parados e saldo
+   como estava). Abrir/fechar o MT5 sem o EWUS ligado nao faz nada. O silencio
+   do EWUS tambem para: o comando so vale 30 s, depois expira em "run" e o
+   proprio EWUS reenvia o start enquanto estiver a trabalhar. */
+var BOTOFF=true, BOTCMD="stop", BOTATIVO=false, BOTPRECO=null, BOTBAL=null;
 function botLerComando(){
   var c="run";
   try{ if(window.MT5Native && MT5Native.comando) c=String(MT5Native.comando()||"run"); }catch(e){}
   if(c!=="run" && c!=="stop" && c!=="pause") c="run";
   BOTCMD=c;
   var off=(c!=="run");
+  BOTATIVO=!off;
   if(off!==BOTOFF){ BOTOFF=off; try{ botMarca(); }catch(e){} }
+  /* Ao ligar: pega o saldo de agora. Ao desligar: o saldo fica congelado. */
+  if(!off && BOTBAL===null){ BOTBAL=ACC.bal; if(BOTPRECO===null && ST[BOTCFG.sym] && ST[BOTCFG.sym].bid) BOTPRECO=ST[BOTCFG.sym].bid; }
   return c;
 }
+/* Precos congelados enquanto o EWUS nao deu Start: nada de tick, nada de
+   entrada, nada de fechamento. So o ultimo preco recebido fica na tela. */
+function botPrecoCongelado(){
+  var s=ST[BOTCFG.sym]; if(!s || !s.bid) return;
+  if(BOTATIVO){ BOTPRECO=s.bid; return; }          /* operando: so acompanha a referencia */
+  if(BOTPRECO){ s.bid=BOTPRECO; s.ask=BOTPRECO+Math.max(Math.pow(10,-15),BOTPRECO*0.0001); }
+}
 setInterval(function(){ try{ botLerComando(); }catch(e){} },400);
+/* Avisa a ponte que o MT5 esta aberto (sem isso o comando do EWUS nao conta
+   e o MT5 abre sempre parado). */
+setInterval(function(){
+  try{
+    var u="http://127.0.0.1:7510/vivo?x="+Date.now();
+    if(window.fetch){ fetch(u,{cache:"no-store",mode:"cors"}).catch(function(){}); }
+    else { var q=new XMLHttpRequest(); q.open("GET",u,true); q.send(); }
+  }catch(e){}
+},1000);
 // ===========================================================================
 // ARQUIVO HISTORICO - esquema antigo do "valor sempre no azul".
 // Esta comentado de proposito: nao roda, fica so registrado.
@@ -2117,7 +2142,16 @@ function botClose(list){
   if(ACC.hist.length>24000) ACC.hist.length=24000;
   saveAcc(); renderTrade(); renderTabs(); updPill(); try{ drawChart(); }catch(e){}
 }
+/* Abriu o MT5 sem o EWUS ter dado Start: nao opera nada. */
+function botEsperando(){
+  botLerComando();
+  if(BOTATIVO){ if(BOTBAL!==null){ ACC.bal=BOTBAL; BOTBAL=null; } return false; }
+  if(BOTBAL===null) BOTBAL=ACC.bal;   /* saldo congelado ate o Start */
+  ACC.bal=BOTBAL;
+  return true;
+}
 function botTick(){
+  if(botEsperando()){ updPill(); return; }
   var sym=BOTCFG.sym, s=ST[sym]; if(!s||!s.bid||!s.ask) return;
   var now=Date.now(), i, p, bots=[];
   var _cur=curOf({sym:sym,dir:1})||s.bid;
