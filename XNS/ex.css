@@ -128,8 +128,11 @@ h1{font-size:34px}
 .ord{display:flex;align-items:center;gap:12px;padding:9px 0}
 .ordic{position:relative;width:30px;height:30px;flex:0 0 30px}
 .ordic img{display:block}
-.ordic .coin{position:relative;width:20px;height:20px;object-fit:contain}
-.ordic .flag{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--bg)}
+/* Moeda na frente e, atras dela, o selo do OSD deslocado: os dois com o mesmo
+   tamanho (24px). Antes o selo tinha 24px e a moeda 20px, por isso o OSD
+   parecia maior que o BTC. */
+.ordic .coin{position:relative;z-index:2;width:24px;height:24px;object-fit:contain}
+.ordic .flag{position:absolute;left:6px;top:6px;z-index:1;width:24px;height:24px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--bg)}
 /* deposito/saque: setinha no lugar da moeda */
 .ordic.fx{display:flex;align-items:center;justify-content:center;color:#00b386}
 .ordic.fx.saq{color:#e5473c}
