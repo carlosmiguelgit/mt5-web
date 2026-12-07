@@ -80,13 +80,16 @@
 .smock .bt{height:38px;border-radius:8px;background:#f1f2f4;color:#b9bec4;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;margin-top:10px}
 
 /* notificacao que desce do topo */
-#saqNotif{position:fixed;left:8px;right:8px;top:8px;z-index:80;display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(10,16,20,.3);transform:translateY(-160%);transition:transform .36s cubic-bezier(.2,.9,.3,1);pointer-events:none;cursor:pointer}
+#saqNotif{position:fixed;left:8px;right:8px;top:6px;z-index:80;display:flex;align-items:center;gap:11px;padding:10px 13px;background:rgba(30,31,34,.95);border-radius:20px;box-shadow:0 12px 30px rgba(0,0,0,.34);transform:translateY(-170%);transition:transform .36s cubic-bezier(.2,.9,.3,1);pointer-events:none;cursor:pointer}
 #saqNotif.on{transform:none;pointer-events:auto}
-#saqNotif .ic{flex:0 0 42px;width:42px;height:42px;border-radius:11px;background:#FFDD00;display:flex;align-items:center;justify-content:center;color:#111;font-weight:800;font-size:15px;letter-spacing:-1.2px}
+#saqNotif .av{position:relative;flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:#5b6068;display:flex;align-items:center;justify-content:center;color:#e6e9ed}
+#saqNotif .av svg{width:22px;height:22px}
+#saqNotif .av i{position:absolute;right:-3px;bottom:-2px;width:17px;height:17px;border-radius:50%;background:#1b9e63;border:2px solid #1e1f22;display:flex;align-items:center;justify-content:center}
+#saqNotif .av i svg{width:9px;height:9px;color:#fff}
 #saqNotif .tx{flex:1;min-width:0}
-#saqNotif .tx b{display:block;font-size:14px;line-height:19px;color:#111}
-#saqNotif .tx span{display:block;font-size:14px;line-height:19px;color:#3c4043}
-#saqNotif .wh{font-size:11.5px;line-height:16px;color:#8a8f95}
+#saqNotif .tx b{display:block;font-size:13px;line-height:17px;font-weight:600;color:#f2f4f6}
+#saqNotif .tx span{display:block;font-size:12.5px;line-height:17px;color:#cfd3d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#saqNotif .wh{font-size:11px;line-height:15px;color:#a8aeb5;align-self:flex-start}
 
 /* confirmar */
 .slock{display:flex;justify-content:center;margin:18px 0 4px;color:#111}
@@ -126,4 +129,11 @@
 .smock.off{display:none}
 @keyframes trem{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .sbx.tremer{animation:trem .45s}
-#saqNotif .tx .cd{display:inline;font-size:14px;line-height:19px;font-weight:700;letter-spacing:1.6px;color:#111}
+#saqNotif .tx .cd{display:inline;font-size:12.5px;line-height:17px;font-weight:700;letter-spacing:1.4px;color:#fff}
+.smsg{display:flex;gap:10px;margin-bottom:14px}
+.smsg .ic{flex:0 0 22px;width:22px;height:22px;color:#141414;margin-top:1px}
+.smsg .ic svg{width:22px;height:22px}
+.smsg .l1{font-size:13.5px;line-height:19px;color:#141414}
+.smsg .l2{font-size:13.5px;line-height:19px;font-weight:700;color:#141414}
+.cd2{display:block;margin-top:12px;padding:0;border:0;background:transparent;font:inherit;font-size:13px;line-height:18px;color:#8a8f95;text-align:left}
+.cd2.on{color:#2f6be6}

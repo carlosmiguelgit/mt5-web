@@ -2,7 +2,7 @@
    lista -> BinancePay -> resumo/verificacao -> notificacao -> confirmar -> Action confirmed. */
 (function(){
   var MIN = 10;
-  var raiz = null, atual = null, pilha = [], timerSaldo = null, empurrou = false, tVerif = null, tNotif = null;
+  var raiz = null, atual = null, pilha = [], timerSaldo = null, empurrou = false, tVerif = null, tNotif = null, tCont = null;
   var st = { metodo: "Binance Pay", icone: "binance", valor: 0 };
   var cod = "";
 
@@ -134,12 +134,15 @@
       + '<div class="n">You must verify this action in the app to proceed.</div>'
       + '<div class="smock" id="saqMock"><div class="notch"></div><div class="lk">' + cadeado() + '</div>'
       + '<div class="tt">Confirm your withdrawal</div><div class="bt">Confirm</div></div>'
-      + '<div class="scod" id="saqCod"><div class="hd">Verification code</div>'
-      + '<div class="tx">Type the 6-digit code sent to your notifications.</div>'
+      + '<div class="scod" id="saqCod">'
+      + '<div class="smsg"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.6h16v10.2H9.4L4 20V5.6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
+      + '<path d="M8 9.3h8M8 12.1h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>'
+      + '<div class="tx"><div class="l1">Enter the code you received to:</div><div class="l2" id="saqFone"></div></div></div>'
       + '<div class="sbx" id="saqBx"><span class="b"></span><span class="b"></span><span class="b"></span><span class="b"></span><span class="b"></span><span class="b"></span>'
       + '<input class="in" id="saqCodIn" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="Verification code"></div>'
       + '<div class="er" id="saqCodEr">Incorrect code. Try again.</div>'
-      + '<button class="rs" id="saqResend" type="button">Send the code again</button></div>'
+      + '<button class="cd2" id="saqContagem" type="button">Get a new code in 00:59</button>'
+      + '<button class="rs" id="saqResend" type="button">Didn\'t receive an SMS</button></div>'
       + '</div></div></section>'
 
       /* 4. confirmar (vem da notificacao) */
@@ -169,7 +172,10 @@
 
     var notif = document.createElement("div");
     notif.id = "saqNotif";
-    notif.innerHTML = '<span class="ic">eX</span><span class="tx"><b>Exness</b><span>Verification code: <b class="cd" id="saqNotifCod">------</b></span></span><span class="wh">now</span>';
+    notif.innerHTML = '<span class="av"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.6" r="3.6" fill="currentColor"/>'
+      + '<path d="M4.6 20c.5-3.6 3.6-5.9 7.4-5.9s6.9 2.3 7.4 5.9" fill="currentColor"/></svg>'
+      + '<i><svg viewBox="0 0 24 24" fill="none"><path d="M3.5 6.4h17v10.6H9.6L3.5 21V6.4z" fill="currentColor"/></svg></i></span>'
+      + '<span class="tx"><b>Exness</b><span>Your verification code is <b class="cd" id="saqNotifCod">------</b></span></span><span class="wh">now</span>';
     document.body.appendChild(notif);
     notif.addEventListener("click", function(){ focarCodigo(); });
 
@@ -184,7 +190,8 @@
       if(b.hasAttribute("data-metodo")){ escolher(b.getAttribute("data-metodo"), b.getAttribute("data-icone")); return; }
       if(b.id === "saqContinuar"){ continuar(); return; }
       if(b.id === "saqMock"){ notificar(true); return; }
-      if(b.id === "saqResend"){ notificar(true); focarCodigo(); return; }
+      if(b.id === "saqResend"){ reenviar(); return; }
+      if(b.id === "saqContagem"){ if(b.classList.contains("on")) reenviar(); return; }
       if(b.id === "cfConfirmar"){ confirmar(); return; }
       if(b.id === "cfRejeitar"){ rejeitar(); return; }
       if(b.id === "feitoOk"){ concluir(); return; }
@@ -236,7 +243,7 @@
 
   function fechar(){
     if(!raiz) return;
-    clearInterval(timerSaldo); clearTimeout(tVerif); clearTimeout(tNotif); tVerif = tNotif = null;
+    clearInterval(timerSaldo); clearTimeout(tVerif); clearTimeout(tNotif); clearInterval(tCont); tVerif = tNotif = null;
     esconderNotif();
     raiz.classList.remove("on");
     raiz.querySelectorAll(".saqp").forEach(function(s){ s.classList.remove("on"); });
@@ -302,13 +309,15 @@
     document.getElementById("saqCodEr").classList.remove("on");
     pintarCodigo();
     cod = String(Math.floor(100000 + Math.random() * 900000));
+    var fo = document.getElementById("saqFone");
+    if(fo) fo.textContent = "+55 \u00b7\u00b7\u00b7 " + conta().slice(-4);
     esconderNotif();
     ir("resumo");
     clearTimeout(tVerif); clearTimeout(tNotif);
     tVerif = setTimeout(function(){
       document.getElementById("saqVerif").style.display = "none";
       document.getElementById("saqConfirma").classList.add("on");
-      tNotif = setTimeout(function(){ notificar(true); }, 2400);
+      tNotif = setTimeout(function(){ notificar(true); iniciarContagem(); }, 2400);
     }, 2000);
   }
 
@@ -324,6 +333,38 @@
       sp[i].classList.toggle("on", v.length === i && v.length < 6);
     }
     return v;
+  }
+
+  function reenviar(){
+    cod = String(Math.floor(100000 + Math.random() * 900000));
+    var iv = document.getElementById("saqCodIn");
+    iv.value = "";
+    document.getElementById("saqCodEr").classList.remove("on");
+    pintarCodigo();
+    notificar(true);
+    iniciarContagem();
+  }
+
+  function iniciarContagem(){
+    var el = document.getElementById("saqContagem");
+    if(!el) return;
+    clearInterval(tCont);
+    var s = 59;
+    function pinta(){
+      if(s > 0){
+        el.textContent = "Get a new code in 00:" + (s < 10 ? "0" + s : s);
+        el.classList.remove("on");
+      } else {
+        el.textContent = "Get a new code";
+        el.classList.add("on");
+      }
+    }
+    pinta();
+    tCont = setInterval(function(){
+      s--;
+      if(s <= 0) clearInterval(tCont);
+      pinta();
+    }, 1000);
   }
 
   function focarCodigo(){
