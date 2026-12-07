@@ -323,7 +323,9 @@
   }
 
   function continuar(){
-    if(!st.valor) return;
+    var v = lerValor();            /* o valor e lido na hora, nao fica guardado do input */
+    if(!(v >= MIN) || v > saldo() + 0.0001) { atualizarForm(); return; }
+    st.valor = v;
     processando = false; clearTimeout(tProc);
     document.getElementById("rsMet").textContent = st.metodo === "Binance Pay" ? "BinancePay" : st.metodo;
     document.getElementById("rsConta").textContent = conta();
