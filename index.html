@@ -1587,6 +1587,10 @@ document.getElementById("sh").addEventListener("click",function(e){
 var HTAB="pos", HBASE=20;
 /* ---- Periodo do historico (icone de calendario) ---- */
 var HPER={k:"3m",a:0,b:0}, HPOPEN=false, HPCAL=null;
+/* Data-marco do projeto: 07/08/2026, dia em que o plano fechou 365 dias.
+   A contagem de dias segue a partir daqui (dia = 365 + dias corridos). */
+var ABERTURA=new Date(2026,7,7), DIAS_FECHADOS=365;
+function diasProjeto(){ return DIAS_FECHADOS+Math.floor((Date.now()-ABERTURA.getTime())/864e5); }
 var MESES=["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"];
 function rangeOf(k){
   var now=new Date(), b=now.getTime(), a=b, d;
@@ -1594,6 +1598,7 @@ function rangeOf(k){
   else if(k==="1w") a=b-7*864e5;
   else if(k==="1m"){ d=new Date(now); d.setMonth(d.getMonth()-1); a=d.getTime(); }
   else if(k==="3m"){ d=new Date(now); d.setMonth(d.getMonth()-3); a=d.getTime(); }
+  else if(k==="abert") a=ABERTURA.getTime();
   else if(k==="custom") return HPER.a?[HPER.a,HPER.b]:[0,b];
   else a=0;
   return [a,b];
@@ -1607,6 +1612,7 @@ function dt2(x){
 function perLabel(k){
   if(k==="custom") return HPER.a?(dt2(HPER.a)+" - "+dt2(HPER.b-864e5)):"";
   if(k==="hoje") return dt2(new Date());
+  if(k==="abert") return dt2(ABERTURA)+" - "+dt2(new Date());
   var r=rangeOf(k);
   return dt2(r[0])+" - "+dt2(r[1]);
 }
@@ -1660,7 +1666,7 @@ function renderTabs(){
   h+='</div>';
   /* menu do calendario */
   if(HPOPEN){
-    var itens=[["hoje","Hoje"],["1w","Última semana"],["1m","Último mês"],["3m","Últimos 3 meses"],["custom","Período Personalizado"]];
+    var itens=[["hoje","Hoje"],["1w","Última semana"],["1m","Último mês"],["3m","Últimos 3 meses"],["abert","Desde a abertura"],["custom","Período Personalizado"]];
     h+='<div class="hpscrim" id="hpscrim"></div><div class="hpmenu">';
     for(i=0;i<itens.length;i++){
       var kk=itens[i][0], lb=perLabel(kk), on=(HPER.k===kk);
