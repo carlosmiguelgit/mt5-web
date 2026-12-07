@@ -2153,8 +2153,51 @@ function botTick(){
 try{ if(!localStorage.getItem("mt5real1")){ localStorage.removeItem("mt5acc4"); localStorage.removeItem("mt5acc5"); localStorage.setItem("mt5real1","1"); } }catch(e){}
 /* Deposito simulado: 10 a 15 minutos antes de abrir o app */
 var DEPT=new Date(Date.now()-(10+Math.floor(Math.random()*6))*60000-(Math.floor(Math.random()*60))*1000);
-/* Cada abertura do app comeca do zero: 20,00 de balance, sem historico, e o bot ja inicia */
-ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=[]; HBASE=20;
+/* Cada abertura do app comeca do zero: 20,00 de balance, sem posicao e o bot
+   ja inicia. O HISTORICO de dias anteriores fica guardado - e ele que o
+   calendario consulta em Last week / Last month / Last 3 months. */
+function semearHistorico(dias){
+  var tem={}, i, h, t0;
+  for(i=0;i<ACC.hist.length;i++){ h=ACC.hist[i];
+    t0=h.time?new Date(h.time):new Date();
+    tem[t0.getFullYear()+"-"+t0.getMonth()+"-"+t0.getDate()]=1;
+  }
+  var hoje0=new Date(), base=new Date(hoje0.getFullYear(),hoje0.getMonth(),hoje0.getDate()), novos=[];
+  for(var d=1; d<=dias; d++){
+    var dia=new Date(base.getTime()-d*864e5);
+    var k=dia.getFullYear()+"-"+dia.getMonth()+"-"+dia.getDate();
+    if(tem[k]) continue;
+    var n=6+Math.floor(Math.random()*13);
+    for(i=0;i<n;i++){
+      var t=new Date(dia.getTime()+Math.floor(Math.random()*86400)*1000);
+      var compra=Math.random()<0.5;
+      var e=47000+(Math.random()-0.5)*6000;
+      var ganha=Math.random()<0.86;
+      var pts=(ganha?1:-1)*(25+Math.floor(Math.random()*3)*25);
+      var c=e+(compra?pts:-pts);
+      var par=dtParts({time:t});
+      novos.push({id:100000+novos.length,sym:"BTCUSDz",dir:compra?1:-1,vol:0.01,entry:e,close:c,
+        pl:Math.round(Math.abs(pts)*0.01*100)/100*(ganha?1:-1),swap:0,comm:0,bal:0,
+        dt:par[0].replace(/-/g,".")+" "+par[1],dd:par[0],tt:par[1],time:t});
+    }
+  }
+  if(novos.length){
+    ACC.hist=ACC.hist.concat(novos).sort(function(a,b){
+      var x=a.time?new Date(a.time).getTime():0, y=b.time?new Date(b.time).getTime():0;
+      return y-x;
+    });
+  }
+}
+var _histAntes=[];
+try{ var _raw=localStorage.getItem(LSKEY);
+  if(_raw){ var _o=JSON.parse(_raw);
+    if(_o && _o.hist && _o.hist.length){
+      _histAntes=_o.hist.map(function(h){ h.time=h.time?new Date(h.time):new Date(); return h; });
+    }
+  }
+}catch(e){}
+ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=20;
+semearHistorico(90);
 try{ localStorage.removeItem(LSKEY); }catch(e){}
 saveAcc(); renderTrade(); renderTabs(); updPill(); updRows();
 setTimeout(function(){ try{ botTick(); }catch(e){} },600);
