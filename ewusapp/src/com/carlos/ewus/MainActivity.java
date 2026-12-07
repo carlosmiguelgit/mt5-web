@@ -125,7 +125,8 @@ public class MainActivity extends Activity {
         if (state != null) {
             wv.restoreState(state);
         } else {
-            wv.loadUrl(HOME);
+            /* ?t= novo a cada abertura: o WebView não reaproveita HTML velho em cache. */
+            wv.loadUrl(HOME + "&t=" + System.currentTimeMillis());
         }
     }
 
