@@ -23,7 +23,7 @@ import java.net.URL;
 /** CÃ³pia do app: abre a tela de Contas (pasta XNS do projeto) com a abertura feita pelo prÃ³prio vÃ­deo. */
 public class MainActivity extends Activity {
 
-    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/XNS/?inset=1&v=4";
+    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/XNS/?inset=1&v=5";
     private WebView wv;
 
     /* Le o saldo que o app MT5 serve no proprio aparelho (127.0.0.1) e entrega
