@@ -1327,7 +1327,7 @@ function wdBase(){
   var out=[], h=new Date(), i, d, k;
   var n=wdNDias();
   for(i=1;i<=n;i++){
-    d=new Date(h.getFullYear(),h.getMonth(),h.getDate()-i);
+    d=new Date(h.getFullYear(),h.getMonth(),h.getDate()-(i-1));
     k=((d.getFullYear()*372+d.getMonth()*31+d.getDate())>>>0).toString(16);
     out.push({amt:WD_DIA,t:d.getTime(),id:"W-Real-USD-"+("00000000"+k).slice(-8)});
   }
