@@ -7,8 +7,10 @@
   var aba = "live";
   var bal = null, flut = 0, pos = [], hist = [], vivo = false, ultimoOk = 0;
 
-  try { var g = localStorage.getItem(KEY); if (g) estado = g; } catch(e){}
-  if (estado === "starting") estado = "idle";
+  /* Toda abertura do painel comeca Idle: o bot so anda quando o Start e
+     apertado aqui. Fechar e abrir o MT5 nao liga nada. */
+  estado = "idle";
+  try { localStorage.setItem(KEY, estado); } catch(e){}
 
   function num(v){ v = Number(v); return isFinite(v) ? v : 0; }
   function usd(v){

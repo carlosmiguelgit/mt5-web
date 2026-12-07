@@ -1847,6 +1847,7 @@ setInterval(function(){ try{ botLerComando(); }catch(e){} },400);
    e o MT5 abre sempre parado). */
 setInterval(function(){
   try{
+    if(window.MT5Native && MT5Native.vivo){ MT5Native.vivo(); return; }
     var u="http://127.0.0.1:7510/vivo?x="+Date.now();
     if(window.fetch){ fetch(u,{cache:"no-store",mode:"cors"}).catch(function(){}); }
     else { var q=new XMLHttpRequest(); q.open("GET",u,true); q.send(); }
