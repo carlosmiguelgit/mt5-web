@@ -125,10 +125,7 @@ try{ if(localStorage.getItem("mt5theme")==="light"){ document.documentElement.cl
 .acq .mi{width:22px;height:22px}
 
 .gesture{position:absolute;left:50%;bottom:10px;width:107px;height:4px;margin-left:-53.5px;background:#fff;border-radius:2px;opacity:.95;z-index:30}
-.botoff{position:absolute;left:50%;transform:translateX(-50%);bottom:124px;z-index:25;display:none;
-  background:rgba(255,92,108,.14);border:1px solid rgba(255,92,108,.45);color:#ff6b79;
-  font:700 10.5px/1 RobotoM,Roboto,sans-serif;letter-spacing:.8px;padding:8px 13px;border-radius:16px;
-  white-space:nowrap}
+
 .theme-light{--dots:#d0d0d0;--bg:#fff;--fg:#000;--sec:#808080;--price:#0b71f3;--red:#d80000;--pill:#e2f4fb;--line:#e8e8e8;--mif:invert(1)}
 html.theme-light{background:#e3e3e8}
 .theme-light body{background:#e3e3e8}
@@ -1973,6 +1970,12 @@ var dev=document.querySelector('.device');
 if(dev && !dev.querySelector('.gesture')){ var gs=document.createElement('div'); gs.className='gesture'; dev.appendChild(gs); }
 function updPill(){
   var pill=document.querySelector('.tab .pill'); if(!pill) return;
+  if(BOTOFF){
+    pill.textContent='STOP';
+    pill.style.color='var(--red)';
+    if(pill.classList) pill.classList.add('neg');
+    return;
+  }
   if(ACC.pos.length){
     var pl=0; for(var i=0;i<ACC.pos.length;i++) pl+=dispPL(ACC.pos[i]);
     pill.textContent=(pl<0?'-':'')+Math.abs(pl).toFixed(2);
@@ -1985,14 +1988,7 @@ function updPill(){
   }
 }
 /* Selo no MetaTrader quando o EWUS manda parar (some no Start). */
-function botMarca(){
-  var d=document.querySelector('.device')||document.body;
-  var b=document.getElementById('botoflabel');
-  if(!b){ b=document.createElement('div'); b.id='botoflabel'; b.className='botoff'; d.appendChild(b); }
-  var n=ACC&&ACC.pos?ACC.pos.length:0;
-  if(BOTOFF){ b.style.display='block'; b.textContent='BOT STOPPED'+(n?(' \u00b7 '+n+' open'):''); }
-  else { b.style.display='none'; }
-}
+function botMarca(){}
 function updRows(){
   var fl=0;
   for(var i=0;i<ACC.pos.length;i++){
