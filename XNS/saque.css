@@ -157,3 +157,14 @@
 .f2 .estrelas .st.on{color:#FFD600}
 .f2 .estrelas .st.on svg{fill:#FFD600;stroke:#FFD600}
 .f2 .lb{display:flex;justify-content:space-between;margin:8px 6px 0;font-size:11.5px;line-height:16px;color:#9aa0a6}
+/* Processing */
+.scod .ok{display:none;margin-top:8px;font-size:12.5px;line-height:17px;font-weight:600;color:#128c4a}
+.scod .ok.on{display:block}
+.saqp[data-p="proc"] .scorpo{display:flex}
+.sproc{position:relative;flex:1;padding:16px 20px 0}
+.sproc .ttl{font-size:27px;line-height:34px;font-weight:700;color:#141414;letter-spacing:-.4px}
+.sproc .bolha{position:absolute;right:20px;top:14px;width:76px;height:76px;border-radius:50%;background:#ececee}
+.sproc .st{margin-top:26px;font-size:19px;line-height:25px;font-weight:700;color:#7b8087}
+.sproc .plo{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);display:flex;justify-content:center}
+.sproc .plo svg{width:46px;height:46px;display:block;animation:girar .9s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
