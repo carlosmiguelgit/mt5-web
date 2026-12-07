@@ -46,13 +46,15 @@
 
   /* ---- saldo ---- */
   function pintaSaldo(){
-    el("bal").textContent = bal === null ? "—" : usd(bal) + " USD";
+    var b = el("bal");
+    if (bal === null) { b.textContent = "0.00 USD"; b.className = "bv dim"; }
+    else { b.textContent = usd(bal) + " USD"; b.className = "bv"; }
     var f = el("flt"), q = el("eq");
     if (bal === null) {
-      f.textContent = "—"; q.textContent = "—"; f.className = "fv"; q.className = "fv";
+      f.textContent = "\u2014"; q.textContent = "\u2014"; f.className = ""; q.className = "";
     } else {
-      f.textContent = sinal(flut); f.className = "fv " + (flut >= 0 ? "up" : "dn");
-      q.textContent = usd(bal + flut); q.className = "fv";
+      f.textContent = sinal(flut); f.className = flut >= 0 ? "up" : "dn";
+      q.textContent = usd(bal + flut); q.className = "";
     }
     el("mt").textContent = vivo ? "MT5 live" : "MT5 offline";
   }

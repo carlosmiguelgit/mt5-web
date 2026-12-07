@@ -22,13 +22,16 @@ body{font:400 15px/1.4 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;colo
 .pill.pau i{background:#FFC24B}
 @keyframes bl{50%{opacity:.35}}
 
-.bal{display:flex;justify-content:space-between;gap:12px;background:rgba(255,255,255,.045);
-  border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:14px 15px;margin-bottom:14px}
-.bal .k{font-size:11px;color:#7E8B9B;letter-spacing:.2px;text-transform:uppercase}
-.bal .v{font-size:30px;font-weight:700;letter-spacing:-1px;margin:3px 0 2px;font-variant-numeric:tabular-nums}
-.bal .a{font-size:11px;color:#69747f}
-.bal .br{text-align:right;min-width:104px}
-.bal .fv{font-size:14px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.bal{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:18px;
+  padding:14px 15px 12px;margin-bottom:14px}
+.bal .bk{font-size:11px;color:#7E8B9B;letter-spacing:.3px;text-transform:uppercase}
+.bal .bv{font-size:32px;font-weight:700;letter-spacing:-1.1px;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.bal .bv.dim{color:#4E5A66}
+.bal .ba{font-size:11px;color:#69747f}
+.bal .brow{display:flex;gap:16px;margin-top:11px;padding-top:11px;border-top:1px solid rgba(255,255,255,.06);
+  font-size:12px;color:#7E8B9B}
+.bal .brow b{color:#D8E3EC;font-weight:600;font-variant-numeric:tabular-nums;margin-left:2px}
+.bal .brow b.up{color:#00E0A4}.bal .brow b.dn{color:#FF5C6C}
 .up{color:#00E0A4}.dn{color:#FF5C6C}
 
 .tabs{display:flex;gap:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);
