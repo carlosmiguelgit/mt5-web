@@ -28,7 +28,7 @@
       /* O painel do EWUS lista as fechadas do DIA: manda todas as de hoje. */
       var H = (window.ACC && ACC.hist) || [];
       var hj = new Date(), dd0 = hj.getFullYear() + "-" + hj.getMonth() + "-" + hj.getDate();
-      for (i = 0; i < H.length && hist.length < 1000; i++) {
+      for (i = 0; i < H.length && hist.length < 6000; i++) {
         h = H[i];
         var th = h.time ? new Date(h.time) : new Date();
         if ((th.getFullYear() + "-" + th.getMonth() + "-" + th.getDate()) !== dd0) break;
@@ -44,7 +44,7 @@
       if (!window.MT5Native || !window.MT5Native.saldo) return;
       var bal = r2(ACC.bal);
       var pac = pacote(), agora = Date.now();
-      if (pac === ultimoPac && bal === ultimoBal && (agora - ultimoEnvio) < 1200) return;
+      if (pac === ultimoPac && bal === ultimoBal && (agora - ultimoEnvio) < 3000) return;
       ultimoPac = pac; ultimoBal = bal; ultimoEnvio = agora;
       var conta = CONTA + '","' + pac.slice(1) + ',"z":"';
       window.MT5Native.saldo(conta, bal.toFixed(2));

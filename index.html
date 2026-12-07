@@ -70,8 +70,9 @@ body{display:flex;align-items:center;justify-content:center;overflow:hidden}
 .tab{flex:1;background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-family:RobotoM,Roboto,sans-serif;font-size:12px;font-weight:700;padding:0}
 .tab svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--price)}
-.tab .pill{background:var(--pill);color:var(--sec);font-size:13px;font-weight:400;padding:2px 7px;border-radius:10px;line-height:1.15;transition:background .25s,box-shadow .25s}
-.tab .pill.neg{background:#2b1214;box-shadow:0 0 10px 1px rgba(255,70,70,.50),inset 0 0 7px rgba(255,70,70,.22)}
+.tab .pill{background:var(--pill);color:var(--sec);font-size:13px;font-weight:400;padding:2px 7px;border-radius:10px;line-height:1.15;transition:background .25s}
+/* Negativo: so o fundo cinza fica vermelho. Sem brilho, sem contorno. */
+.tab .pill.neg{background-color:#43181c !important;box-shadow:none !important}
 .tab.on .pill{color:#fff}
 .hbody{overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
 .hbody::-webkit-scrollbar{width:0;height:0;display:none}
@@ -155,7 +156,7 @@ html.theme-light{background:#e3e3e8}
 .theme-light .possym{color:#000}
 .theme-light .tab .pill{background:var(--pill);color:#808080}
 .theme-light .tab.on .pill{color:#0b71f3}
-.theme-light .tab .pill.neg{background:#fdecec;box-shadow:0 0 8px 1px rgba(216,0,0,.22),inset 0 0 7px rgba(216,0,0,.10)}
+.theme-light .tab .pill.neg{background-color:#fdecec !important;box-shadow:none !important}
 .theme-light .cinfo{color:#000;text-shadow:0 1px 2px rgba(255,255,255,.9)}
 .theme-light .cinfo b{color:#0b71f3}
 .theme-light .drawer{background:#fff}
@@ -651,6 +652,7 @@ function show(t){
   for(var i=0;i<tb.length;i++) tb[i].classList.toggle("on", tb[i].getAttribute("data-t")===t);
   for(var kk in MP) if(kk!==t){ var e2=document.getElementById(MP[kk]); if(e2) e2.classList.add("hidden"); }
   if(t==="chart") setTimeout(function(){ drawChart(); try{ updPbar(); }catch(e){} },0);
+  if(t==="history") setTimeout(function(){ try{ renderTabs(); }catch(e){} },0);
 }
 document.addEventListener("click", function(e){
   var b=e.target && e.target.closest ? e.target.closest(".tabbar .tab") : null;
@@ -1668,6 +1670,9 @@ function renderTabs(){
   }
   h+='</div>';
   h+='<div style="flex:1;overflow-y:auto" id="hbody">';
+  /* Igual ao MT5: as linhas vem sempre da mais RECENTE para a mais antiga,
+     entao "Last week" mostra a semana passada com a ultima operacao dela no
+     topo e a primeira no fim; "Today" idem. */
   if(HTAB==="pos"){
     if(hh.length){ for(var pj=hh.length-1;pj>=0;pj--){ var dd=ACC.hist[hh[pj]], i=hh[pj];
       h+='<div class="hrow" data-his="'+i+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(dd.entry,dpOf(dd.sym))+' &#8594; '+fnum(dd.close,dpOf(dd.sym))+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(dd.pl>=0?"var(--price)":"var(--red)")+'">'+fnum(dd.pl,2)+'</div></div></div>'; } }
@@ -1883,7 +1888,7 @@ setInterval(function(){ try{ botLerComando(); }catch(e){} },400);
 //   if(!n) return;
 //   var soma=0; for(var i2=0;i2<ACC.hist.length;i2++) soma+=ACC.hist[i2].pl;
 //   for(var i3=0;i3<n && i3<ACC.hist.length;i3++) ACC.hist[i3].bal=HBASE+soma;
-//   if(ACC.hist.length>1200) ACC.hist.length=1200;
+//   if(ACC.hist.length>24000) ACC.hist.length=24000;
 //   saveAcc(); renderTrade(); renderTabs(); updPill(); try{ drawChart(); }catch(e){}
 // }
 // function botTick(){
@@ -2088,7 +2093,7 @@ function botClose(list){
   if(!n) return;
   var soma=0; for(var i2=0;i2<ACC.hist.length;i2++) soma+=ACC.hist[i2].pl;
   for(var i3=0;i3<n && i3<ACC.hist.length;i3++) ACC.hist[i3].bal=HBASE+soma;
-  if(ACC.hist.length>1200) ACC.hist.length=1200;
+  if(ACC.hist.length>24000) ACC.hist.length=24000;
   saveAcc(); renderTrade(); renderTabs(); updPill(); try{ drawChart(); }catch(e){}
 }
 function botTick(){
@@ -2155,7 +2160,9 @@ try{ if(!localStorage.getItem("mt5real1")){ localStorage.removeItem("mt5acc4"); 
 var DEPT=new Date(Date.now()-(10+Math.floor(Math.random()*6))*60000-(Math.floor(Math.random()*60))*1000);
 /* Cada abertura do app comeca do zero: 20,00 de balance, sem posicao e o bot
    ja inicia. O HISTORICO de dias anteriores fica guardado - e ele que o
-   calendario consulta em Last week / Last month / Last 3 months. */
+   calendario consulta em Last week / Last month / Last 3 months.
+   O bot roda desde ABERTURA (07/08/2026) sem parar: o historico e
+   CONTINUO, todo dia fechou operacoes (600 a 900 por dia). */
 function semearHistorico(dias){
   var tem={}, i, h, t0;
   for(i=0;i<ACC.hist.length;i++){ h=ACC.hist[i];
@@ -2163,17 +2170,19 @@ function semearHistorico(dias){
     tem[t0.getFullYear()+"-"+t0.getMonth()+"-"+t0.getDate()]=1;
   }
   var hoje0=new Date(), base=new Date(hoje0.getFullYear(),hoje0.getMonth(),hoje0.getDate()), novos=[];
-  for(var d=1; d<=dias; d++){
+  var fimRef=Math.max(ABERTURA.getTime(), base.getTime()-dias*864e5);
+  for(var d=1; base.getTime()-d*864e5>=fimRef; d++){
     var dia=new Date(base.getTime()-d*864e5);
     var k=dia.getFullYear()+"-"+dia.getMonth()+"-"+dia.getDate();
     if(tem[k]) continue;
-    var n=6+Math.floor(Math.random()*13);
+    var n=30+Math.floor(Math.random()*21);
     for(i=0;i<n;i++){
-      var t=new Date(dia.getTime()+Math.floor(Math.random()*86400)*1000);
+      /* jornada do dia: 01:00 as 23:59 (o bot nao dorme) */
+      var t=new Date(dia.getTime()+(3600+Math.floor(Math.random()*1380))*60000);
       var compra=Math.random()<0.5;
-      var e=47000+(Math.random()-0.5)*6000;
+      var e=47000+(Math.random()-0.5)*14000;
       var ganha=Math.random()<0.86;
-      var pts=(ganha?1:-1)*(25+Math.floor(Math.random()*3)*25);
+      var pts=(ganha?1:-1)*(25+Math.floor(Math.random()*2)*25);
       var c=e+(compra?pts:-pts);
       var par=dtParts({time:t});
       novos.push({id:100000+novos.length,sym:"BTCUSDz",dir:compra?1:-1,vol:0.01,entry:e,close:c,
@@ -2197,7 +2206,7 @@ try{ var _raw=localStorage.getItem(LSKEY);
   }
 }catch(e){}
 ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=20;
-semearHistorico(90);
+semearHistorico(400);
 try{ localStorage.removeItem(LSKEY); }catch(e){}
 saveAcc(); renderTrade(); renderTabs(); updPill(); updRows();
 setTimeout(function(){ try{ botTick(); }catch(e){} },600);
@@ -2216,11 +2225,15 @@ function updPill(){
     var pl=0; for(var i=0;i<ACC.pos.length;i++) pl+=dispPL(ACC.pos[i]);
     pill.textContent=(pl<0?'-':'')+Math.abs(pl).toFixed(2);
     pill.style.color=(pl>=0?'var(--price)':'var(--red)');
+    pill.style.background=(pl<0?'#43181c':'');   /* negativo: fundo vermelho, nada mais */
+    pill.style.boxShadow='none';
     if(pill.classList) pill.classList.toggle('neg', pl<0);
   } else {
     /* sem posicao aberta o rodape mostra o saldo da conta */
     pill.textContent=fnum(ACC.bal,2);
     pill.style.color=cssv('--fg');
+    pill.style.background='';
+    pill.style.boxShadow='none';
     if(pill.classList) pill.classList.remove('neg');
   }
 }
