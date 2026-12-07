@@ -447,6 +447,7 @@ document.addEventListener("click",function(e){
 .sectbar{background:#26262a;color:#e6e7e9;font:600 14px RobotoCD,"Arial Narrow",Roboto,sans-serif;padding:7px 12px;display:flex;align-items:center}
 .sectbar i{font-style:normal;margin-left:auto;letter-spacing:1px;color:#b9bdc2}
 /* menu de periodo do historico */
+.hpscrim{position:absolute;inset:0;z-index:35;background:transparent}
 .hpmenu{position:absolute;top:52px;right:10px;z-index:36;min-width:254px;background:#232426;border-radius:12px;
   box-shadow:0 10px 30px rgba(0,0,0,.55);padding:5px 0;overflow:hidden}
 .hpmenu .it{display:flex;align-items:center;gap:12px;padding:9px 14px;cursor:pointer}
@@ -1660,7 +1661,7 @@ function renderTabs(){
   /* menu do calendario */
   if(HPOPEN){
     var itens=[["hoje","Hoje"],["1w","Última semana"],["1m","Último mês"],["3m","Últimos 3 meses"],["custom","Período Personalizado"]];
-    h+='<div class="hpmenu">';
+    h+='<div class="hpscrim" id="hpscrim"></div><div class="hpmenu">';
     for(i=0;i<itens.length;i++){
       var kk=itens[i][0], lb=perLabel(kk), on=(HPER.k===kk);
       h+='<div class="it'+(on?' on':'')+'" data-per="'+kk+'"><span class="mi mi_calendar"></span><div class="tx"><b>'+itens[i][1]+'</b>'+(lb?'<span>'+lb+'</span>':'')+'</div><i class="ck">'+(on?'✓':'')+'</i></div>';
@@ -1688,6 +1689,8 @@ function renderTabs(){
   sc.innerHTML=h;
   sc.querySelectorAll("[data-i]").forEach(function(el){ var n=el.getAttribute("data-i"); if(MI.indexOf(n)>=0) el.innerHTML='<span class="mi mi_'+n+'"></span>'; });
   var hce=document.getElementById("h-cal"); if(hce) hce.onclick=function(){ HPOPEN=!HPOPEN; HPCAL=null; renderTabs(); };
+  var hsc=document.getElementById("hpscrim"); if(hsc) hsc.onclick=function(){ HPOPEN=false; renderTabs(); };
+  var hcb=document.querySelector(".hpcal"); if(hcb) hcb.onclick=function(e){ if(e.target===hcb){ HPCAL=null; renderTabs(); } };
   sc.querySelectorAll("[data-per]").forEach(function(el){ el.onclick=function(){
     var k=el.getAttribute("data-per");
     if(k==="custom"){ HPOPEN=false; openCal(); return; }
