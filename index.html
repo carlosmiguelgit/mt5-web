@@ -437,6 +437,7 @@ document.addEventListener("click",function(e){
 
 .tradetitle{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;margin-left:0}
 .tradetitle .hdr-t{font-size:14px;font-weight:700;margin-left:0;color:#e6e7e9}
+.hdr.sem .tradetitle .hdr-t{font-size:24px;letter-spacing:-.2px}
 .tsub{font:700 20px RobotoCD,"Arial Narrow",Roboto,sans-serif;margin-top:0;line-height:1.15;font-variant-numeric:tabular-nums}
 .sectbar{background:#26262a;color:#e6e7e9;font:600 14px RobotoCD,"Arial Narrow",Roboto,sans-serif;padding:7px 12px;display:flex;align-items:center}
 .sectbar i{font-style:normal;margin-left:auto;letter-spacing:1px;color:#b9bdc2}
@@ -1383,15 +1384,20 @@ function renderTrade(){
   for(var mi=0;mi<ACC.pos.length;mi++){ var mp=ACC.pos[mi]; marg+=mp.vol*csOf(mp.sym)*mp.entry*0.0025; }
   var cap=ACC.bal+fl, mfree=cap-marg, niv=marg>0?(cap/marg*100):0;
   var h="";
-  h+='<div class="hdr"><button class="ico" data-drawer data-i="menu"></button>';
-  h+='<div class="tradetitle"><div class="hdr-t">Trade</div><div class="tsub" id="trsub" style="color:'+(fl>=0?"var(--price)":"var(--red)")+'">'+fnum(fl,2)+' USD</div></div>';
+  /* Sem ordem aberta: nada embaixo do Trade e o titulo desce, ficando na
+     altura do icone de menu. Com ordem aberta volta ao tamanho normal. */
+  var sem=!ACC.pos.length;
+  h+='<div class="hdr'+(sem?' sem':'')+'"><button class="ico" data-drawer data-i="menu"></button>';
+  h+='<div class="tradetitle"><div class="hdr-t">Trade</div>'
+    +(sem?'':'<div class="tsub" id="trsub" style="color:'+(fl>=0?"var(--price)":"var(--red)")+'">'+fnum(fl,2)+' USD</div>')
+    +'</div>';
   h+='<div class="hdr-a"><button class="ico" id="tr-wallet" data-i="wallet"></button><button class="ico" id="tr-arrows" data-i="arrows"></button><button class="ico" id="tr-new" data-i="neworder"></button></div></div>';
   h+='<div style="padding:4px 12px 8px">';
   [["Balance:",ACC.bal,"tpv-bal"],["Equity:",cap,"tpv-eq"],["Margin:",marg,"tpv-mar"],["Free margin:",mfree,"tpv-free"],["Margin level (%):",niv,"tpv-lvl"]].forEach(function(r){
     h+='<div style="display:flex;align-items:baseline;font-size:15px;padding:6px 0;font-weight:700"><span>'+r[0]+'</span><span style="flex:1;display:inline-block;vertical-align:baseline;height:2px;margin:0 8px 2px;background-image:radial-gradient(circle,var(--dots) 1px,transparent 1.1px);background-size:4.6px 2px;background-repeat:repeat-x;background-position:0 bottom"></span><b id="'+r[2]+'" style="font-size:15px;font-weight:700">'+fnum(r[1],2)+'</b></div>';
   });
   h+='</div>';
-  h+='<div class="sectbar">Positions<i>&#8943;</i></div>';
+  if(ACC.pos.length) h+='<div class="sectbar">Positions<i>&#8943;</i></div>';
   h+='<div style="flex:1;overflow-y:auto;scrollbar-width:none">';
   if(!ACC.pos.length){ h+=''; }
   else ACC.pos.forEach(function(p,i){
@@ -2007,11 +2013,7 @@ function updRows(){
     var sv=function(id,v){ var e=document.getElementById(id); if(e) e.textContent=fnum(v,2); };
     sv('tpv-bal',ACC.bal); sv('tpv-eq',eq2); sv('tpv-mar',mrg); sv('tpv-free',fr2); sv('tpv-lvl',lv2);
     var sb=document.getElementById('trsub');
-    if(sb){
-      if(BOTOFF && !ACC.pos.length){ sb.textContent='Bot stopped'; sb.style.color='var(--red)'; }
-      else { sb.textContent=fnum(fl,2)+' USD'; sb.style.color=(fl>=0?'var(--price)':'var(--red)'); }
-    }
-    try{ botMarca(); }catch(e){}
+    if(sb){ sb.textContent=fnum(fl,2)+' USD'; sb.style.color=(fl>=0?'var(--price)':'var(--red)'); }
     for(var j3=0;j3<ACC.pos.length;j3++){ var q3=ACC.pos[j3], cu3=curShow(q3), dp3=dpOf(q3.sym);
       var te=document.getElementById('tpx'+j3); if(te) te.textContent=fnum(q3.entry,dp3)+' \u2192 '+fnum(cu3,dp3); }
   }
