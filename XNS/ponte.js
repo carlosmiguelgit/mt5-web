@@ -190,7 +190,15 @@
 
   function acordar(){ if (!document.hidden) consultar(); }
 
-  setInterval(consultar, 700);
+  /* poucas leituras: elas aparecem como erro no log do MT5 e travavam o app.
+     com a tela escurecida (tela de saque e PIN) nem tenta */
+  function longe(){
+    var s = document.getElementById("saq");
+    if (s && s.classList.contains("on")) return true;
+    if (vivo && (Date.now() - ultimoOk) < 1200) return true;
+    return false;
+  }
+  setInterval(function(){ if (document.hidden || longe()) return; consultar(); }, 1000);
   setInterval(vigiar, 1000);
   document.addEventListener("visibilitychange", acordar);
   window.addEventListener("pageshow", acordar);
