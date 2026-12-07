@@ -270,7 +270,12 @@ html.theme-light{background:#e3e3e8}
 document.addEventListener("click",function(e){
   var sh=document.getElementById("sheet-saldo"); if(!sh) return;
   if(e.target.closest(String.fromCharCode(91)+"data-i=wallet"+String.fromCharCode(93))){ var dv=document.querySelector(".device"); if(dv && sh.parentElement!==dv) dv.appendChild(sh); sh.classList.add("on"); return; }
-  if(e.target.closest("#sheet-x")||e.target.closest(".srow")){ sh.classList.remove("on"); return; }
+  if(e.target.closest("#sheet-x")||e.target.closest(".srow")){
+    var sr=e.target.closest(".srow");
+    sh.classList.remove("on");
+    if(sr && /withdraw/i.test(sr.textContent||"")){ try{ openWithdraw(); }catch(err){} }
+    return;
+  }
   if(sh.classList.contains("on")&&!e.target.closest(".sheetp")) sh.classList.remove("on");
 });
 </script>
@@ -1241,7 +1246,7 @@ window.addEventListener("resize", function(){ drawChart(); });
 <div id="ticket"><div class="tkh"><button class="ico" id="tk-back" data-i="back"><span class="mi mi_back"></span></button><div class="tt" id="tk-title"></div><div class="ta"><button class="ico" id="tk-refresh" data-i="refresh"><span class="mi mi_refresh"></span></button></div></div><div class="tkb" id="tk-body"></div></div>
 <div class="sh" id="sh"><div class="shc" id="shc"></div></div>
 <script>
-var ACC={dealSeq0:0,bal:20,dep:20,swap:0,comm:0,pos:[],hist:[]};
+var ACC={dealSeq0:0,bal:20,dep:20,swap:0,comm:0,pos:[],hist:[],wd:365000,wds:[]};
 var LSKEY="mt5acc5";
 function saveAcc(){ try{ localStorage.setItem(LSKEY, JSON.stringify({bal:ACC.bal,dep:ACC.dep,swap:ACC.swap,comm:ACC.comm,pos:ACC.pos,hist:ACC.hist})); }catch(e){} }
 function loadAcc(){ try{
@@ -1253,6 +1258,23 @@ function loadAcc(){ try{
   ACC.hist=(o.hist||[]).map(function(h){ h.time=h.time?new Date(h.time):new Date(); return h; });
   return true;
 }catch(e){ return false; } }
+/* Saques: total ja retirado (um ano de saques) + os novos. Fica gravado
+   no aparelho para nao voltar a 365 mil quando o app reabrir. */
+function wdSave(){ try{ localStorage.setItem("mt5wd", JSON.stringify({tot:ACC.wd,list:ACC.wds})); }catch(e){} }
+function wdLoad(){
+  try{
+    var j=localStorage.getItem("mt5wd");
+    if(j){ var o=JSON.parse(j); if(o && typeof o.tot==="number"){ ACC.wd=o.tot; ACC.wds=o.list||[]; return; } }
+  }catch(e){}
+  ACC.wd=365000; ACC.wds=[]; wdSave();
+}
+wdLoad();
+function addWithdraw(a){
+  a=Math.abs(Number(a)||0); if(!(a>0)) return;
+  ACC.wd+=a;
+  ACC.wds.push({amt:a,t:Date.now(),id:"W-Real-USD-"+Math.random().toString(16).slice(2,10)});
+  wdSave(); try{ renderTabs(); }catch(e){}
+}
 function fx(sym){var s=ST[sym];return SYMS[s.i].jpy?JPY:1;}
 function bidOf(sym){var s=ST[sym];return s.bid*(SYMS[s.i].jpy?JPY:1);}
 function askOf(sym){var s=ST[sym];return (s.ask||s.bid)*(SYMS[s.i].jpy?JPY:1);}
@@ -1503,6 +1525,20 @@ function openModify(p){
   openSheet(h);
 }
 function openSheet(html){ document.getElementById("shc").innerHTML=html; document.getElementById("sh").classList.add("on"); }
+/* Saque de verdade no historico: soma no total e cria o registro. */
+function openWithdraw(){
+  openSheet('<div class="shh">Withdrawal<span class="x" id="sh-close">✕</span></div>'+
+    '<div class="shk"><span>Amount</span><input id="wd-amt" value="1000.00" inputmode="decimal" '+
+      'style="width:132px;text-align:right;background:#232527;border:1px solid #3B4047;border-radius:6px;color:#fff;font:700 15px RobotoM,Roboto,sans-serif;padding:7px 9px"></div>'+
+    '<div class="shk"><span>Withdrawn so far</span><b>'+fnum(ACC.wd,2)+'</b></div>'+
+    '<button class="shbtn" id="wd-ok" style="background:#c0392b;margin-top:10px">Withdraw</button>');
+}
+document.addEventListener("click", function(e){
+  if(!e.target || e.target.id!=="wd-ok") return;
+  var ia=document.getElementById("wd-amt");
+  var val=ia?String(ia.value||"").replace(",",".").trim():"0";
+  addWithdraw(parseFloat(val)); closeSheet();
+});
 function closeSheet(){ document.getElementById("sh").classList.remove("on"); }
 document.getElementById("sh").addEventListener("click",function(e){
   if(e.target.id==="sh"){ closeSheet(); return; }
@@ -1526,14 +1562,16 @@ function renderTabs(){
   h+='<div class="hdr-a"><button class="ico" data-i="swap"></button><button class="ico" data-i="arrows"></button><button class="ico" data-i="calendar"></button><button class="ico" data-i="report"></button></div></div>';
   h+='<div class="htabs"><button class="htab'+(HTAB==="pos"?" on":"")+'" data-ht="pos">POSITIONS</button><button class="htab'+(HTAB==="ord"?" on":"")+'" data-ht="ord">ORDERS</button><button class="htab'+(HTAB==="his"?" on":"")+'" data-ht="his">DEALS</button></div>';
   h+='<div style="padding:5px 12px 7px;border-bottom:1px solid #2a2a2c">';
-  var rows=[["Profit:",lucro],["Deposit",ACC.dep],["Withdraw",0],["Swap:",ACC.swap],["Commission:",ACC.comm],["Balance:",ACC.bal]];
+  var rows=[["Profit:",lucro],["Withdraw",-ACC.wd],["Swap:",ACC.swap],["Commission:",ACC.comm],["Balance:",ACC.bal]];
   for(i=0;i<rows.length;i++){ var r=rows[i];
     var col=(r[0]==="Profit:")?(lucro>=0?"var(--price)":"var(--red)"):"var(--fg)";
     h+='<div style="display:flex;align-items:baseline;font-size:14.5px;padding:5px 0;font-weight:700"><span>'+r[0]+'</span><span style="flex:1;display:inline-block;vertical-align:baseline;height:2px;margin:0 8px 2px;background-image:radial-gradient(circle,var(--dots) 1px,transparent 1.1px);background-size:4.6px 2px;background-repeat:repeat-x;background-position:0 bottom"></span><span style="color:'+col+'">'+fnum(r[1],2)+'</span></div>';
   }
   h+='</div>';
   h+='<div>';
-  h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Deposit</div><div class="possub">D-Real-USD-a2a3cc5351bb4f</div></div><div class="posr"><div class="possub">'+dtParts(DEPT)[0]+' '+dtParts(DEPT)[1]+'</div><div class="pospl" style="color:var(--price)">'+fnum(ACC.dep,2)+'</div></div></div>';
+  var wl=ACC.wds.length?ACC.wds[ACC.wds.length-1]:null;
+  var wt=wl?wl.t:(new Date(new Date().getFullYear()-1,new Date().getMonth(),new Date().getDate())).getTime();
+  h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+(wl?wl.id:"W-Real-USD-a2a3cc5351bb4f")+'</div></div><div class="posr"><div class="possub">'+dtParts(wt)[0]+' '+dtParts(wt)[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ACC.wd,2)+'</div></div></div>';
   h+='</div>';
   h+='<div style="flex:1;overflow-y:auto" id="hbody">';
   if(HTAB==="pos"){
@@ -1542,7 +1580,10 @@ function renderTabs(){
   } else if(HTAB==="ord"){
     h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No pending orders</p></div>';
   } else {
-    if(!ACC.hist.length) h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No deals</p></div>';
+    if(!ACC.hist.length && !ACC.wds.length) h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No deals</p></div>';
+    for(i=ACC.wds.length-1;i>=0;i--){ var ww=ACC.wds[i];
+      h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+ww.id+'</div></div><div class="posr"><div class="possub">'+dtParts(ww.t)[0]+' '+dtParts(ww.t)[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww.amt,2)+'</div></div></div>';
+    }
     for(i=ACC.hist.length-1;i>=0;i--){ var dd=ACC.hist[i];
       h+='<div class="hrow" data-his="'+i+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(dd.entry,dpOf(dd.sym))+' &#8594; '+(dd.close!=null?fnum(dd.close,dpOf(dd.sym)):"&#8211;")+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(dd.pl>=0?"var(--price)":"var(--red)")+'">'+fnum(dd.pl,2)+'</div></div></div>'; }
   }
@@ -1561,7 +1602,7 @@ function renderTabs(){
       '<div class="shk"><span>Close price</span><b>'+fnum(dd.close,x.dp)+'</b></div>'+
       '<div class="shk"><span>Date/time</span><b>'+dd.dt+'</b></div>'+
       '<div class="shk"><span>Profit</span><b style="color:'+(dd.pl>=0?"var(--price)":"var(--red)")+'">'+fnum(dd.pl,2)+'</b></div>'+
-      '<div class="shk"><span>Deposit</span><b>0.00</b></div>'+
+      '<div class="shk"><span>Withdraw</span><b>0.00</b></div>'+
       '<div class="shk"><span>Swap</span><b>'+fnum(dd.swap,2)+'</b></div>'+
       '<div class="shk"><span>Commission</span><b>'+fnum(dd.comm,2)+'</b></div>'+
       '<div class="shk"><span>Balance</span><b>'+fnum(dd.bal,2)+'</b></div>'); }; });
