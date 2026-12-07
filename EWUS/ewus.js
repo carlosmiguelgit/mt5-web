@@ -1,0 +1,188 @@
+/* EWUS - Earn While You Sleep. Painel do bot: saldo do MT5 ao vivo,
+   entradas abertas e as que fecharam hoje, e o gatilho Start que abre o MT5. */
+(function(){
+  var URL = "http://127.0.0.1:7510/estado";
+  var KEY = "ewus_st";
+  var estado = "idle";              /* idle | starting | running | paused */
+  var aba = "live";
+  var bal = null, flut = 0, pos = [], hist = [], vivo = false, ultimoOk = 0;
+
+  try { var g = localStorage.getItem(KEY); if (g) estado = g; } catch(e){}
+  if (estado === "starting") estado = "idle";
+
+  function num(v){ v = Number(v); return isFinite(v) ? v : 0; }
+  function usd(v){
+    var s = Math.abs(num(v)).toFixed(2).split(".");
+    return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "." + s[1];
+  }
+  function sinal(v){ return (num(v) >= 0 ? "+" : "-") + usd(Math.abs(num(v))); }
+  function preco(v){ return num(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function hora(t){
+    var d = new Date(num(t)); if (isNaN(d.getTime())) return "";
+    function p(n){ return ("0" + n).slice(-2); }
+    return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  }
+  function par(s){ return String(s || "").replace(/z$/i, "").toUpperCase(); }
+  function hoje(t){
+    var d = new Date(num(t)), h = new Date();
+    return d.getFullYear() === h.getFullYear() && d.getMonth() === h.getMonth() && d.getDate() === h.getDate();
+  }
+  function el(id){ return document.getElementById(id); }
+
+  /* ---- visual do estado ---- */
+  var TXT = { idle: "Idle", starting: "Starting", running: "Running", paused: "Paused" };
+  function pintaEstado(){
+    var p = el("st");
+    p.className = "pill" + (estado === "running" ? " run" : estado === "paused" ? " pau" : "");
+    p.lastChild.textContent = TXT[estado] || "Idle";
+    var go = el("bStart"), pa = el("bPause"), sp = el("bStop");
+    go.disabled = estado === "running" || estado === "starting";
+    go.textContent = estado === "paused" ? "Resume" : estado === "starting" ? "Starting…" : "Start";
+    pa.disabled = estado !== "running";
+    pa.textContent = "Pause";
+    sp.disabled = estado === "idle" || estado === "starting";
+  }
+  function salvar(){ try { localStorage.setItem(KEY, estado); } catch(e){} }
+
+  /* ---- saldo ---- */
+  function pintaSaldo(){
+    el("bal").textContent = bal === null ? "—" : usd(bal) + " USD";
+    var f = el("flt"), q = el("eq");
+    if (bal === null) {
+      f.textContent = "—"; q.textContent = "—"; f.className = "fv"; q.className = "fv";
+    } else {
+      f.textContent = sinal(flut); f.className = "fv " + (flut >= 0 ? "up" : "dn");
+      q.textContent = usd(bal + flut); q.className = "fv";
+    }
+    el("mt").textContent = vivo ? "MT5 live" : "MT5 offline";
+  }
+
+  /* ---- listas ---- */
+  function linha(p, fechada){
+    var compra = num(p.d) > 0, lucro = num(p.p);
+    var meta = fechada
+      ? hora(p.t) + " &middot; " + num(p.v).toFixed(2) + " lot"
+      : num(p.v).toFixed(2) + " lot &middot; " + preco(p.e) + " &rarr; " + preco(p.c);
+    return '<div class="row"><div>'
+      + '<div class="sym">' + par(p.s) + '</div>'
+      + '<div class="meta"><span class="tag ' + (compra ? "b" : "s") + '">' + (compra ? "BUY" : "SELL") + '</span>' + meta + '</div>'
+      + '</div><div class="pm"><div class="pl ' + (lucro >= 0 ? "up" : "dn") + '">' + sinal(lucro) + '</div>'
+      + '<div class="ps">' + (fechada ? "Closed" : "Live MT5") + '</div></div></div>';
+  }
+  function render(){
+    var fechadas = hist.filter(function(o){ return hoje(o.t); });
+    el("nl").textContent = pos.length;
+    el("nc").textContent = fechadas.length;
+    var lista = aba === "live" ? pos : fechadas;
+    var caixa = el("list");
+    if (!lista.length) {
+      caixa.innerHTML = aba === "live"
+        ? '<div class="empty"><b>No open trades</b>The bot has no position on MT5 right now.</div>'
+        : '<div class="empty"><b>Nothing closed today</b>Trades that close today show up here.</div>';
+      return;
+    }
+    var h = "";
+    for (var i = 0; i < lista.length; i++) h += linha(lista[i], aba !== "live");
+    caixa.innerHTML = h;
+  }
+
+  /* ---- leitura do MT5 (127.0.0.1) ---- */
+  function numero(o){
+    if (!o || typeof o.bal !== "number") return false;
+    ultimoOk = Date.now(); vivo = true;
+    bal = o.bal; flut = 0;
+    var ps = o.pos || [];
+    for (var i = 0; i < ps.length; i++) flut += num(ps[i].p);
+    pos = ps; hist = o.hist || [];
+    pintaSaldo(); render();
+    return true;
+  }
+  function nativo(){
+    try {
+      if (window.EWUS && window.EWUS.estado) {
+        var t = window.EWUS.estado();
+        if (t) { try { numero(JSON.parse(t)); } catch(e){} }
+      }
+    } catch(e){}
+  }
+  var buscando = false;
+  function ler(){
+    if (buscando) return;
+    buscando = true;
+    try {
+      fetch(URL + "?x=" + Date.now(), { cache: "no-store" })
+        .then(function(r){ return r.text(); })
+        .then(function(t){ var ok = false; try { ok = numero(JSON.parse(t)); } catch(e){} if (!ok) nativo(); buscando = false; },
+              function(){ buscando = false; nativo(); });
+    } catch(e){ buscando = false; nativo(); }
+  }
+  setInterval(function(){
+    if (document.hidden) return;
+    if (vivo && Date.now() - ultimoOk > 6000) { vivo = false; pintaSaldo(); }
+    ler();
+  }, 1000);
+
+  /* ---- janela de inicializacao e gatilho do MT5 ---- */
+  var PASSOS = [
+    "Starting bot engine",
+    "Starting systems",
+    "Connecting to MT5 platform",
+    "Syncing account 75101773",
+    "Loading market feed",
+    "Starting MT5"
+  ];
+  function abrirMT5(){
+    try { if (window.EWUS && window.EWUS.abrirMT5) { window.EWUS.abrirMT5(); return; } } catch(e){}
+    try { window.open("intent:#Intent;package=com.carlos.mt5web;end", "_blank"); } catch(e){}
+  }
+  function iniciar(){
+    if (estado === "running" || estado === "starting") return;
+    estado = "starting"; pintaEstado();
+    var box = el("boot"), ul = el("bootL");
+    ul.innerHTML = ""; box.className = "boot on";
+    var i = 0;
+    function passo(){
+      if (i > 0) { var ant = ul.children[i - 1]; if (ant) ant.className = "ok"; }
+      if (i >= PASSOS.length) { fim(); return; }
+      var li = document.createElement("li");
+      li.innerHTML = "<i></i><span>" + PASSOS[i] + "</span>";
+      ul.appendChild(li);
+      if (i === PASSOS.length - 1) {
+        setTimeout(function(){ abrirMT5(); }, 420);
+        setTimeout(function(){ if (ul.lastChild) ul.lastChild.className = "ok"; }, 1400);
+        setTimeout(fim, 2000);
+      }
+      i++;
+      if (i < PASSOS.length) setTimeout(passo, 620);
+    }
+    function fim(){
+      box.className = "boot";
+      if (estado === "starting") estado = "running";
+      salvar(); pintaEstado(); ler();
+    }
+    passo();
+  }
+  function pausar(){
+    if (estado === "running") { estado = "paused"; salvar(); pintaEstado(); return; }
+    if (estado === "paused") { estado = "running"; salvar(); pintaEstado(); }
+  }
+  function parar(){
+    estado = "idle"; salvar(); pintaEstado();
+    el("boot").className = "boot";
+  }
+
+  el("bStart").onclick = iniciar;
+  el("bPause").onclick = pausar;
+  el("bStop").onclick = parar;
+  var tbs = document.querySelectorAll(".tb");
+  for (var k = 0; k < tbs.length; k++) {
+    tbs[k].onclick = function(){
+      for (var j = 0; j < tbs.length; j++) tbs[j].className = "tb";
+      this.className = "tb on";
+      aba = this.getAttribute("data-t");
+      render();
+    };
+  }
+
+  pintaEstado(); pintaSaldo(); render(); ler();
+})();

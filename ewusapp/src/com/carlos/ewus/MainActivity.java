@@ -1,0 +1,157 @@
+package com.carlos.ewus;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.ComponentName;
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.KeyEvent;
+import android.view.WindowManager;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+/** EWUS - Earn While You Sleep: painel do bot (pasta EWUS do projeto). */
+public class MainActivity extends Activity {
+
+    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=1";
+    private WebView wv;
+
+    /* Saldo e ordens que o app MT5 serve no proprio aparelho (127.0.0.1).
+       Vai pela ponte nativa para nao esbarrar em CORS ou conteudo misto. */
+    private class Ponte {
+        @android.webkit.JavascriptInterface
+        public String estado() {
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL("http://127.0.0.1:7510/estado").openConnection();
+                c.setConnectTimeout(700);
+                c.setReadTimeout(700);
+                c.setRequestProperty("Cache-Control", "no-store");
+                if (c.getResponseCode() != 200) {
+                    return "";
+                }
+                InputStream in = c.getInputStream();
+                try {
+                    byte[] buf = new byte[1024];
+                    int n = 0, r;
+                    while (n < buf.length && (r = in.read(buf, n, buf.length - n)) > 0) {
+                        n += r;
+                    }
+                    return new String(buf, 0, n, "UTF-8");
+                } finally {
+                    in.close();
+                }
+            } catch (Exception e) {
+                return "";
+            } finally {
+                if (c != null) {
+                    c.disconnect();
+                }
+            }
+        }
+
+        /* Gatilho do Start: abre o MetaTrader do projeto. */
+        @android.webkit.JavascriptInterface
+        public void abrirMT5() {
+            try {
+                Intent i = new Intent();
+                i.setComponent(new ComponentName("com.carlos.mt5web", "com.carlos.mt5web.MainActivity"));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+                startActivity(i);
+            } catch (Exception e) { }
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (Build.VERSION.SDK_INT >= 21) {
+            getWindow().setStatusBarColor(Color.parseColor("#070B10"));
+            getWindow().setNavigationBarColor(Color.parseColor("#070B10"));
+        }
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.parseColor("#070B10"));
+
+        wv = new WebView(this);
+        wv.setBackgroundColor(Color.parseColor("#070B10"));
+        wv.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
+
+        WebSettings s = wv.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        if (Build.VERSION.SDK_INT >= 21) {
+            s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        }
+        s.setUserAgentString(s.getUserAgentString().replace("; wv", "") + " EWUSWebView/1.0");
+
+        wv.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (url != null && url.startsWith("http")) {
+                    view.loadUrl(url);
+                    return true;
+                }
+                return true;
+            }
+        });
+        wv.setWebChromeClient(new WebChromeClient());
+        wv.addJavascriptInterface(new Ponte(), "EWUS");
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            android.webkit.WebView.setWebContentsDebuggingEnabled(true);
+        }
+
+        root.addView(wv, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
+
+        if (state != null) {
+            wv.restoreState(state);
+        } else {
+            wv.loadUrl(HOME);
+        }
+    }
+
+    @Override
+    public boolean onKeyDown(int code, KeyEvent e) {
+        if (code == KeyEvent.KEYCODE_BACK && wv != null && wv.canGoBack()) {
+            wv.goBack();
+            return true;
+        }
+        return super.onKeyDown(code, e);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        if (wv != null) {
+            wv.saveState(out);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (wv != null) {
+            wv.destroy();
+            wv = null;
+        }
+        super.onDestroy();
+    }
+}
