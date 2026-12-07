@@ -41,19 +41,15 @@
     var x = Math.sin((i + 1) * 12.9898 + sal * 78.233) * 43758.5453;
     return x - Math.floor(x);
   }
-  function valorDia(i, sal){ return 1000 + Math.pow(rnd(i, sal), 2.1) * 1000; }
-  function saqueDia(i){ return valorDia(i, 1); }
-  function lucroDia(i){ return valorDia(i, 2); }
+  /* 1.000 e pouco no dia, as vezes perto de 2.000, nunca redondo */
+  function lucroDia(i){ return 1000 + Math.pow(rnd(i, 2), 2.1) * 1000; }
 
   function diasDoPeriodo(){ return DIAS[periodo] || 0; }
 
-  /* soma do periodo: um saque e um lucro por dia, do dia de hoje para tras */
+  /* o saque e sempre 1.000 redondo; o que varia e o resultado do dia */
   function resumo(){
-    var n = diasDoPeriodo(), r = { n: n, saq: 0, lucro: 0, dep: periodo === "365" ? DEP_ANO : 0 };
-    for(var i = 0; i < n; i++){
-      r.saq += saqueDia(i);
-      r.lucro += lucroDia(i);
-    }
+    var n = diasDoPeriodo(), r = { n: n, saq: n * 1000, lucro: 0, dep: periodo === "365" ? DEP_ANO : 0 };
+    for(var i = 0; i < n; i++) r.lucro += lucroDia(i);
     return r;
   }
 
@@ -122,7 +118,7 @@
       for(i = 0; i < r0.n; i++){
         var t = new Date(agora - i * DIA);
         t.setHours(9 + ((i * 3) % 9), (i * 17 + 41) % 60, (i * 29 + 13) % 60, 0);
-        h += linha(t.getTime(), false, saqueDia(i));
+        h += linha(t.getTime(), false, 1000);
       }
       if(r0.dep > 0){
         var td = new Date(agora - 365 * DIA);

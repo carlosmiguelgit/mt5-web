@@ -215,5 +215,14 @@
   document.addEventListener("visibilitychange", acordar);
   window.addEventListener("pageshow", acordar);
 
+  /* antes de qualquer dado do MT5, o app abre com os 20 USD de fabrica */
+  if (ultimoBal === null) {
+    var b0 = document.getElementById("acctBal");
+    if (b0) b0.textContent = usd(20);
+    var r0 = document.getElementById("balReal");
+    if (r0) r0.textContent = usd(20);
+    window.xnsSaldo = { bal: 20, flut: 0, demo: true };
+  }
+
   consultar();
 })();
