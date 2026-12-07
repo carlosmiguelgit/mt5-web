@@ -1571,7 +1571,7 @@ function renderTabs(){
   h+='<div>';
   var wl=ACC.wds.length?ACC.wds[ACC.wds.length-1]:null;
   var wt=wl?wl.t:(new Date(new Date().getFullYear()-1,new Date().getMonth(),new Date().getDate())).getTime();
-  h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+(wl?wl.id:"W-Real-USD-a2a3cc5351bb4f")+'</div></div><div class="posr"><div class="possub">'+dtParts(wt)[0]+' '+dtParts(wt)[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ACC.wd,2)+'</div></div></div>';
+  h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+(wl?wl.id:"W-Real-USD-a2a3cc5351bb4f")+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(wt))[0]+' '+dtParts(new Date(wt))[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ACC.wd,2)+'</div></div></div>';
   h+='</div>';
   h+='<div style="flex:1;overflow-y:auto" id="hbody">';
   if(HTAB==="pos"){
@@ -1582,7 +1582,7 @@ function renderTabs(){
   } else {
     if(!ACC.hist.length && !ACC.wds.length) h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No deals</p></div>';
     for(i=ACC.wds.length-1;i>=0;i--){ var ww=ACC.wds[i];
-      h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+ww.id+'</div></div><div class="posr"><div class="possub">'+dtParts(ww.t)[0]+' '+dtParts(ww.t)[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww.amt,2)+'</div></div></div>';
+      h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+ww.id+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(ww.t))[0]+' '+dtParts(new Date(ww.t))[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww.amt,2)+'</div></div></div>';
     }
     for(i=ACC.hist.length-1;i>=0;i--){ var dd=ACC.hist[i];
       h+='<div class="hrow" data-his="'+i+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(dd.entry,dpOf(dd.sym))+' &#8594; '+(dd.close!=null?fnum(dd.close,dpOf(dd.sym)):"&#8211;")+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(dd.pl>=0?"var(--price)":"var(--red)")+'">'+fnum(dd.pl,2)+'</div></div></div>'; }
