@@ -474,6 +474,8 @@ document.addEventListener("click",function(e){
 .hpgrid span{height:34px;display:flex;align-items:center;justify-content:center;font:400 13px RobotoM,Roboto,sans-serif;color:#E6E9EB;cursor:pointer;border-radius:50%}
 .hpgrid span.off{color:#6b7278;cursor:default}
 .hpgrid span.sel{background:#2f7bff;color:#fff;font-weight:700}
+.hpgrid span.rg{background:#1d3357;color:#fff;border-radius:6px}
+.hpsel{text-align:center;font:400 12px RobotoM,Roboto,sans-serif;color:#8E959C;padding:7px 0 0}
 .hpfoot{display:flex;justify-content:flex-end;gap:18px;padding:12px 2px 8px}
 .hpfoot button{background:none;border:0;color:#2f7bff;font:700 13px RobotoM,Roboto,sans-serif;letter-spacing:.5px;cursor:pointer}
 .theme-light .hpcard{background:#fff}
@@ -1280,7 +1282,7 @@ window.addEventListener("resize", function(){ drawChart(); });
 <div id="ticket"><div class="tkh"><button class="ico" id="tk-back" data-i="back"><span class="mi mi_back"></span></button><div class="tt" id="tk-title"></div><div class="ta"><button class="ico" id="tk-refresh" data-i="refresh"><span class="mi mi_refresh"></span></button></div></div><div class="tkb" id="tk-body"></div></div>
 <div class="sh" id="sh"><div class="shc" id="shc"></div></div>
 <script>
-var ACC={dealSeq0:0,bal:20,dep:20,swap:0,comm:0,pos:[],hist:[],wd:365000,wds:[]};
+var ACC={dealSeq0:0,bal:20,dep:20,swap:0,comm:0,pos:[],hist:[],wds:[]};
 var LSKEY="mt5acc5";
 function saveAcc(){ try{ localStorage.setItem(LSKEY, JSON.stringify({bal:ACC.bal,dep:ACC.dep,swap:ACC.swap,comm:ACC.comm,pos:ACC.pos,hist:ACC.hist})); }catch(e){} }
 function loadAcc(){ try{
@@ -1292,20 +1294,34 @@ function loadAcc(){ try{
   ACC.hist=(o.hist||[]).map(function(h){ h.time=h.time?new Date(h.time):new Date(); return h; });
   return true;
 }catch(e){ return false; } }
-/* Saques: total ja retirado (um ano de saques) + os novos. Fica gravado
-   no aparelho para nao voltar a 365 mil quando o app reabrir. */
-function wdSave(){ try{ localStorage.setItem("mt5wd", JSON.stringify({tot:ACC.wd,list:ACC.wds})); }catch(e){} }
-function wdLoad(){
-  try{
-    var j=localStorage.getItem("mt5wd");
-    if(j){ var o=JSON.parse(j); if(o && typeof o.tot==="number"){ ACC.wd=o.tot; ACC.wds=o.list||[]; return; } }
-  }catch(e){}
-  ACC.wd=365000; ACC.wds=[]; wdSave();
+/* Saques: base de um ano (1000 por dia nos ultimos 365 dias) + os saques
+   feitos pelo app. O total e o valor do periodo sao calculados na hora. */
+var WD_DIA=1000, WD_N=365;
+function wdBase(){
+  var out=[], h=new Date(), i, d, k;
+  for(i=1;i<=WD_N;i++){
+    d=new Date(h.getFullYear(),h.getMonth(),h.getDate()-i);
+    k=((d.getFullYear()*372+d.getMonth()*31+d.getDate())>>>0).toString(16);
+    out.push({amt:WD_DIA,t:d.getTime(),id:"W-Real-USD-"+("00000000"+k).slice(-8)});
+  }
+  return out;
 }
+function wdAll(){ return wdBase().concat(ACC.wds); }
+function wdSum(l){ var s=0, i; for(i=0;i<l.length;i++) s+=l[i].amt; return s; }
+function wdPeriodo(){
+  var r=perRange(), a=wdAll(), o=[], i, t;
+  for(i=0;i<a.length;i++){ t=a[i].t; if(!r[0]||(t>=r[0]&&t<r[1])) o.push(a[i]); }
+  o.sort(function(x,y){ return x.t-y.t; });
+  return o;
+}
+function wdSave(){ try{ localStorage.setItem("mt5wd", JSON.stringify({list:ACC.wds})); }catch(e){} }
+function wdLoad(){ try{
+  var j=localStorage.getItem("mt5wd");
+  if(j){ var o=JSON.parse(j); if(o && o.list) ACC.wds=o.list; }
+}catch(e){} }
 wdLoad();
 function addWithdraw(a){
   a=Math.abs(Number(a)||0); if(!(a>0)) return;
-  ACC.wd+=a;
   ACC.wds.push({amt:a,t:Date.now(),id:"W-Real-USD-"+Math.random().toString(16).slice(2,10)});
   wdSave(); try{ renderTabs(); }catch(e){}
 }
@@ -1564,7 +1580,7 @@ function openWithdraw(){
   openSheet('<div class="shh">Withdrawal<span class="x" id="sh-close">✕</span></div>'+
     '<div class="shk"><span>Amount</span><input id="wd-amt" value="1000.00" inputmode="decimal" '+
       'style="width:132px;text-align:right;background:#232527;border:1px solid #3B4047;border-radius:6px;color:#fff;font:700 15px RobotoM,Roboto,sans-serif;padding:7px 9px"></div>'+
-    '<div class="shk"><span>Withdrawn so far</span><b>'+fnum(ACC.wd,2)+'</b></div>'+
+    '<div class="shk"><span>Withdrawn so far</span><b>'+fnum(wdSum(wdAll()),2)+'</b></div>'+
     '<button class="shbtn" id="wd-ok" style="background:#c0392b;margin-top:10px">Withdraw</button>');
 }
 document.addEventListener("click", function(e){
@@ -1591,14 +1607,13 @@ var HPER={k:"3m",a:0,b:0}, HPOPEN=false, HPCAL=null;
    A contagem de dias segue a partir daqui (dia = 365 + dias corridos). */
 var ABERTURA=new Date(2026,7,7), DIAS_FECHADOS=365;
 function diasProjeto(){ return DIAS_FECHADOS+Math.floor((Date.now()-ABERTURA.getTime())/864e5); }
-var MESES=["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"];
+var MESES=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
 function rangeOf(k){
   var now=new Date(), b=now.getTime(), a=b, d;
   if(k==="hoje") a=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
   else if(k==="1w") a=b-7*864e5;
   else if(k==="1m"){ d=new Date(now); d.setMonth(d.getMonth()-1); a=d.getTime(); }
   else if(k==="3m"){ d=new Date(now); d.setMonth(d.getMonth()-3); a=d.getTime(); }
-  else if(k==="abert") a=ABERTURA.getTime();
   else if(k==="custom") return HPER.a?[HPER.a,HPER.b]:[0,b];
   else a=0;
   return [a,b];
@@ -1612,7 +1627,6 @@ function dt2(x){
 function perLabel(k){
   if(k==="custom") return HPER.a?(dt2(HPER.a)+" - "+dt2(HPER.b-864e5)):"";
   if(k==="hoje") return dt2(new Date());
-  if(k==="abert") return dt2(ABERTURA)+" - "+dt2(new Date());
   var r=rangeOf(k);
   return dt2(r[0])+" - "+dt2(r[1]);
 }
@@ -1623,14 +1637,14 @@ function noPer(t){
 }
 function openCal(){
   var d=(HPER.k==="custom"&&HPER.a)?new Date(HPER.a):new Date();
-  HPCAL={y:d.getFullYear(), m:d.getMonth(), d:d.getDate()};
+  HPCAL={y:d.getFullYear(), m:d.getMonth(), a:(HPER.k==="custom"?HPER.a:0), b:(HPER.k==="custom"&&HPER.b?HPER.b-864e5:0)};
   renderTabs();
 }
 function renderTabs(){
   var sc=document.getElementById("sc-history"); if(!sc) return;
   var lucro=0, i, hh=[];
   for(i=0;i<ACC.hist.length;i++){ if(noPer(ACC.hist[i].time)){ lucro+=ACC.hist[i].pl; hh.push(i); } }
-  var wwl=[]; for(i=0;i<ACC.wds.length;i++) if(noPer(ACC.wds[i].t)) wwl.push(ACC.wds[i]);
+  var wdp=wdPeriodo(), wdtot=wdSum(wdp), wwl=wdp;
   var h="";
   h+='<div class="hdr" style="height:58px;padding-top:4px">';
   h+='<button class="ico" data-drawer data-i="menu"></button>';
@@ -1638,17 +1652,16 @@ function renderTabs(){
   h+='<div class="hdr-a"><button class="ico" data-i="swap"></button><button class="ico" data-i="arrows"></button><button class="ico" id="h-cal" data-i="calendar"></button><button class="ico" data-i="report"></button></div></div>';
   h+='<div class="htabs"><button class="htab'+(HTAB==="pos"?" on":"")+'" data-ht="pos">POSITIONS</button><button class="htab'+(HTAB==="ord"?" on":"")+'" data-ht="ord">ORDERS</button><button class="htab'+(HTAB==="his"?" on":"")+'" data-ht="his">DEALS</button></div>';
   h+='<div style="padding:5px 12px 7px;border-bottom:1px solid #2a2a2c">';
-  var rows=[["Profit:",lucro],["Withdraw",-ACC.wd],["Swap:",ACC.swap],["Commission:",ACC.comm],["Balance:",ACC.bal]];
+  var rows=[["Profit:",lucro],["Withdraw",-wdtot],["Swap:",ACC.swap],["Commission:",ACC.comm],["Balance:",ACC.bal]];
   for(i=0;i<rows.length;i++){ var r=rows[i];
     var col=(r[0]==="Profit:")?(lucro>=0?"var(--price)":"var(--red)"):"var(--fg)";
     h+='<div style="display:flex;align-items:baseline;font-size:14.5px;padding:5px 0;font-weight:700"><span>'+r[0]+'</span><span style="flex:1;display:inline-block;vertical-align:baseline;height:2px;margin:0 8px 2px;background-image:radial-gradient(circle,var(--dots) 1px,transparent 1.1px);background-size:4.6px 2px;background-repeat:repeat-x;background-position:0 bottom"></span><span style="color:'+col+'">'+fnum(r[1],2)+'</span></div>';
   }
   h+='</div>';
-  h+='<div>';
-  var wl=ACC.wds.length?ACC.wds[ACC.wds.length-1]:null;
-  var wt=wl?wl.t:(new Date(new Date().getFullYear()-1,new Date().getMonth(),new Date().getDate())).getTime();
-  h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+(wl?wl.id:"W-Real-USD-a2a3cc5351bb4f")+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(wt))[0]+' '+dtParts(new Date(wt))[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ACC.wd,2)+'</div></div></div>';
-  h+='</div>';
+  var wl=wdp.length?wdp[wdp.length-1]:null;
+  if(wl){
+    h+='<div><div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+wl.id+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(wl.t))[0]+' '+dtParts(new Date(wl.t))[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(wl.amt,2)+'</div></div></div></div>';
+  }
   h+='<div style="flex:1;overflow-y:auto" id="hbody">';
   if(HTAB==="pos"){
     if(hh.length){ for(var pj=hh.length-1;pj>=0;pj--){ var dd=ACC.hist[hh[pj]], i=hh[pj];
@@ -1666,7 +1679,7 @@ function renderTabs(){
   h+='</div>';
   /* menu do calendario */
   if(HPOPEN){
-    var itens=[["hoje","Hoje"],["1w","Última semana"],["1m","Último mês"],["3m","Últimos 3 meses"],["abert","Desde a abertura"],["custom","Período Personalizado"]];
+    var itens=[["hoje","Today"],["1w","Last week"],["1m","Last month"],["3m","Last 3 months"],["custom","Custom period"]];
     h+='<div class="hpscrim" id="hpscrim"></div><div class="hpmenu">';
     for(i=0;i<itens.length;i++){
       var kk=itens[i][0], lb=perLabel(kk), on=(HPER.k===kk);
@@ -1680,16 +1693,22 @@ function renderTabs(){
     var fst=new Date(cy,cm,1).getDay(), dim=new Date(cy,cm+1,0).getDate(), cells='';
     for(i=0;i<fst;i++) cells+='<span></span>';
     for(var dnum=1;dnum<=dim;dnum++){
-      var fut=(new Date(cy,cm,dnum)>hj), selw=(HPCAL.d===dnum);
-      cells+='<span class="d'+(selw?' sel':'')+(fut?' off':'')+'" data-d="'+dnum+'">'+dnum+'</span>';
+      var tday=new Date(cy,cm,dnum).getTime();
+      var fut=(new Date(cy,cm,dnum)>hj);
+      var isA=(HPCAL.a===tday), isB=(HPCAL.b===tday);
+      var inRg=(HPCAL.a&&HPCAL.b&&tday>HPCAL.a&&tday<HPCAL.b);
+      cells+='<span class="d'+(isA||isB?' sel':'')+(inRg?' rg':'')+(fut?' off':'')+'" data-d="'+dnum+'">'+dnum+'</span>';
     }
+    var selTxt="Select a date";
+    if(HPCAL.a){ selTxt=dt2(new Date(HPCAL.a)); if(HPCAL.b) selTxt+=" - "+dt2(new Date(HPCAL.b)); }
     h+='<div class="hpcal"><div class="hpcard">'+
       '<div class="hpcico"><span class="mi mi_pencil"></span></div>'+
-      '<div class="hphead"><b>'+MESES[cm]+' DE '+cy+'</b><span class="hpdd">▾</span>'+
+      '<div class="hphead"><b>'+MESES[cm]+' '+cy+'</b><span class="hpdd">▾</span>'+
       '<span class="hpn" data-hpc="-1">‹</span><span class="hpn" data-hpc="1">›</span></div>'+
-      '<div class="hpweek"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>'+
+      '<div class="hpweek"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>'+
       '<div class="hpgrid">'+cells+'</div>'+
-      '<div class="hpfoot"><button id="hpcancel">CANCELAR</button><button id="hpok">OK</button></div>'+
+      '<div class="hpsel">'+selTxt+'</div>'+
+      '<div class="hpfoot"><button id="hpcancel">CANCEL</button><button id="hpok">OK</button></div>'+
       '</div></div>';
   }
   sc.innerHTML=h;
@@ -1701,14 +1720,21 @@ function renderTabs(){
     var k=el.getAttribute("data-per");
     if(k==="custom"){ HPOPEN=false; openCal(); return; }
     HPER.k=k; HPOPEN=false; renderTabs(); }; });
-  sc.querySelectorAll("[data-d]").forEach(function(el){ el.onclick=function(){ HPCAL.d=+el.getAttribute("data-d"); renderTabs(); }; });
+  sc.querySelectorAll("[data-d]").forEach(function(el){ el.onclick=function(){
+    var dd=+el.getAttribute("data-d"), tt=new Date(HPCAL.y,HPCAL.m,dd).getTime();
+    if(HPCAL.a && !HPCAL.b && tt>HPCAL.a) HPCAL.b=tt; else { HPCAL.a=tt; HPCAL.b=0; }
+    renderTabs(); }; });
   sc.querySelectorAll("[data-hpc]").forEach(function(el){ el.onclick=function(){
     var s=+el.getAttribute("data-hpc"), m=HPCAL.m+s, y=HPCAL.y;
     if(m<0){ m=11; y--; } if(m>11){ m=0; y++; }
-    HPCAL.m=m; HPCAL.y=y; HPCAL.d=0; renderTabs(); }; });
+    HPCAL.m=m; HPCAL.y=y; renderTabs(); }; });
   var hok=document.getElementById("hpok"); if(hok) hok.onclick=function(){
-    if(HPCAL && HPCAL.d){ var a0=new Date(HPCAL.y,HPCAL.m,HPCAL.d).getTime();
-      HPER.k="custom"; HPER.a=a0; HPER.b=new Date(HPCAL.y,HPCAL.m,HPCAL.d+1).getTime(); }
+    if(HPCAL && HPCAL.a){
+      var bnd;
+      if(HPCAL.b){ var be=new Date(HPCAL.b); bnd=new Date(be.getFullYear(),be.getMonth(),be.getDate()+1).getTime(); }
+      else { var nn=new Date(); bnd=new Date(nn.getFullYear(),nn.getMonth(),nn.getDate()+1).getTime(); }
+      HPER.k="custom"; HPER.a=HPCAL.a; HPER.b=bnd;
+    }
     HPCAL=null; renderTabs(); };
   var hcn=document.getElementById("hpcancel"); if(hcn) hcn.onclick=function(){ HPCAL=null; renderTabs(); };
   sc.querySelectorAll("[data-ht]").forEach(function(b){ b.onclick=function(){ HTAB=b.getAttribute("data-ht"); HPOPEN=false; renderTabs(); }; });
