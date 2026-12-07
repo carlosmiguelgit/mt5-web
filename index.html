@@ -1678,7 +1678,7 @@ function rangeOf(k){
   /* Last 3 months = 90 dias: 7 dias = 7.000, 30 dias = 30.000, 90 dias = 90.000.
      Termina no fim do dia de hoje, entao o dia corrente (que ainda nao sacou)
      nao entra: ontem e os 89 dias antes dele. */
-  else if(k==="3m"){ var fimDia=new Date(now.getFullYear(),now.getMonth(),now.getDate()); a=fimDia.getTime()-90*864e5; b=fimDia.getTime()+1; }
+  else if(k==="3m"){ var fimDia=new Date(now.getFullYear(),now.getMonth(),now.getDate()); a=fimDia.getTime()-90*864e5; b=fimDia.getTime(); }
   else if(k==="custom") return HPER.a?[HPER.a,HPER.b]:[0,b];
   else a=0;
   return [a,b];
