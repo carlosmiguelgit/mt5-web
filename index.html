@@ -1998,6 +1998,9 @@ function botLerComando(){
      posicoes e saldo) sai do dia de hoje; dia anterior intacto (Pause nao). */
   if(c==="stop" && !BOTSTP){ BOTSTP=true; BOTPAUSA=false; BOTDIAINI=0; try{ botResetDia(); }catch(e){} BOTBALINI=ACC.bal; botDiaSalvar(); }
   else if(c!=="stop"){ BOTSTP=false; }
+  /* Voltou a operar: o marco do Stop sai de cena. O dia recomeca do zero e o
+     History volta a mostrar, ao vivo, o que fechar daqui pra frente. */
+  if(c==="run" && (STP || PRG)){ STP=""; PRG=null; try{ saveAcc(); renderTabs(); }catch(e){} }
   return c;
 }
 /* Tudo de hoje, desde o Stop, deixa de aparecer como se o dia ainda nao
