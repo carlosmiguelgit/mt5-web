@@ -7,7 +7,7 @@
   var parou = false;                 /* Stop apertado: o reset tem de chegar ao MT5 */
   var cmdMt5 = "";                   /* ultimo comando visto na ponte do MT5 */
   var aba = "live";
-  var bal = null, flut = 0, pos = [], hist = [], vivo = false, ultimoOk = 0, stp = "", prg = null;
+  var bal = 20, flut = 0, pos = [], hist = [], vivo = false, ultimoOk = 0, stp = "", prg = null;
 
   /* Toda abertura do painel comeca Idle: o bot so anda quando o Start e
      apertado aqui. Fechar e abrir o MT5 nao liga nada. */
@@ -75,9 +75,9 @@
 
   /* ---- saldo ---- */
   function pintaSaldo(){
-    var b = el("bal"), txt = (bal === null ? "0.00" : usd(bal)) + " USD";
+    var b = el("bal"), txt = usd(bal) + " USD";
     b.textContent = txt;
-    b.className = "bv" + (bal === null ? " dim" : "");
+    b.className = "bv";
     b.style.fontSize = (txt.length > 13 ? 20 : txt.length > 11 ? 24 : 28) + "px";
     var f = el("flt"), q = el("eq");
     if (bal === null) {
@@ -128,10 +128,10 @@
   function numero(o){
     if (!o || typeof o.bal !== "number") return false;
     ultimoOk = Date.now(); vivo = true;
-    bal = o.bal; flut = 0;
+    bal = (o.cmd === "run" ? o.bal : 20); flut = 0;
     var ps = o.pos || [];
     for (var i = 0; i < ps.length; i++) flut += num(ps[i].p);
-    pos = ps; hist = o.hist || [];
+    pos = (o.cmd === "run" ? ps : []); hist = (o.cmd === "run" ? (o.hist || []) : []);
     stp = (typeof o.stp === "string") ? o.stp : ""; prg = o.prg || null;
     /* O MT5 pausa sozinho quando o dia bate a meta de 1.000: adota a pausa
        aqui tambem, senao o start periodico reabria o bot no mesmo instante. */
