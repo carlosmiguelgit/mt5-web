@@ -1292,7 +1292,7 @@ var LSKEY="mt5acc5";
    (iguais) a cada abertura, entao nao ocupam espaco nem incham o localStorage. */
 function saveAcc(){ try{
   var reais=ACC.hist.filter(function(h){ return !h.sd; }).slice(0,2000);
-  var pac={bal:ACC.bal,dep:ACC.dep,swap:ACC.swap,comm:ACC.comm,pos:ACC.pos,hist:reais};
+  var pac={v:"2",bal:ACC.bal,dep:ACC.dep,swap:ACC.swap,comm:ACC.comm,pos:ACC.pos,hist:reais};
   /* Stop = reset do dia. Fechar e abrir o app nao pode ressuscitar o dia que o
      Stop zerou: vai junto o dia do Stop, a divisa do recomeco (PRG) e os saques
      que o Stop tirou do dia. Sem Stop no dia, nada extra e gravado. */
@@ -1796,11 +1796,12 @@ function renderTabs(){
   h+='<div class="hdr-a"><button class="ico" data-i="swap"></button><button class="ico" data-i="arrows"></button><button class="ico" id="h-cal" data-i="calendar"></button><button class="ico" data-i="report"></button></div></div>';
   h+='<div class="htabs"><button class="htab'+(HTAB==="pos"?" on":"")+'" data-ht="pos">POSITIONS</button><button class="htab'+(HTAB==="ord"?" on":"")+'" data-ht="ord">ORDERS</button><button class="htab'+(HTAB==="his"?" on":"")+'" data-ht="his">DEALS</button></div>';
   h+='<div style="padding:5px 12px 7px;border-bottom:1px solid #2a2a2c">';
-  /* Balance do History = resultado do periodo (profit + withdraw + swap + commission),
-     igual ao MT5: saque e negativo, entao o periodo pode fechar negativo.
-     No Today o Balance e o saldo da conta: comeca em 20,00 e anda com o
-     resultado do dia, igual ao numero grande do app. */
-  var saldoPer=lucro-wdtot+ACC.swap+commPer;
+  /* Balance do History = saldo de abertura (20,00) + profit - withdraw + swap:
+     comeca o dia com 20, para em 1.020, saca 1.000 e volta a 20 - e assim
+     todo dia, entao o periodo fecha nos 20,00 de abertura. A comissao e so
+     a linha informativa (o lucro das operacoes ja e o valor liquido).
+     No Today o Balance e o proprio saldo da conta. */
+  var saldoPer=HBASE+lucro-wdtot+ACC.swap;
   if(HPER.k==="hoje") saldoPer=ACC.bal;
   var rows=[["Profit:",lucro],["Withdraw",-wdtot],["Swap:",ACC.swap],["Commission:",commPer],["Balance:",saldoPer]];
   for(i=0;i<rows.length;i++){ var r=rows[i];
@@ -2560,12 +2561,12 @@ try{ var _raw=localStorage.getItem(LSKEY);
     if(_o && _o.stp && _o.stp.dia===diaK(new Date())) _reset=_o.stp;
     // Versão nova: a partir de v2, o histórico já vem com lucro de 1.000 por dia.
     // Se a versão for antiga, zera o histórico e re-semeia.
-    if(_o && _o.v!="2") _histAntes=[];
+    if(_o && _o.v!="2") _histAntes=_histAntes.filter(function(h){ return !h.sd; });
     // Marca versão nova no localStorage para não re-seed toda abertura
     localStorage.setItem("mt5history_v","2");
   }
 }catch(e){}
-var ultimoDia = localStorage.getItem(mt5_diaUlt); var hoje = diaK(new Date()); if(ultimoDia !== hoje){ var dias = Number(ultimoDia)||0; localStorage.setItem(mt5_diaAberto, (dias+1).toString()); localStorage.setItem(mt5_diaUlt, hoje); } var diasAberto = Number(localStorage.getItem(mt5_diaAberto)||1); ACC.bal = 20 * diasAberto; ACC.dep = 20 * diasAberto; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=20;
+ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=20;
 // Se ainda não houver histórico seeded (versão antiga que zera), roda o seed agora
 if(ACC.hist.length===0||!ACC.hist.some(h=>h.sd)){ semearHistorico(400); }
 /* Reabriu o app: o dia segue de onde estava. O saldo iguala o que o EWUS e a
@@ -2773,5 +2774,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=33").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=34").catch(function(){});});}</script>
 </body></html>
