@@ -165,11 +165,7 @@
       + '<div class="r"><span class="k">Payment method</span><span class="v" id="cfMetodo">BinancePay</span></div>'
       + '<div class="r"><span class="k">From account</span><span class="v" id="cfConta"></span></div>'
       + '</div>'
-      + '<div class="scards">'
-      + '<div class="r"><span class="k">Location</span><span class="v">Brazil</span></div>'
-      + '<div class="r"><span class="k">Device</span><span class="v" id="cfDev"></span></div>'
-      + '<div class="r"><span class="k">App version</span><span class="v">Exness Trade app 4.76</span></div>'
-      + '</div>'
+
       + '<button class="sbtnam" id="cfConfirmar"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.6l4.6 4.6L19.5 6.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Confirm</button>'
       + '<button class="srej" id="cfRejeitar"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.7"/><path d="M6 18L18 6" stroke="currentColor" stroke-width="1.7"/></svg>Reject</button>'
       + '</div></section>'
@@ -343,7 +339,6 @@
     document.getElementById("cfValor").textContent = usd(st.valor) + " USD";
     document.getElementById("cfMetodo").textContent = st.metodo === "Binance Pay" ? "BinancePay" : st.metodo;
     document.getElementById("cfConta").textContent = conta();
-    document.getElementById("cfDev").textContent = dispositivo();
     document.getElementById("saqVerif").style.display = "flex";
     document.getElementById("saqConfirma").classList.remove("on");
     document.getElementById("saqCod").classList.remove("on");
