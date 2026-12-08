@@ -204,7 +204,6 @@
       if (no) no.textContent = "# " + conta;
     }
     var b = document.getElementById("acctBal");
-    if (b) b.classList.toggle("frio", !ativo2);
     vivo = ativo2;
     window.xnsPonte = { vivo: !!ativo2 };
     var card = document.getElementById("acctCard");

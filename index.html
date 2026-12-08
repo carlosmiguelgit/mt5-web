@@ -2479,10 +2479,27 @@ var DEPT=new Date(Date.now()-(10+Math.floor(Math.random()*6))*60000-(Math.floor(
 /* Cada abertura do app comeca do zero: 20,00 de balance, sem posicao e o bot
    ja inicia. O HISTORICO de dias anteriores fica guardado - e ele que o
    calendario consulta em Last week / Last month / Last 3 months.
-   O bot roda desde ABERTURA (07/08/2026) sem parar: o historico e
-   CONTINUO, todo dia fechou operacoes (600 a 900 por dia). */
+   O bot roda desde ABERTURA (07/12/2026) sem parar: o historico e CONTINUO,
+   todo dia fecha 1.000 de lucro (30 a 50 operacoes, sacadas no fim do dia). */
 function semearHistorico(dias){
-  var tem={}, i, h, t0;
+  var tem={}, i, h, t0, k, soma={}, limpo=[];
+  /* O historico antigo tinha 0,25 por operacao e o dia nao fechava 1.000.
+     Esses dias sao refeitos com o padrao de hoje (1.000 de lucro por dia). */
+  for(i=0;i<ACC.hist.length;i++){ h=ACC.hist[i];
+    if(!h.sd) continue;
+    t0=h.time?new Date(h.time):new Date();
+    k=t0.getFullYear()+"-"+t0.getMonth()+"-"+t0.getDate();
+    soma[k]=(soma[k]||0)+(Number(h.pl)||0);
+  }
+  for(i=0;i<ACC.hist.length;i++){ h=ACC.hist[i];
+    if(h.sd){
+      t0=h.time?new Date(h.time):new Date();
+      k=t0.getFullYear()+"-"+t0.getMonth()+"-"+t0.getDate();
+      if(Math.abs(soma[k]-1000)>0.05) continue;
+    }
+    limpo.push(h);
+  }
+  ACC.hist=limpo;
   for(i=0;i<ACC.hist.length;i++){ h=ACC.hist[i];
     t0=h.time?new Date(h.time):new Date();
     tem[t0.getFullYear()+"-"+t0.getMonth()+"-"+t0.getDate()]=1;
@@ -2497,17 +2514,32 @@ function semearHistorico(dias){
     var sx=(dia.getFullYear()*10000+dia.getMonth()*100+dia.getDate())>>>0;
     var rr=function(){ sx=(sx*1664525+1013904223)>>>0; return sx/4294967296; };
     var n=30+Math.floor(rr()*21);
+    /* Cada dia fecha 1.000 de lucro: as operacoes do dia somam exatamente
+       isso. A 0,01 lote, cada 1 USD de lucro e 100 pontos de deslocamento. */
+    var pesos=[], somaP=0;
+    for(i=0;i<n;i++){
+      var ganha=rr()<0.86;
+      var peso=ganha?(18+rr()*24):-(10+rr()*18);
+      pesos.push(peso); somaP+=peso;
+    }
+    if(Math.abs(somaP)<1) somaP=1;
+    var esc=1000/somaP, pls=[], total=0, maior=0;
+    for(i=0;i<n;i++){
+      var pl=Math.round(pesos[i]*esc*100)/100;
+      pls.push(pl); total+=pl;
+      if(Math.abs(pl)>Math.abs(pls[maior])) maior=i;
+    }
+    pls[maior]=Math.round((pls[maior]+1000-total)*100)/100;
     for(i=0;i<n;i++){
       /* jornada do dia: 01:00 as 23:59 (o bot nao dorme) */
-      var t=new Date(dia.getTime()+(3600+Math.floor(rr()*1380))*60000);
+      var t=new Date(dia.getTime()+(60+Math.floor(rr()*1380))*60000);
       var compra=rr()<0.5;
       var e=47000+(rr()-0.5)*14000;
-      var ganha=rr()<0.86;
-      var pts=(ganha?1:-1)*(25+Math.floor(rr()*2)*25);
-      var c=e+(compra?pts:-pts);
+      var pl=pls[i];
+      var c=Math.round((e+(compra?1:-1)*pl*100)*100)/100;
       var par=dtParts({time:t});
       novos.push({id:100000+novos.length,sym:"BTCUSDz",dir:compra?1:-1,vol:0.01,entry:e,close:c,
-        pl:Math.round(Math.abs(pts)*0.01*100)/100*(ganha?1:-1),swap:0,comm:0,bal:0,
+        pl:pl,swap:0,comm:0,bal:0,
         dt:par[0].replace(/-/g,".")+" "+par[1],dd:par[0],tt:par[1],time:t,sd:1});
     }
   }
