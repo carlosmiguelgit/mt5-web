@@ -2017,6 +2017,9 @@ function botResetDia(){
   for(i=0;i<ACC.hist.length;i++) if(hVis(ACC.hist[i].id,ACC.hist[i].time)) novos.push(ACC.hist[i]);
   ACC.hist=novos;
   ACC.swap=0; ACC.comm=0;
+  /* Stop = dia zerado tambem no saldo: volta ao de abertura (20,00), entao o
+     MT5, o EWUS e o Exness mostram o mesmo numero zerado. */
+  ACC.bal=HBASE;
   SP=SP.concat((ACC.wds||[]).filter(function(w){ return diaK(new Date(w.t))===dia; }));
   ACC.wds=(ACC.wds||[]).filter(function(w){ return diaK(new Date(w.t))!==dia; });
   wdSave();

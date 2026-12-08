@@ -23,7 +23,7 @@ import java.net.URLEncoder;
 /** EWUS - Earn While You Sleep: painel do bot (pasta EWUS do projeto). */
 public class MainActivity extends Activity {
 
-    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=3";
+    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=4";
     private WebView wv;
 
     /* Saldo e ordens que o app MT5 serve no proprio aparelho (127.0.0.1).

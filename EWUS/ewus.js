@@ -4,6 +4,7 @@
   var URL = "http://127.0.0.1:7510/estado";
   var KEY = "ewus_st";
   var estado = "idle";              /* idle | starting | running | paused */
+  var parou = false;                 /* Stop apertado: o reset tem de chegar ao MT5 */
   var cmdMt5 = "";                   /* ultimo comando visto na ponte do MT5 */
   var aba = "live";
   var bal = null, flut = 0, pos = [], hist = [], vivo = false, ultimoOk = 0, stp = "", prg = null;
@@ -12,6 +13,9 @@
      apertado aqui. Fechar e abrir o MT5 nao liga nada. */
   estado = "idle";
   try { localStorage.setItem(KEY, estado); } catch(e){}
+  /* Stop pendente de uma sessao anterior (o MT5 podia estar fechado): insiste
+     ate ele abrir e confirmar o reset - abrir o MT5 depois ja zera o dia. */
+  try { parou = localStorage.getItem("ewus_parou") === "1"; } catch(e) { parou = false; }
 
   function num(v){ v = Number(v); return isFinite(v) ? v : 0; }
   function usd(v){
@@ -45,7 +49,10 @@
     pa.textContent = "Pause";
     sp.disabled = estado === "idle" || estado === "starting";
   }
-  function salvar(){ try { localStorage.setItem(KEY, estado); } catch(e){} }
+  function salvar(){
+    try { localStorage.setItem(KEY, estado); } catch(e){}
+    try { localStorage.setItem("ewus_parou", parou ? "1" : "0"); } catch(e){}
+  }
 
   /* ---- Start/Pause/Stop chegam ao MT5 pelo servidor local da ponte ---- */
   function manda(acao){
@@ -53,16 +60,18 @@
     try { fetch("http://127.0.0.1:7510/cmd?acao=" + acao + "&x=" + Date.now(), { cache: "no-store" }); } catch(e){}
   }
   function sincroniza(){
-    /* Idle nao manda nada: abrir o painel nao zera nem liga o MetaTrader. */
-    if (estado === "idle" || estado === "starting") return;
+    /* Idle nao liga o MetaTrader. So insiste no Stop se ele foi apertado e o
+       MT5 ainda nao confirmou (MT5 fechado na hora do Stop). */
+    if (estado === "idle" || estado === "starting") { if (parou) manda("stop"); return; }
     /* Meta batida no MT5: nao reenvia start por cima da pausa. */
     if (estado === "running" && cmdMt5 === "pause") { estado = "paused"; salvar(); pintaEstado(); return; }
     manda(estado === "running" ? "start" : "pause");
   }
   setInterval(function(){ if (!document.hidden) sincroniza(); }, 6000);
   /* Abriu o painel: o bot fica PARADO ate o Start daqui (pausa, sem zerar
-     nada). O Start e o unico jeito de o MetaTrader comecar a operar. */
-  setTimeout(function(){ if (estado === "idle") manda("pause"); }, 1500);
+     nada). O Start e o unico jeito de o MetaTrader comecar a operar; se um
+     Stop ficou pendente, o que se repete e o Stop. */
+  setTimeout(function(){ if (estado === "idle") manda(parou ? "stop" : "pause"); }, 1500);
 
   /* ---- saldo ---- */
   function pintaSaldo(){
@@ -171,6 +180,7 @@
   }
   function iniciar(){
     if (estado === "running" || estado === "starting") return;
+    parou = false; salvar();
     estado = "starting"; pintaEstado();
     /* O MetaTrader pode estar abrindo agora: insiste no start algumas vezes. */
     manda("start");
@@ -205,7 +215,11 @@
     if (estado === "paused") { estado = "running"; salvar(); pintaEstado(); manda("start"); }
   }
   function parar(){
-    estado = "idle"; salvar(); pintaEstado(); manda("stop");
+    estado = "idle"; parou = true; salvar(); pintaEstado(); manda("stop");
+    /* Stop e reset do dia: o saldo volta ao de abertura (20,00) ja aqui, sem
+       esperar o MT5 - e quando ele abrir recebe o mesmo reset. */
+    bal = 20; flut = 0; pos = []; hist = []; vivo = false;
+    pintaSaldo(); render();
     el("boot").className = "boot";
   }
 
