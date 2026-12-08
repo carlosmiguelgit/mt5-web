@@ -88,6 +88,41 @@
     todos: txLer,
     redesenhar: renderFechadas
   };
+
+  /* ---- saque concluido aqui -> app MT5 (desconta do saldo e entra no History) ----
+     Avisa pela ponte do aparelho (nativo XNSSaque -> 127.0.0.1:7510/saque).
+     Se o MT5 estiver fechado, o aviso fica na fila do proprio app e e repetido
+     ate o MT5 abrir; a chave impede que o mesmo saque entre duas vezes. */
+  var SAQ_FILA = "xns_saqfila";
+  function saqFila(){
+    try { var a = JSON.parse(localStorage.getItem(SAQ_FILA) || "[]"); return a && a.length ? a : []; } catch(e){ return []; }
+  }
+  function saqGravar(a){ try { localStorage.setItem(SAQ_FILA, JSON.stringify(a)); } catch(e){} }
+  function saqEnviar(o){
+    try {
+      if(!(window.XNSSaque && window.XNSSaque.enviar)) return false;
+      var r = String(window.XNSSaque.enviar(String(o.v), String(o.m || ""), String(o.k)) || "");
+      return r.indexOf('"ok":1') >= 0;
+    } catch(e){ return false; }
+  }
+  function saqTentar(){
+    var a = saqFila();
+    if(!a.length) return;
+    var rest = [], i;
+    for(i = 0; i < a.length; i++) if(!saqEnviar(a[i])) rest.push(a[i]);
+    if(rest.length !== a.length) saqGravar(rest);
+  }
+  window.xnsSaqueMT5 = function(valor, metodo){
+    var v = Math.round((Number(valor) || 0) * 100) / 100;
+    if(!(v > 0)) return;
+    var k = "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    var a = saqFila();
+    a.push({ v: v, m: String(metodo || "BinancePay"), t: Date.now(), k: k });
+    saqGravar(a);
+    saqTentar();
+  };
+  setInterval(saqTentar, 4000);
+  saqTentar();
   (function(){
     try {
       if(!localStorage.getItem("xns_1a")){

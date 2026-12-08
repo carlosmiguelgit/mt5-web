@@ -2603,6 +2603,43 @@ setInterval(function(){ updPill(); updRows(); updTradebar(); updPbar(); spotAll(
   if(STP && PRG && Date.now()>PRG.end){ PRG=null; saveAcc(); try{ renderTabs(); }catch(e){} }
 },600); updPill(); spotAll();
 
+/* ===== Saque concluido no app da Exness =====
+   O app da Exness avisa a ponte do aparelho (127.0.0.1:7510/saque). Aqui o
+   saque novo entra uma unica vez: cai do saldo, vira linha "Withdrawal" no
+   History (hoje) e a contagem da meta recomeca do saldo que sobrou. O ultimo
+   id aplicado fica guardado para nao descontar duas vezes ao reabrir o MT5. */
+function aplicarSaquesExternos(){
+  try{
+    if(!window.MT5Native || !MT5Native.saques) return;
+    var a=JSON.parse(String(MT5Native.saques()||"[]"));
+    if(!a || !a.length) return;
+    var ult=Number(localStorage.getItem("mt5saqm")||0)||0, mudou=false, i;
+    for(i=0;i<a.length;i++){
+      var s=a[i], id=Number(s.id)||0;
+      if(!(id>ult)) continue;
+      ult=id;
+      var amt=Number(s.v)||0;
+      if(!(amt>0)) continue;
+      var t=s.t?new Date(Number(s.t)):new Date();
+      ACC.bal=Math.round((ACC.bal-amt)*100)/100;
+      if(ACC.bal<0) ACC.bal=0;
+      ACC.wds.push({amt:amt,t:t.getTime(),id:"W-Real-USD-"+("00000000"+(id>>>0).toString(16)).slice(-8),m:String(s.m||"")});
+      mudou=true;
+    }
+    if(ult>0) localStorage.setItem("mt5saqm", String(ult));
+    if(!mudou) return;
+    wdSave();
+    /* Saldo novo: o bot nao pode voltar ao saldo congelado antigo e a meta
+       passa a contar de novo a partir do que sobrou (20,00 no caso do saque). */
+    BOTBAL=ACC.bal;
+    BOTBALINI=ACC.bal; BOTDIAINI=botGanhoHoje(); botDiaSalvar();
+    saveAcc(); renderTrade(); renderTabs(); updPill(); updRows();
+  }catch(e){}
+}
+window.aplicarSaquesMT5=aplicarSaquesExternos;
+setInterval(aplicarSaquesExternos, 1500);
+setTimeout(aplicarSaquesExternos, 800);
+
 function isStandalone(){ try{ if(/[?&]app=1/.test(location.search)) return true; return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true; }catch(e){ return false; } }
 function fitDev(){
   var d=document.querySelector(".device"); if(!d) return;

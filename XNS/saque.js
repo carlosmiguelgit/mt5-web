@@ -477,6 +477,8 @@
 
   function concluir(){
     if(window.xnsTx) window.xnsTx.add("saq", st.valor, { metodo: st.metodo });
+    /* avisa o MT5: o saldo cai e o Withdraw entra no History dele */
+    try{ if(window.xnsSaqueMT5) window.xnsSaqueMT5(st.valor, st.metodo); }catch(e){}
     fechar();
     if(empurrou){ empurrou = false; try { history.back(); } catch(e) {} }
     if(window.xnsPerfMostrar) window.xnsPerfMostrar();

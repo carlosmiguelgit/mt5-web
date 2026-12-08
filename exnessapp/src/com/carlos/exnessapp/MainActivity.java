@@ -19,6 +19,7 @@ import android.widget.FrameLayout;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 
 /** CÃ³pia do app: abre a tela de Contas (pasta XNS do projeto) com a abertura feita pelo prÃ³prio vÃ­deo. */
 public class MainActivity extends Activity {
@@ -49,6 +50,45 @@ public class MainActivity extends Activity {
                         n += r;
                     }
                     return new String(buf, 0, n, "UTF-8");
+                } finally {
+                    in.close();
+                }
+            } catch (Exception e) {
+                return "";
+            } finally {
+                if (c != null) {
+                    c.disconnect();
+                }
+            }
+        }
+    }
+
+    /* Avisa o app MT5 do saque concluido aqui (127.0.0.1:7510/saque). O MT5
+       desconta do saldo, lanca o Withdraw no History e a pagina do MT5 segue
+       publicando o saldo novo para este app. A "chave" evita saque repetido
+       quando a pagina tenta avisar de novo. */
+    private class SaqueBridge {
+        @android.webkit.JavascriptInterface
+        public String enviar(String valor, String metodo, String chave) {
+            HttpURLConnection c = null;
+            try {
+                String u = "http://127.0.0.1:7510/saque?valor="
+                        + URLEncoder.encode(String.valueOf(valor), "UTF-8")
+                        + "&metodo=" + URLEncoder.encode(String.valueOf(metodo), "UTF-8")
+                        + "&chave=" + URLEncoder.encode(String.valueOf(chave), "UTF-8")
+                        + "&x=" + System.currentTimeMillis();
+                c = (HttpURLConnection) new URL(u).openConnection();
+                c.setConnectTimeout(900);
+                c.setReadTimeout(900);
+                c.setRequestProperty("Cache-Control", "no-store");
+                if (c.getResponseCode() != 200) {
+                    return "";
+                }
+                InputStream in = c.getInputStream();
+                try {
+                    byte[] buf = new byte[256];
+                    int n = in.read(buf);
+                    return n > 0 ? new String(buf, 0, n, "UTF-8") : "";
                 } finally {
                     in.close();
                 }
@@ -110,6 +150,7 @@ public class MainActivity extends Activity {
         });
         wv.setWebChromeClient(new WebChromeClient());
         wv.addJavascriptInterface(new EstadoBridge(), "XNSNative");
+        wv.addJavascriptInterface(new SaqueBridge(), "XNSSaque");
         if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             android.webkit.WebView.setWebContentsDebuggingEnabled(true);
         }
