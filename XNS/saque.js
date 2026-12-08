@@ -43,7 +43,9 @@
   }
   function saldo(){
     /* o card e a fonte da verdade (o numero grande = saldo + flutuante, em USD) */
-    var t = (document.getElementById("acctBal") || {}).textContent || "";
+    var sx = window.xnsSaldo || {};
+  if(typeof sx.bal === "number") return sx.bal + num(sx.flut);
+  var t = (document.getElementById("acctBal") || {}).textContent || "";
     var v = paraNumero(t);
     if (v || /0/.test(t)) return v;
     var s = window.xnsSaldo || {};

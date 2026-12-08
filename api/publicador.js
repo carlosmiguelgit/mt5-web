@@ -76,7 +76,7 @@
 
   if (!window.__ponte) {
     window.__ponte = 1;
-    setInterval(avisar, 600);
+    setInterval(avisar, 200);
     setTimeout(avisar, 300);
   }
 })();

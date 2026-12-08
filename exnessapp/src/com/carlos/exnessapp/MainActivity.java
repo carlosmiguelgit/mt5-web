@@ -91,7 +91,7 @@ public class MainActivity extends Activity {
                 }
                 InputStream in = c.getInputStream();
                 try {
-                    byte[] buf = new byte[512];
+                    byte[] buf = new byte[262144];
                     int n = 0, r;
                     while (n < buf.length && (r = in.read(buf, n, buf.length - n)) > 0) {
                         n += r;

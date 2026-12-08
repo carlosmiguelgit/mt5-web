@@ -188,7 +188,7 @@
     if (ultimoBal !== null) {
       /* numero grande = saldo + flutuante (equity), igual a foto */
       var el = document.getElementById("acctBal");
-      if (el) el.textContent = usd(ultimoBal + ultimoFlut);
+      if (el) el.textContent = usd(ultimoBal);
       var real = document.getElementById("balReal");
       if (real) real.textContent = usd(ultimoBal);
       var f = document.getElementById("balFloat");
@@ -276,10 +276,10 @@
   function longe(){
     var s = document.getElementById("saq");
     if (s && s.classList.contains("on")) return true;
-    if (vivo && (Date.now() - ultimoOk) < 1200) return true;
+    /* Mantem a leitura frequente: nao bloqueia consultas so porque o ultimo estado chegou agora. */
     return false;
   }
-  setInterval(function(){ if (document.hidden || longe()) return; consultar(); }, 1000);
+  setInterval(function(){ if (document.hidden || longe()) return; consultar(); }, 250);
   setInterval(vigiar, 1000);
   document.addEventListener("visibilitychange", acordar);
   window.addEventListener("pageshow", acordar);

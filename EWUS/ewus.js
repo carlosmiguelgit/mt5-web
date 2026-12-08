@@ -163,7 +163,7 @@
     if (document.hidden) return;
     if (vivo && Date.now() - ultimoOk > 6000) { vivo = false; pintaSaldo(); }
     ler();
-  }, 1000);
+  }, 250);
 
   /* ---- janela de inicializacao e gatilho do MT5 ---- */
   var PASSOS = [
