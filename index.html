@@ -1756,7 +1756,10 @@ function openCal(){
 function renderTabs(){
   var sc=document.getElementById("sc-history"); if(!sc) return;
   var lucro=0, i, hh=[], cortes=perCortes(), c0;
-  for(i=0;i<ACC.hist.length;i++){ if(hVis(ACC.hist[i].id,ACC.hist[i].time)){ lucro+=ACC.hist[i].pl; hh.push(i); } }
+  /* Today = o dia de verdade: so as operacoes reais (a historia de exemplo dos
+     dias passados nao infla o lucro de hoje). */
+  var soReal=(HPER.k==="hoje");
+  for(i=0;i<ACC.hist.length;i++){ if(soReal && ACC.hist[i].sd) continue; if(hVis(ACC.hist[i].id,ACC.hist[i].time)){ lucro+=ACC.hist[i].pl; hh.push(i); } }
   var wdp=wdPeriodo(), wdtot=wdSum(wdp), wwl=wdp;
   /* Stop = reset do dia: hoje fica zerado e a parte do dia nos outros
      periodos some; os dias anteriores continuam como estavam. */
