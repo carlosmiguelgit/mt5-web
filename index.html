@@ -1293,9 +1293,14 @@ var LSKEY="mt5acc5";
 function saveAcc(){ try{
   var reais=ACC.hist.filter(function(h){ return !h.sd; }).slice(0,2000);
   var pac={bal:ACC.bal,dep:ACC.dep,swap:ACC.swap,comm:ACC.comm,pos:ACC.pos,hist:reais};
-  /* Stop = reset do dia. O app pode ser fechado logo depois do Stop, antes de
-     a pagina recalcular o dia: o pacote do Stop vai gravado junto. */
-  if(PRG && PRG.pac) pac.stp=PRG.pac;
+  /* Stop = reset do dia. Fechar e abrir o app nao pode ressuscitar o dia que o
+     Stop zerou: vai junto o dia do Stop, a divisa do recomeco (PRG) e os saques
+     que o Stop tirou do dia. Sem Stop no dia, nada extra e gravado. */
+  if(STP){
+    pac.stp={dia:diaK(new Date()),st:STP,
+      prg:(PRG?{cut:PRG.cut,end:PRG.end}:null),
+      wd:(SP||[]).map(function(w){ return {amt:w.amt,t:(w.t instanceof Date?w.t.getTime():w.t),id:w.id}; })};
+  }
   localStorage.setItem(LSKEY, JSON.stringify(pac));
 }catch(e){} }
 function loadAcc(){ try{
@@ -2023,8 +2028,15 @@ function botResetDia(){
     var _q=0; for(i=0;i<ACC.hist.length;i++) _q+=ACC.hist[i].pl;
     for(i=0;i<ACC.hist.length;i++) if(ACC.hist[i].bal===0) ACC.hist[i].bal=HBASE+_q;
   }
+  /* O dia de hoje sai do History de verdade (nao so da vista): fechou e abriu
+     o app, ou trocou o periodo, ele continua zerado. Os dias anteriores ficam. */
   var novos=[];
-  for(i=0;i<ACC.hist.length;i++) if(hVis(ACC.hist[i].id,ACC.hist[i].time)) novos.push(ACC.hist[i]);
+  for(i=0;i<ACC.hist.length;i++){ var _h=ACC.hist[i];
+    if(_h.sd){ novos.push(_h); continue; }
+    var _ht=_h.time?(_h.time instanceof Date?_h.time:new Date(_h.time)):null;
+    if(_ht && diaK(_ht)===dia) continue;
+    novos.push(_h);
+  }
   ACC.hist=novos;
   ACC.swap=0; ACC.comm=0;
   /* Stop = dia zerado tambem no saldo: volta ao de abertura (20,00), entao o
@@ -2491,12 +2503,14 @@ function semearHistorico(dias){
     });
   }
 }
-var _histAntes=[];
+var _histAntes=[], _reset=null, _balSalvo=null;
 try{ var _raw=localStorage.getItem(LSKEY);
   if(_raw){ var _o=JSON.parse(_raw);
     if(_o && _o.hist && _o.hist.length){
       _histAntes=_o.hist.map(function(h){ h.time=h.time?new Date(h.time):new Date(); return h; });
     }
+    if(_o && typeof _o.bal==="number") _balSalvo=_o.bal;
+    if(_o && _o.stp && _o.stp.dia===diaK(new Date())) _reset=_o.stp;
   }
 }catch(e){}
 ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=20;
@@ -2512,21 +2526,21 @@ try{
   if(window.MT5Native && MT5Native.diaGuardado) _xd=String(MT5Native.diaGuardado()||"");
   if(_xg>0 && _xd===diaK(new Date())){ ACC.bal=Math.round(_xg*100)/100; }
   else { var _gn=botGanhoHoje(); if(_gn) ACC.bal=Math.round((20+_gn)*100)/100; }
+  /* Com o dia zerado pelo Stop vale o saldo gravado no pacote (20,00, ou o que
+     sobrou de um saque feito depois), nao o ultimo publicado antes do Stop. */
+  if(_reset) ACC.bal=(typeof _balSalvo==="number")?Math.round(_balSalvo*100)/100:HBASE;
   /* Base do dia para a meta de 1.020: a guardada vale; senao, o saldo adotado. */
   if(!(BOTBALINI>0)) { BOTBALINI=ACC.bal; botDiaSalvar(); }
 }catch(e){}
+/* Stop do dia: reabrir o app nao ressuscita o dia zerado. Volta a marca do
+   Stop, a divisa do recomeco e os saques que o Stop tirou do dia. */
+if(_reset){
+  if(typeof _reset.st==="string" && _reset.st) STP=_reset.st;
+  if(_reset.prg && Number(_reset.prg.end)>Date.now()) PRG={cut:Number(_reset.prg.cut)||0,end:Number(_reset.prg.end)};
+  SP=(_reset.wd||[]).map(function(w){ return {amt:Number(w.amt)||0,t:new Date(Number(w.t)),id:w.id}; });
+}
 try{ localStorage.removeItem(LSKEY); }catch(e){}
 saveAcc(); renderTrade(); renderTabs(); updPill(); updRows();
-/* O estado que o Stop guardou vai junto do pacote (o app pode fechar antes de
-   a pagina recalcular o dia). */
-(function(){
-  try{
-    var _j=localStorage.getItem(LSKEY); if(!_j) return;
-    var _o=JSON.parse(_j); if(!_o||!_o.stp) return;
-    if(!PRG) PRG={cut:Date.now(),end:Date.now()+PRGMS};
-    saveAcc();
-  }catch(e){}
-})();
 setTimeout(function(){ try{ botTick(); }catch(e){} },600);
 setInterval(function(){ try{ botTick(); }catch(e){} },50);
 if(!document.getElementById("sc-chart").classList.contains("hidden")){
