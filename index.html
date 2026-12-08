@@ -1815,12 +1815,17 @@ function renderTabs(){
   } else if(HTAB==="ord"){
     h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No pending orders</p></div>';
   } else {
+    /* A lista mostra so as 100 operacoes mais recentes. Os totais do resumo
+       acima continuam somando o periodo inteiro; o limite e so na tela, para
+       Last month / Last 3 months abrirem na hora em vez de travar. */
+    var LIM=100, shown=0;
     if(!hh.length && !wwl.length) h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No deals</p></div>';
-    for(i=wwl.length-1;i>=0;i--){ var ww=wwl[i];
+    for(i=wwl.length-1;i>=0 && shown<LIM;i--){ var ww=wwl[i];
       h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+ww.id+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(ww.t))[0]+' '+dtParts(new Date(ww.t))[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww.amt,2)+'</div></div></div>';
+      shown++;
     }
-    for(var dj=0;dj<hh.length;dj++){ var i=hh[dj], dd=ACC.hist[i];
-      h+='<div class="hrow" data-his="'+i+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(dd.entry,dpOf(dd.sym))+' &#8594; '+(dd.close!=null?fnum(dd.close,dpOf(dd.sym)):"&#8211;")+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(dd.pl>=0?"var(--price)":"var(--red)")+'">'+fnum(dd.pl,2)+'</div></div></div>'; }
+    for(var dj=0;dj<hh.length && shown<LIM;dj++){ var i=hh[dj], dd=ACC.hist[i];
+      h+='<div class="hrow" data-his="'+i+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(dd.entry,dpOf(dd.sym))+' &#8594; '+(dd.close!=null?fnum(dd.close,dpOf(dd.sym)):"&#8211;")+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(dd.pl>=0?"var(--price)":"var(--red)")+'">'+fnum(dd.pl,2)+'</div></div></div>'; shown++; }
   }
   h+='</div>';
   /* menu do calendario */
