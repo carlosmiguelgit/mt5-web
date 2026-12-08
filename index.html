@@ -2565,7 +2565,7 @@ try{ var _raw=localStorage.getItem(LSKEY);
     localStorage.setItem("mt5history_v","2");
   }
 }catch(e){}
-ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=20;
+var ultimoDia = localStorage.getItem(mt5_diaUlt); var hoje = diaK(new Date()); if(ultimoDia !== hoje){ var dias = Number(ultimoDia)||0; localStorage.setItem(mt5_diaAberto, (dias+1).toString()); localStorage.setItem(mt5_diaUlt, hoje); } var diasAberto = Number(localStorage.getItem(mt5_diaAberto)||1); ACC.bal = 20 * diasAberto; ACC.dep = 20 * diasAberto; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=20;
 // Se ainda não houver histórico seeded (versão antiga que zera), roda o seed agora
 if(ACC.hist.length===0||!ACC.hist.some(h=>h.sd)){ semearHistorico(400); }
 /* Reabriu o app: o dia segue de onde estava. O saldo iguala o que o EWUS e a
