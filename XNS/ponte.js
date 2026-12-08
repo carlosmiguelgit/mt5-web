@@ -62,7 +62,7 @@
       + '<div class="ordm"><div class="ordl1"><b>' + (dep ? "Deposit" : "Withdrawal") + '</b></div>'
       + '<div class="ordl2">' + dataHora(o.t) + '</div></div>'
       + '<div><div class="ordpl ' + (dep ? "up" : "dn") + '">' + (dep ? "+" : "-") + moeda(o.v) + '</div>'
-      + '<div class="ordst done">' + (dep ? "Synced to MT5" : "Completed") + '</div></div>'
+      + '<div class="ordst done">' + (dep ? "Binance App" : "Completed") + '</div></div>'
       + '</div>';
   }
   function renderFechadas(){

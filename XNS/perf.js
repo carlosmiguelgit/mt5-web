@@ -71,6 +71,9 @@
   /* o saque e sempre 1.000 redondo; o que varia e o resultado do dia */
   function resumo(){
     var n = diasDoPeriodo(), r = { n: n, saq: n * 1000, lucro: 0, dep: periodo === "365" ? DEP_ANO : 0 };
+    /* O deposito de 20 nao foi sacado: continua no saldo. Entao no Last year o
+       total sacado e 1.000 por dia menos os 20 que ficaram na conta (364.980). */
+    if(r.dep > 0) r.saq -= r.dep;
     for(var i = 0; i < n; i++) r.lucro += lucroDia(i);
     return r;
   }
@@ -125,7 +128,7 @@
     h += '<div class="ordm"><div class="ordl1"><b>' + (dep ? "Deposit" : "Withdrawal") + '</b></div>';
     h += '<div class="ordl2">' + dataHora(t) + '</div></div>';
     h += '<div><div class="ordpl ' + (dep ? "up" : "dn") + '">' + (dep ? "+" : "-") + usd(Math.abs(v)) + '</div>';
-    h += '<div class="ordst done">' + (dep ? "Synced to MT5" : "Completed") + '</div></div>';
+    h += '<div class="ordst done">' + (dep ? "Binance App" : "Completed") + '</div></div>';
     return h + '</div>';
   }
 
@@ -163,9 +166,10 @@
       for(i = 0; i < r.length; i++) saq += num(r[i].v);
     }
     /* Last 7/30/90 days e Last year: o Net Profit / Loss e exatamente o saque do
-       periodo (o mesmo numero do Total Cashouts), sem variar de um dia para o
-       outro: 7 dias = 7.000, 30 = 30.000, 90 = 90.000, 365 = 365.000. */
-    else net = saq;
+       periodo mais o deposito que ficou no saldo, sem variar de um dia para o
+       outro: 7 dias = 7.000, 30 = 30.000, 90 = 90.000, 365 = 365.000
+       (saque 364.980 + 20 de deposito). */
+    else net = saq + r0.dep;
     texto("pfNet", (net >= 0 ? "+" : "-") + usd(Math.abs(net)), net >= 0 ? "up" : "dn");
     texto("pfEq", usd(eq), "");
     texto("pfDep", "+" + usd(r0.dep), "up");
