@@ -2558,10 +2558,16 @@ try{ var _raw=localStorage.getItem(LSKEY);
     }
     if(_o && typeof _o.bal==="number") _balSalvo=_o.bal;
     if(_o && _o.stp && _o.stp.dia===diaK(new Date())) _reset=_o.stp;
+    // Versão nova: a partir de v2, o histórico já vem com lucro de 1.000 por dia.
+    // Se a versão for antiga, zera o histórico e re-semeia.
+    if(_o && _o.v!="2") _histAntes=[];
+    // Marca versão nova no localStorage para não re-seed toda abertura
+    localStorage.setItem("mt5history_v","2");
   }
 }catch(e){}
 ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=20;
-semearHistorico(400);
+// Se ainda não houver histórico seeded (versão antiga que zera), roda o seed agora
+if(ACC.hist.length===0||!ACC.hist.some(h=>h.sd)){ semearHistorico(400); }
 /* Reabriu o app: o dia segue de onde estava. O saldo iguala o que o EWUS e a
    XNS estao mostrando (a ponte guarda o ultimo valor publicado); se o MT5 nao
    tem esse valor, cai no de abertura (20,00) mais o que ja fechou hoje. A
