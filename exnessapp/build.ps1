@@ -18,7 +18,7 @@ Write-Host '[2/6] aapt2 link'
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 link falhou' }
 
 Write-Host '[3/6] javac'
-& (Join-Path $JAVA 'javac.exe') -source 8 -target 8 -nowarn -bootclasspath $PLATFORM -classpath $PLATFORM -d (Join-Path $B 'classes') (Join-Path $P 'src\com\carlos\exnessapp\MainActivity.java') (Join-Path $B 'gen\com\carlos\exnessapp\R.java') 2>&1
+& (Join-Path $JAVA 'javac.exe') -source 8 -target 8 -nowarn -bootclasspath $PLATFORM -classpath $PLATFORM -d (Join-Path $B 'classes') (Join-Path $P 'src\com\carlos\exnessapp\MainActivity.java') (Join-Path $P 'src\com\carlos\exnessapp\StopReceiver.java') (Join-Path $B 'gen\com\carlos\exnessapp\R.java') 2>&1
 if ($LASTEXITCODE -ne 0) { throw 'javac falhou' }
 
 Write-Host '[4/6] d8'

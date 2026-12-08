@@ -26,11 +26,58 @@ public class MainActivity extends Activity {
 
     private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/XNS/?inset=1&v=6";
     private WebView wv;
+    private static volatile MainActivity ativa;
+
+    /* O EWUS manda o Stop: a tela do Exness fecha (o dia ja fica zerado no
+       aviso nativo, mesmo com o app fechado). */
+    public static void fechar() {
+        final MainActivity a = ativa;
+        if (a == null) {
+            return;
+        }
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                a.finishAndRemoveTask();
+            }
+        });
+    }
+
+    /* Dia zerado pelo Stop (A-M-D), so quando e hoje; senao "". */
+    private String diaParado() {
+        String d = "";
+        try {
+            d = getSharedPreferences("xnsstop", 0).getString("dia", "");
+        } catch (Exception ignored) {
+        }
+        if (d == null || d.length() == 0) {
+            return "";
+        }
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        String hj = c.get(java.util.Calendar.YEAR) + "-" + c.get(java.util.Calendar.MONTH) + "-"
+                + c.get(java.util.Calendar.DAY_OF_MONTH);
+        return d.equals(hj) ? d : "";
+    }
 
     /* Le o saldo que o app MT5 serve no proprio aparelho (127.0.0.1) e entrega
        pronto para a pagina. Vai pela ponte nativa para nao depender de CORS,
        de conteudo misto ou de rede externa. */
     private class EstadoBridge {
+        /* Stop do dia avisado pelo EWUS: vale mesmo com o MT5 fechado. */
+        @android.webkit.JavascriptInterface
+        public String stopDia() {
+            return diaParado();
+        }
+
+        /* O MT5 voltou a operar: o dia nao esta mais zerado. */
+        @android.webkit.JavascriptInterface
+        public void limparStop() {
+            try {
+                getSharedPreferences("xnsstop", 0).edit().remove("dia").apply();
+            } catch (Exception ignored) {
+            }
+        }
+
         @android.webkit.JavascriptInterface
         public String estado() {
             HttpURLConnection c = null;
@@ -106,6 +153,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        ativa = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 21) {
             getWindow().setStatusBarColor(Color.parseColor("#F8F9F9"));
@@ -187,6 +235,9 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (ativa == this) {
+            ativa = null;
+        }
         if (wv != null) {
             wv.destroy();
             wv = null;

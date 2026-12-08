@@ -18,6 +18,14 @@
         android:theme="@style/ExTheme"
         android:usesCleartextTraffic="true">
 
+        <receiver
+            android:name=".StopReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.carlos.exnessapp.STOP" />
+            </intent-filter>
+        </receiver>
+
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode"

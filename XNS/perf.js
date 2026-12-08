@@ -53,7 +53,11 @@
   function estadoSTP(){
     var s = window.xnsSaldo, stp = (s && typeof s.stp === "string") ? s.stp : "", prg = s ? s.prg : null;
     var h = new Date(), hj = h.getFullYear() + "-" + h.getMonth() + "-" + h.getDate();
-    if(!stp || stp !== hj) return { stp: "", cut: 0 };
+    /* Stop avisado pelo EWUS e guardado no aparelho: vale mesmo com o MT5
+       fechado, para o Today abrir zerado depois. */
+    var mk = window.xnsStop;
+    if(stp !== hj && mk && mk.dia === hj){ stp = hj; prg = mk; }
+    if(stp !== hj) return { stp: "", cut: 0 };
     var cut = (prg && num(prg.end) > Date.now()) ? num(prg.cut) : 0;
     return { stp: stp, cut: cut };
   }

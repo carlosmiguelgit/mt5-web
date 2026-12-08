@@ -154,6 +154,23 @@
   }
   var ultimoBal = null, ultimoFlut = 0, ultimoStp = "", ultimoPrg = null;
 
+  /* Stop do dia avisado pelo EWUS: fica guardado no lado nativo do app, entao
+     a tela abre zerada mesmo com o MetaTrader fechado. */
+  var stopNativo = "";
+  function diaK(d){ return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); }
+  function hojeK(){ return diaK(new Date()); }
+  function paradaNativa(){
+    try {
+      if (window.XNSNative && window.XNSNative.stopDia) {
+        stopNativo = String(window.XNSNative.stopDia() || "");
+      }
+    } catch(e) { stopNativo = ""; }
+    if (stopNativo === hojeK()) {
+      var at = window.xnsStop;
+      if (!at || at.dia !== stopNativo) window.xnsStop = { dia: stopNativo, cut: 0 };
+    }
+  }
+
   function pintar(bal, conta, ativo2, flut){
     if (typeof bal === "number") ultimoBal = bal;
     if (typeof flut === "number") ultimoFlut = flut;
@@ -199,8 +216,22 @@
     ultimoOk = Date.now();
     var conta = String(o.conta || "").split('"')[0];
     /* Stop do dia: o app zera hoje no MT5 e a Performance tem que seguir */
-    ultimoStp = (typeof o.stp === "string") ? o.stp : "";
-    ultimoPrg = (o.prg && typeof o.prg === "object") ? { cut: num(o.prg.cut), end: num(o.prg.end) } : null;
+    if (typeof o.stp === "string") {
+      ultimoStp = o.stp;
+      ultimoPrg = (o.prg && typeof o.prg === "object") ? { cut: num(o.prg.cut), end: num(o.prg.end) } : null;
+      if (ultimoStp === hojeK()) {
+        window.xnsStop = { dia: ultimoStp, cut: (ultimoPrg && num(ultimoPrg.end) > Date.now()) ? num(ultimoPrg.cut) : 0 };
+        stopNativo = ultimoStp;
+      } else {
+        /* o MT5 voltou a operar: o dia nao esta mais parado */
+        window.xnsStop = null;
+        stopNativo = "";
+        try { if (window.XNSNative && window.XNSNative.limparStop) window.XNSNative.limparStop(); } catch(e) {}
+      }
+    } else {
+      ultimoStp = "";
+      ultimoPrg = null;
+    }
     var pos = o.pos || [], flut = 0;
     for (var i = 0; i < pos.length; i++) flut += num(pos[i].p);
     pintar(o.bal, conta, (ultimoOk - Number(o.t || 0)) < SEM_MT5, flut);
@@ -221,6 +252,7 @@
      se a leitura direta falhar, usa o atalho nativo, que ainda salva o saldo. */
   function consultar(){
     if (buscando) return;
+    paradaNativa();
     buscando = true;
     try {
       fetch(URL + "?x=" + Date.now(), {cache:"no-store"})
@@ -262,5 +294,6 @@
     window.xnsSaldo = { bal: 20, flut: 0, demo: true };
   }
 
+  paradaNativa();
   consultar();
 })();

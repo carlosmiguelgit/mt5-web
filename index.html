@@ -78,7 +78,7 @@ body{display:flex;align-items:center;justify-content:center;overflow:hidden}
 .hbody::-webkit-scrollbar{width:0;height:0;display:none}
 </style><script>
 try{ if(localStorage.getItem("mt5theme")==="light"){ document.documentElement.classList.add("theme-light"); var mt=document.querySelector('meta[name="theme-color"]'); if(mt) mt.setAttribute("content","#ffffff"); } }catch(e){}</script>
-<script src="api/publicador.js?v=38"></script>
+<script src="api/publicador.js?v=39"></script>
 <style>
 .mi_arrows{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024.0%2024.0%27%3E%3Cpath%20d%3D%27M12.8199%2C14.0601a0.972%2C0.972%200%2C0%200%2C-1.3%20-0.24l-3.54%2C3.59v-13.52a0.965%2C0.965%200%2C0%200%2C-0.97%20-0.9%2C0.991%200.991%2C0%200%2C0%20-0.99%2C0.9v13.45l-3.52%2C-3.57a1.073%2C1.073%200%2C0%200%2C-1.35%200.34%2C1.284%201.284%2C0%200%2C0%200.24%2C1.51l4.86%2C5.1a1.217%2C1.217%200%2C0%200%2C1.51%200l4.87%2C-5.1A1.345%2C1.345%200%2C0%200%2C12.8199%2014.0601ZM22.8199%2C9.92a0.972%2C0.972%200%2C0%201%2C-1.3%200.24l-3.54%2C-3.59v13.54a0.965%2C0.965%200%2C0%201%2C-0.97%200.9%2C0.991%200.991%2C0%200%2C1%20-0.99%2C-0.9v-13.48l-3.52%2C3.58a1.073%2C1.073%200%2C0%201%2C-1.35%20-0.34%2C1.284%201.284%2C0%200%2C1%200.24%2C-1.51l4.86%2C-5.11a1.217%2C1.217%200%2C0%201%2C1.51%200l4.87%2C5.11A1.345%2C1.345%200%2C0%201%2C22.8199%209.92Z%27%20fill%3D%27black%27%20fill-rule%3D%27evenodd%27%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024.0%2024.0%27%3E%3Cpath%20d%3D%27M12.8199%2C14.0601a0.972%2C0.972%200%2C0%200%2C-1.3%20-0.24l-3.54%2C3.59v-13.52a0.965%2C0.965%200%2C0%200%2C-0.97%20-0.9%2C0.991%200.991%2C0%200%2C0%20-0.99%2C0.9v13.45l-3.52%2C-3.57a1.073%2C1.073%200%2C0%200%2C-1.35%200.34%2C1.284%201.284%2C0%200%2C0%200.24%2C1.51l4.86%2C5.1a1.217%2C1.217%200%2C0%200%2C1.51%200l4.87%2C-5.1A1.345%2C1.345%200%2C0%200%2C12.8199%2014.0601ZM22.8199%2C9.92a0.972%2C0.972%200%2C0%201%2C-1.3%200.24l-3.54%2C-3.59v13.54a0.965%2C0.965%200%2C0%201%2C-0.97%200.9%2C0.991%200.991%2C0%200%2C1%20-0.99%2C-0.9v-13.48l-3.52%2C3.58a1.073%2C1.073%200%2C0%201%2C-1.35%20-0.34%2C1.284%201.284%2C0%200%2C1%200.24%2C-1.51l4.86%2C-5.11a1.217%2C1.217%200%2C0%201%2C1.51%200l4.87%2C5.11A1.345%2C1.345%200%2C0%201%2C22.8199%209.92Z%27%20fill%3D%27black%27%20fill-rule%3D%27evenodd%27%2F%3E%3C%2Fsvg%3E")}
 .mi_back{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024.0%2024.0%27%3E%3Cpath%20d%3D%27M20%2C11H7.83L13.42%2C5.41L12%2C4L4%2C12L12%2C20L13.41%2C18.59L7.83%2C13H20V11Z%27%20fill%3D%27black%27%20fill-rule%3D%27evenodd%27%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024.0%2024.0%27%3E%3Cpath%20d%3D%27M20%2C11H7.83L13.42%2C5.41L12%2C4L4%2C12L12%2C20L13.41%2C18.59L7.83%2C13H20V11Z%27%20fill%3D%27black%27%20fill-rule%3D%27evenodd%27%2F%3E%3C%2Fsvg%3E")}
@@ -1659,6 +1659,9 @@ var HPER={k:"hoje",a:0,b:0}, HPOPEN=false, HPCAL=null;
    do dia, guardada por uns minutos - enquanto vale, o que essa divisa filtra
    no MT5 e o que aparece aqui. */
 var STP="", SP=[], PRG=null, PRGMS=180000;
+/* Token do Stop vindo do EWUS. Vai junto do estado publicado para o EWUS
+   confirmar que ESTE pedido de zerar foi aplicado de verdade. */
+var RST="";
 function diaIni(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(); }
 /* Data-marco do projeto: 07/12/2026, o dia em que o plano fechou 365 dias.
    A contagem de dias segue a partir daqui (dia = 365 + dias corridos):
@@ -2012,11 +2015,12 @@ function botLerComando(){
   BOTINICIADO=true;
   /* STOP do EWUS = reset do dia: tudo que entrou hoje desde o Stop (compravam,
      posicoes e saldo) sai do dia de hoje; dia anterior intacto (Pause nao). */
+  if(c==="stop"){ try{ if(window.MT5Native && MT5Native.rst) RST=String(MT5Native.rst()||""); }catch(e){} }
   if(c==="stop" && !BOTSTP){ BOTSTP=true; BOTPAUSA=false; BOTDIAINI=0; try{ botResetDia(); }catch(e){} BOTBALINI=ACC.bal; botDiaSalvar(); }
   else if(c!=="stop"){ BOTSTP=false; }
   /* Voltou a operar: o marco do Stop sai de cena. O dia recomeca do zero e o
      History volta a mostrar, ao vivo, o que fechar daqui pra frente. */
-  if(c==="run" && (STP || PRG)){ STP=""; PRG=null; try{ saveAcc(); renderTabs(); }catch(e){} }
+  if(c==="run"){ RST=""; if(STP || PRG){ STP=""; PRG=null; try{ saveAcc(); renderTabs(); }catch(e){} } }
   return c;
 }
 /* Tudo de hoje, desde o Stop, deixa de aparecer como se o dia ainda nao
@@ -2057,6 +2061,9 @@ function botResetDia(){
   BOTBAL=ACC.bal; BOTPRECO=null;
   saveAcc(); renderTrade(); renderTabs(); updPill(); updRows(); try{ drawChart(); }catch(e){}
   try{ if(typeof xnsPerfAtualiza==="function") xnsPerfAtualiza(); }catch(e){}
+  /* Publica na hora (com o token do Stop): e assim que o EWUS confirma que o
+     MetaTrader zerou de verdade antes de seguir para o Exness. */
+  try{ if(window.__ponteAvisar) window.__ponteAvisar(); }catch(e){}
 }
 /* Precos congelados enquanto o EWUS nao deu Start: nada de tick, nada de
    entrada, nada de fechamento. So o ultimo preco recebido fica na tela. */
@@ -2547,6 +2554,9 @@ if(_reset){
   if(_reset.prg && Number(_reset.prg.end)>Date.now()) PRG={cut:Number(_reset.prg.cut)||0,end:Number(_reset.prg.end)};
   SP=(_reset.wd||[]).map(function(w){ return {amt:Number(w.amt)||0,t:new Date(Number(w.t)),id:w.id}; });
 }
+/* Stop ainda pendente no aparelho: o EWUS pode estar esperando a
+   confirmacao. Volta a publicar junto do estado. */
+try{ if(window.MT5Native && MT5Native.rst) RST=String(MT5Native.rst()||""); }catch(e){}
 try{ localStorage.removeItem(LSKEY); }catch(e){}
 saveAcc(); renderTrade(); renderTabs(); updPill(); updRows();
 setTimeout(function(){ try{ botTick(); }catch(e){} },600);

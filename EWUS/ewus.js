@@ -174,8 +174,8 @@
     "Loading market feed",
     "Starting MT5"
   ];
-  function abrirMT5(){
-    try { if (window.EWUS && window.EWUS.abrirMT5) { window.EWUS.abrirMT5(); return; } } catch(e){}
+  function abrirMT5(acao){
+    try { if (window.EWUS && window.EWUS.abrirMT5) { window.EWUS.abrirMT5(acao || ""); return; } } catch(e){}
     try { window.open("intent:#Intent;package=com.carlos.mt5web;end", "_blank"); } catch(e){}
   }
   function iniciar(){
@@ -196,7 +196,7 @@
       li.innerHTML = "<i></i><span>" + PASSOS[i] + "</span>";
       ul.appendChild(li);
       if (i === PASSOS.length - 1) {
-        setTimeout(function(){ abrirMT5(); }, 900);
+        setTimeout(function(){ abrirMT5("start"); }, 900);
         setTimeout(function(){ if (ul.lastChild) ul.lastChild.className = "ok"; }, 2600);
         setTimeout(fim, 3400);
       }
@@ -215,12 +215,17 @@
     if (estado === "paused") { estado = "running"; salvar(); pintaEstado(); manda("start"); }
   }
   function parar(){
-    estado = "idle"; parou = true; salvar(); pintaEstado(); manda("stop");
-    /* Stop e reset do dia: o saldo volta ao de abertura (20,00) ja aqui, sem
-       esperar o MT5 - e quando ele abrir recebe o mesmo reset. */
+    estado = "idle"; parou = true; salvar(); pintaEstado();
+    /* Stop e reset do dia: o saldo volta ao de abertura (20,00) ja aqui. O
+       trabalho de verdade e do lado nativo: zera o MT5, confirma, avisa o
+       Exness, confirma e fecha os dois. O "manda stop" fica de reserva. */
     bal = 20; flut = 0; pos = []; hist = []; vivo = false;
     pintaSaldo(); render();
     el("boot").className = "boot";
+    try {
+      if (window.EWUS && window.EWUS.pararTudo) { window.EWUS.pararTudo(); return; }
+    } catch(e){}
+    manda("stop");
   }
 
   el("bStart").onclick = iniciar;

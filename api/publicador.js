@@ -48,9 +48,14 @@
       }
       if (stp && window.PRG && num(window.PRG.end) > Date.now()) prg = { cut: num(window.PRG.cut), end: num(window.PRG.end) };
     } catch(e) { stp = ""; prg = null; }
+    /* Token do Stop pedido pelo EWUS: so aparece depois de o reset ser
+       aplicado aqui, entao serve de confirmacao para o app central. */
+    var rst = "";
+    try { rst = (typeof window.RST === "string") ? window.RST : ""; } catch(e) { rst = ""; }
     /* sem as chaves: o texto entra direto no JSON do nativo */
     return '"pos":' + JSON.stringify(pos) + ',"hist":' + JSON.stringify(hist)
-         + ',"stp":' + JSON.stringify(stp) + ',"prg":' + (prg ? JSON.stringify(prg) : "null");
+         + ',"stp":' + JSON.stringify(stp) + ',"prg":' + (prg ? JSON.stringify(prg) : "null")
+         + ',"rst":' + JSON.stringify(rst);
   }
 
   function avisar(){
@@ -64,6 +69,10 @@
       window.MT5Native.saldo(conta, bal.toFixed(2));
     } catch(e) {}
   }
+
+  /* O Stop do EWUS chama isto na hora: a confirmacao do reset nao espera o
+     proximo tique do publicador. */
+  window.__ponteAvisar = avisar;
 
   if (!window.__ponte) {
     window.__ponte = 1;

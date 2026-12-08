@@ -91,15 +91,36 @@ public class MainActivity extends Activity {
             }
         }
 
-        /* Gatilho do Start: abre o MetaTrader do projeto. */
+        /* Gatilho do Start: abre o MetaTrader do projeto ja com o comando, para
+           ele comecar a operar mesmo se a ponte ainda nao estiver de pe. */
         @android.webkit.JavascriptInterface
-        public void abrirMT5() {
+        public void abrirMT5(String acao) {
             try {
                 Intent i = new Intent();
                 i.setComponent(new ComponentName("com.carlos.mt5web", "com.carlos.mt5web.MainActivity"));
+                if (acao != null && acao.length() > 0) {
+                    i.putExtra("acao", acao);
+                }
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
                 startActivity(i);
             } catch (Exception e) { }
+        }
+
+        @android.webkit.JavascriptInterface
+        public void abrirMT5() {
+            abrirMT5("");
+        }
+
+        /* Stop do EWUS: comanda o MT5 -> Exness -> fecha os dois. */
+        @android.webkit.JavascriptInterface
+        public String pararTudo() {
+            Parada.iniciar(MainActivity.this);
+            return Parada.estado();
+        }
+
+        @android.webkit.JavascriptInterface
+        public String parada() {
+            return Parada.estado();
         }
     }
 
@@ -159,6 +180,14 @@ public class MainActivity extends Activity {
         } else {
             /* ?t= novo a cada abertura: o WebView não reaproveita HTML velho em cache. */
             wv.loadUrl(HOME + "&t=" + System.currentTimeMillis());
+        }
+
+        /* Um Stop interrompido (EWUS fechado no meio) recomeca ao abrir. */
+        try {
+            if (getSharedPreferences("ewus_parada", 0).getString("tok", "").length() > 0) {
+                Parada.iniciar(this);
+            }
+        } catch (Exception ignored) {
         }
 
         /* Sinal de vida para o MetaTrader: enquanto o EWUS estiver rodando -
