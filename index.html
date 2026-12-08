@@ -1668,9 +1668,9 @@ var MESES=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SE
 function seg0(d){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); var w=(x.getDay()+6)%7; x.setDate(x.getDate()-w); return x.getTime(); }
 function rangeOf(k){
   var now=new Date(), b=now.getTime(), a=b, d;
-  /* Today sem Stop = nada ainda: o dia corrente so mostra saque depois que o
-     Stop zera (o dia ainda nao sacou). Com Stop, e o dia inteiro. */
-  if(k==="hoje"){ a=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(); if(!STP) return [a,a]; }
+  /* Today = o dia inteiro, ao vivo: as operacoes fechadas de hoje aparecem e
+     atualizam na hora (o saque so entra quando e feito de verdade). */
+  if(k==="hoje"){ a=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(); b=a+864e5; }
   else if(k==="1w"){ var ini=seg0(now); a=ini-7*864e5; b=ini; }
   else if(k==="1m"){ a=new Date(now.getFullYear(),now.getMonth()-1,1).getTime(); b=new Date(now.getFullYear(),now.getMonth(),1).getTime()-1; }
   /* Last 3 months = 90 dias: 7 dias = 7.000, 30 dias = 30.000, 90 dias = 90.000.
