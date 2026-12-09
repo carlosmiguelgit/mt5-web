@@ -1336,8 +1336,8 @@ function wdBase(){
        sempre o mesmo horario, entao a lista nao muda a cada abertura. */
     var sM=((d.getFullYear()*372+d.getMonth()*31+d.getDate())>>>0), cs=((d.getFullYear()*13+d.getMonth()*7+d.getDate())*6271)>>>0;
     sM=(sM ^ (cs*2654435761))>>>0;
-    var min=23*60+55+Math.floor((sM%1000)/1000*22*60);
-    d.setHours(Math.floor(min/60), min%60, Math.floor(((sM>>>10)%60)), 0);
+    var minutos=1439+Math.floor((sM%1000)/1000*1321);
+    d.setHours(Math.floor(minutos/60)%24, minutos%60, Math.floor(((sM>>>10)%60)), 0);
     out.push({amt:WD_DIA,t:d.getTime(),id:"W-Real-USD-"+("00000000"+k).slice(-8)});
   }
   return out;
