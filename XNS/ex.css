@@ -156,3 +156,35 @@ h1{font-size:34px}
 .balpl .sep{color:#c4c8cc;margin:0 5px}
 .balpl b.up{color:#00b386}
 .balpl b.dn{color:#e5473c}
+
+/* ---------- tablet deitado / dois apps lado a lado ----------
+   A janela fica curta e larga. Aqui as medidas encolhem (o app nao parece
+   ampliado) e o conteudo fica centrado numa coluna, em vez de esticar de
+   ponta a ponta. Em pe (janela alta) nada muda. */
+@media (min-width:620px){
+  #app{max-width:620px;margin:0 auto}
+}
+@media (max-height:660px){
+  #app{padding-bottom:72px}
+  .topbar{padding:6px 11px 0}
+  .titlerow{margin-top:2px}
+  h1{font-size:26px}
+  .card{margin-top:12px;padding:12px 16px 10px}
+  .balance{font-size:23px;margin:10px 0 8px}
+  .balpl{margin:-1px 0 8px}
+  .chip{font-size:12px;padding:3px 9px}
+  .action .circ{width:40px;height:40px}
+  .action .lbl{font-size:12px}
+  .actions{gap:6px}
+  .tabs{margin-top:12px}
+  .tab{padding-bottom:9px}
+  .bottomnav{height:58px;padding:6px 6px 0}
+  .ordlist{padding:2px 13px 16px}
+  .ord{padding:7px 0}
+  #saq{padding-top:6px}
+}
+/* barra de baixo larga: as 5 abas ficam agrupadas no centro */
+@media (min-width:620px){
+  .bottomnav{justify-content:center;gap:6px}
+  .bottomnav .nv{flex:0 1 118px}
+}

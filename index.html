@@ -2838,16 +2838,23 @@ function fitDev(){
   var sa=isStandalone();
   if(sa){
     d.classList.add("full");
-    /* O desenho de referencia tem 436px. So ENCOLHE para caber em tela
-       estreita; nunca aumenta. Em tela larga (tablet, tela dividida ou
-       deitado) usa a largura real, sem zoom, senao a interface inteira
-       aparece ampliada/esticada. */
-    var z=(w<436)?(w/436):1; if(!(z>0.1)) z=1;
+    /* O desenho de referencia e 436x970 (retrato de celular). A interface e
+       escalada POR INTEIRO - fonte, icone, espacamento - e precisa caber na
+       largura E na altura, nunca aumentando. Assim, com o tablet girado ou
+       com os dois apps lado a lado (janela curta e larga), o desenho encolhe
+       junto em vez de aparecer ampliado; em pe o resultado e o mesmo de
+       antes: zoom 1 e largura cheia. */
+    var DW=436, DH=970, ZMIN=0.62;
+    var z=Math.min(w/DW, h/DH); if(z>1) z=1; if(z<ZMIN) z=ZMIN;
+    /* Largura do desenho: ocupa a janela quando ela e estreita (celular em
+       pe); quando sobra largura a coluna alarga so ate 820px, para nao
+       espalhar as linhas nem esticar a interface. */
+    var dw=Math.min(Math.max(DW, w/z), 820);
     d.style.zoom=z;
-    d.style.width=(w>436)?"100%":"436px";
+    d.style.width=Math.round(dw)+"px";
     d.style.height=Math.max(1,Math.round(h/z))+"px";
     d.style.transform="none";
-    d.classList.toggle("wide", w>436);
+    d.classList.toggle("wide", dw>DW+1);
     document.body.style.background="#000";
     return;
   }
