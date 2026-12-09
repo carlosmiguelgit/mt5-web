@@ -1825,7 +1825,7 @@ function renderTabs(){
     var LIM=100, shown=0;
     if(!hh.length && !wwl.length) h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No deals</p></div>';
     for(i=wwl.length-1;i>=0 && shown<LIM;i--){ var ww=wwl[i];
-      h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+(/binance/i.test(String(ww.m||""))?"Binance App":(ww.m||"Binance App"))+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(ww.t))[0]+' '+dtParts(new Date(ww.t))[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww.amt,2)+'</div></div></div>';
+      h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+(/binance/i.test(String(ww.m||""))?"App Binance":(ww.m||"App Binance"))+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(ww.t))[0]+' '+dtParts(new Date(ww.t))[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww.amt,2)+'</div></div></div>';
       shown++;
     }
     for(var dj=0;dj<hh.length && shown<LIM;dj++){ var i=hh[dj], dd=ACC.hist[i];
