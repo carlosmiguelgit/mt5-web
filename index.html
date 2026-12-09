@@ -1331,6 +1331,13 @@ function wdBase(){
   for(i=1;i<=n;i++){
     d=new Date(h.getFullYear(),h.getMonth(),h.getDate()-i);
     k=((d.getFullYear()*372+d.getMonth()*31+d.getDate())>>>0).toString(16);
+    /* Horario variado mas sempre depois do ultimo fechamento do dia (as
+       operacoes terminam antes das 23h50), um saque por dia. O mesmo dia da
+       sempre o mesmo horario, entao a lista nao muda a cada abertura. */
+    var sM=((d.getFullYear()*372+d.getMonth()*31+d.getDate())>>>0), cs=((d.getFullYear()*13+d.getMonth()*7+d.getDate())*6271)>>>0;
+    sM=(sM ^ (cs*2654435761))>>>0;
+    var min=23*60+55+Math.floor((sM%1000)/1000*22*60);
+    d.setHours(Math.floor(min/60), min%60, Math.floor(((sM>>>10)%60)), 0);
     out.push({amt:WD_DIA,t:d.getTime(),id:"W-Real-USD-"+("00000000"+k).slice(-8)});
   }
   return out;
@@ -1861,22 +1868,17 @@ function renderTabs(){
   } else if(HTAB==="ord"){
     h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No pending orders</p></div>';
   } else {
-    /* Deals e saques misturados na ordem da data, como no MT5. A lista para no
-       limite do periodo (histLim); o resumo acima soma o periodo todo. */
-    var LIM=histLim(HPER.k), itens=[], ww;
-    for(i=0;i<wwl.length;i++){ ww=wwl[i]; itens.push({t:Number(ww.t)||0,w:ww}); }
-    for(var dj=0;dj<hh.length;dj++){ var ix=hh[dj], dh=ACC.hist[ix], th=dh.tms;
-      if(th===undefined){ th=(dh.time instanceof Date)?dh.time.getTime():new Date(dh.time).getTime(); dh.tms=th; }
-      itens.push({t:th,h:ix}); }
-    itens.sort(function(a,b){ return b.t-a.t; });
-    if(!itens.length) h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No deals</p></div>';
-    for(i=0;i<itens.length && i<LIM;i++){
-      var it=itens[i];
-      if(it.w){ ww=it.w;
-        h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+(/binance/i.test(String(ww.m||""))?"App Binance":(ww.m||"App Binance"))+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(ww.t))[0]+' '+dtParts(new Date(ww.t))[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww.amt,2)+'</div></div></div>';
-      } else { var di=it.h, dd=ACC.hist[di];
-        h+='<div class="hrow" data-his="'+di+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(evDe(dd),dpOf(dd.sym))+' &#8594; '+(cvDe(dd)!=null?fnum(cvDe(dd),dpOf(dd.sym)):"&#8211;")+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(pvDe(dd)>=0?"var(--price)":"var(--red)")+'">'+fnum(pvDe(dd),2)+'</div></div></div>';
-      }
+    /* Deals primeiro, das mais recentes para as mais antigas; os saques ficam
+       todos no fim da lista, como o usuario pediu: 7 no Last week, 30 no Last
+       month, 90 no Last 3 months e no Last year. O resumo soma o periodo todo. */
+    var LIM=histLim(HPER.k), LIMW=90, ww;
+    if(!hh.length && !wwl.length) h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No deals</p></div>';
+    for(i=0;i<hh.length && i<LIM;i++){ var di=hh[i], dd=ACC.hist[di];
+      h+='<div class="hrow" data-his="'+di+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(evDe(dd),dpOf(dd.sym))+' &#8594; '+(cvDe(dd)!=null?fnum(cvDe(dd),dpOf(dd.sym)):"&#8211;")+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(pvDe(dd)>=0?"var(--price)":"var(--red)")+'">'+fnum(pvDe(dd),2)+'</div></div></div>';
+    }
+    var ws=wwl.slice().sort(function(a,b){ return (Number(b.t)||0)-(Number(a.t)||0); });
+    for(i=0;i<ws.length && i<LIMW;i++){ ww=ws[i];
+      h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+(/binance/i.test(String(ww.m||""))?"App Binance":(ww.m||"App Binance"))+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(ww.t))[0]+' '+dtParts(new Date(ww.t))[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww.amt,2)+'</div></div></div>';
     }
   }
   h+='</div>';
