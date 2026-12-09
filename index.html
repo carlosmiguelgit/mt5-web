@@ -2833,15 +2833,20 @@ function fitDev(){
   var sa=isStandalone();
   if(sa){
     d.classList.add("full");
-    var z=w/436; if(!(z>0.1)) z=1;
+    /* O desenho de referencia tem 436px. So ENCOLHE para caber em tela
+       estreita; nunca aumenta. Em tela larga (tablet, tela dividida ou
+       deitado) usa a largura real, sem zoom, senao a interface inteira
+       aparece ampliada/esticada. */
+    var z=(w<436)?(w/436):1; if(!(z>0.1)) z=1;
     d.style.zoom=z;
-    d.style.width="436px";
+    d.style.width=(w>436)?"100%":"436px";
     d.style.height=Math.max(1,Math.round(h/z))+"px";
     d.style.transform="none";
+    d.classList.toggle("wide", w>436);
     document.body.style.background="#000";
     return;
   }
-  d.classList.remove("full"); d.style.zoom=""; d.style.width=""; d.style.height="";
+  d.classList.remove("full"); d.classList.remove("wide"); d.style.zoom=""; d.style.width=""; d.style.height="";
   var s=Math.min(1,(h-16)/970,(w-16)/436); if(!(s>0.1)) s=1;
   d.style.transform="scale("+s+")"; d.style.transformOrigin="center center";
 }
