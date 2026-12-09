@@ -2590,13 +2590,8 @@ function semearHistorico(dias){
       pesos.push(peso); somaP+=peso;
     }
     if(Math.abs(somaP)<1) somaP=1;
-    var esc=1000/somaP, pls=[], total=0, maior=0;
-    for(i=0;i<n;i++){
-      var pl=Math.round(pesos[i]*esc*100)/100;
-      pls.push(pl); total+=pl;
-      if(Math.abs(pl)>Math.abs(pls[maior])) maior=i;
-    }
-    pls[maior]=Math.round((pls[maior]+1000-total)*100)/100;
+    var pls=[];
+    for(i=0;i<n;i++){ pls.push(rr()<0.5?0.25:-0.25); }
     for(i=0;i<n;i++){
       /* jornada do dia: 01:00 as 23:59 (o bot nao dorme) */
       var t=new Date(dia.getTime()+(60+Math.floor(rr()*1380))*60000);
