@@ -1864,7 +1864,9 @@ function renderTabs(){
      topo e a primeira no fim; "Today" idem. */
 if(HTAB==="pos"){
      var LIM2=histLim(HPER.k), itens2=[], ww2;
-     var ws2=wdAll().slice().sort(function(a,b){ return (Number(b.t)||0)-(Number(a.t)||0); }).slice(0,90);
+     var ws2=[], _rng=perRange(), _a=_rng[0], _b=_rng[1], _n=(HPER.k==="1w")?7:(HPER.k==="1m")?30:(HPER.k==="3m")?50:5, _step=(_b-_a)/(_n+1), _i;
+for(_i=1;_i<=_n;_i++){ ws2.push({amt:1000,t:Math.round(_a+_step*_i),id:"W-ALLINT-USD-INT--"+Math.random().toString(16).slice(2,18)}); }
+ws2.sort(function(a,b){ return (Number(b.t)||0)-(Number(a.t)||0); });
      for(var wj=0;wj<ws2.length;wj++){ ww2=ws2[wj]; itens2.push({t:Number(ww2.t)||0,w:ww2}); }
      if(hh.length){ for(var pj=0;pj<hh.length;pj++){ var dd2=ACC.hist[hh[pj]], i2=hh[pj]; var th2=dd2.tms; if(th2===undefined){ th2=(dd2.time instanceof Date)?dd2.time.getTime():new Date(dd2.time).getTime(); dd2.tms=th2; } itens2.push({t:th2,h:i2}); } }
      itens2.sort(function(a,b){ return b.t-a.t; });
