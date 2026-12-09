@@ -1702,6 +1702,12 @@ function perLabel(k){
   var fim=(k==="3m")?r[1]:r[1]-864e5;
   return dt2(r[0])+" - "+dt2(fim);
 }
+/* Valor que a linha mostra: o robo fecha 0,25 por operacao (take) ou -0,25
+   (stop). O pl interno soma o dia (1.000) e nao muda; o que aparece na lista e
+   o centavo da operacao. */
+function pvDe(d){ return (d && d.pv!=null) ? d.pv : (d ? d.pl : 0); }
+function evDe(d){ return (d && d.ev!=null) ? d.ev : (d ? d.entry : 0); }
+function cvDe(d){ return (d && d.cv!=null) ? d.cv : (d ? d.close : null); }
 function noPer(t){
   var r=perRange(); if(!r[0]) return true;
   var v=(t instanceof Date)?t.getTime():new Date(t).getTime();
@@ -1767,7 +1773,26 @@ function renderTabs(){
   /* Today = o dia de verdade: so as operacoes reais (a historia de exemplo dos
      dias passados nao infla o lucro de hoje). */
   var soReal=(HPER.k==="hoje");
-  for(i=0;i<ACC.hist.length;i++){ if(soReal && ACC.hist[i].sd) continue; if(hVis(ACC.hist[i].id,ACC.hist[i].time)){ lucro+=ACC.hist[i].pl; hh.push(i); } }
+  /* A lista mostra no maximo 100 operacoes (as mais recentes). O resumo acima
+     continua somando o periodo inteiro; o limite e para a tela de Positions nao
+     carregar milhares de linhas e travar o app no Last week/month/3 months. */
+  var LIMH=100, pr=perRange(), pr0=pr[0], pr1=pr[1], stpDia=(STP?diaK(new Date()):"");
+  for(i=0;i<ACC.hist.length;i++){
+    var hx=ACC.hist[i];
+    if(soReal && hx.sd) continue;
+    if(pr0){
+      var tt=hx.tms;
+      if(tt===undefined){ tt=(hx.time instanceof Date)?hx.time.getTime():new Date(hx.time).getTime(); hx.tms=tt; }
+      if(!(tt>=pr0 && tt<pr1)) continue;
+    }
+    if(STP){
+      var dk=hx.dk;
+      if(!dk){ var tdz=(hx.time instanceof Date)?hx.time:new Date(hx.time); dk=diaK(tdz); hx.dk=dk; }
+      if(dk===stpDia && !hRec(hx.id)) continue;
+    }
+    lucro+=Number(hx.pl)||0;
+    if(hh.length<LIMH) hh.push(i);
+  }
   var wdp=wdPeriodo(), wdtot=wdSum(wdp), wwl=wdp;
   /* Stop = reset do dia: hoje fica zerado e a parte do dia nos outros
      periodos some; os dias anteriores continuam como estavam. */
@@ -1815,7 +1840,7 @@ function renderTabs(){
      topo e a primeira no fim; "Today" idem. */
   if(HTAB==="pos"){
     if(hh.length){ for(var pj=0;pj<hh.length;pj++){ var dd=ACC.hist[hh[pj]], i=hh[pj];
-      h+='<div class="hrow" data-his="'+i+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(dd.entry,dpOf(dd.sym))+' &#8594; '+fnum(dd.close,dpOf(dd.sym))+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(dd.pl>=0?"var(--price)":"var(--red)")+'">'+fnum(dd.pl,2)+'</div></div></div>'; } }
+      h+='<div class="hrow" data-his="'+i+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(evDe(dd),dpOf(dd.sym))+' &#8594; '+fnum(cvDe(dd),dpOf(dd.sym))+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(pvDe(dd)>=0?"var(--price)":"var(--red)")+'">'+fnum(pvDe(dd),2)+'</div></div></div>'; } }
   } else if(HTAB==="ord"){
     h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No pending orders</p></div>';
   } else {
@@ -1829,7 +1854,7 @@ function renderTabs(){
       shown++;
     }
     for(var dj=0;dj<hh.length && shown<LIM;dj++){ var i=hh[dj], dd=ACC.hist[i];
-      h+='<div class="hrow" data-his="'+i+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(dd.entry,dpOf(dd.sym))+' &#8594; '+(dd.close!=null?fnum(dd.close,dpOf(dd.sym)):"&#8211;")+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(dd.pl>=0?"var(--price)":"var(--red)")+'">'+fnum(dd.pl,2)+'</div></div></div>'; shown++; }
+      h+='<div class="hrow" data-his="'+i+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(evDe(dd),dpOf(dd.sym))+' &#8594; '+(cvDe(dd)!=null?fnum(cvDe(dd),dpOf(dd.sym)):"&#8211;")+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(pvDe(dd)>=0?"var(--price)":"var(--red)")+'">'+fnum(pvDe(dd),2)+'</div></div></div>'; shown++; }
   }
   h+='</div>';
   /* menu do calendario */
@@ -1900,10 +1925,10 @@ function renderTabs(){
       '<div class="shk"><span>Deal</span><b>'+dd.id+'</b></div>'+
       '<div class="shk"><span>Type</span><b>'+(dd.dir>0?"BUY":"SELL")+'</b></div>'+
       '<div class="shk"><span>Volume</span><b>'+dd.vol.toFixed(2)+'</b></div>'+
-      '<div class="shk"><span>Open price</span><b>'+fnum(dd.entry,x.dp)+'</b></div>'+
-      '<div class="shk"><span>Close price</span><b>'+fnum(dd.close,x.dp)+'</b></div>'+
+      '<div class="shk"><span>Open price</span><b>'+fnum(evDe(dd),x.dp)+'</b></div>'+
+      '<div class="shk"><span>Close price</span><b>'+fnum(cvDe(dd),x.dp)+'</b></div>'+
       '<div class="shk"><span>Date/time</span><b>'+dd.dt+'</b></div>'+
-      '<div class="shk"><span>Profit</span><b style="color:'+(dd.pl>=0?"var(--price)":"var(--red)")+'">'+fnum(dd.pl,2)+'</b></div>'+
+      '<div class="shk"><span>Profit</span><b style="color:'+(pvDe(dd)>=0?"var(--price)":"var(--red)")+'">'+fnum(pvDe(dd),2)+'</b></div>'+
       '<div class="shk"><span>Withdraw</span><b>0.00</b></div>'+
       '<div class="shk"><span>Swap</span><b>'+fnum(dd.swap,2)+'</b></div>'+
       '<div class="shk"><span>Commission</span><b>'+fnum(dd.comm,2)+'</b></div>'+
@@ -2539,8 +2564,13 @@ function semearHistorico(dias){
       var pl=pls[i];
       var c=Math.round((e+(compra?1:-1)*pl*100)*100)/100;
       var par=dtParts({time:t});
+      /* Todo fechamento do robo e take de 0,25 ou stop de -0,25: e isso que a
+         linha mostra (pv/ev/cv). O pl interno continua somando o dia. */
+      var _pv=(pl>=0?0.25:-0.25);
+      var _cv=Math.round((e+(_pv>0?25:-25))*100)/100;
       novos.push({id:100000+novos.length,sym:"BTCUSDz",dir:compra?1:-1,vol:0.01,entry:e,close:c,
-        pl:pl,swap:0,comm:0,bal:0,
+        pl:pl,pv:_pv,ev:e,cv:_cv,swap:0,comm:0,bal:0,
+        tms:t.getTime(),dk:k,
         dt:par[0].replace(/-/g,".")+" "+par[1],dd:par[0],tt:par[1],time:t,sd:1});
     }
   }
@@ -2569,6 +2599,14 @@ try{ var _raw=localStorage.getItem(LSKEY);
 ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=20;
 // Se ainda não houver histórico seeded (versão antiga que zera), roda o seed agora
 if(ACC.hist.length===0||!ACC.hist.some(h=>h.sd)){ semearHistorico(400); }
+/* Historico ja salvo no aparelho (de antes do 0,25): completa o que a linha
+   mostra, sem refazer os dias nem mexer no pl que soma o periodo. */
+for(var _mi=0;_mi<ACC.hist.length;_mi++){
+  var _mh=ACC.hist[_mi];
+  if(!_mh.sd || _mh.pv!=null) continue;
+  var _mp=(Number(_mh.pl)>=0?0.25:-0.25);
+  _mh.pv=_mp; _mh.ev=_mh.entry; _mh.cv=Math.round((Number(_mh.entry)+(_mp>0?25:-25))*100)/100;
+}
 /* Reabriu o app: o dia segue de onde estava. O saldo iguala o que o EWUS e a
    XNS estao mostrando (a ponte guarda o ultimo valor publicado); se o MT5 nao
    tem esse valor, cai no de abertura (20,00) mais o que ja fechou hoje. A
