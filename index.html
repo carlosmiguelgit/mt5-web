@@ -1165,7 +1165,7 @@ function toastOrder(sym,side,vol){
 }
 document.addEventListener("click", function(e){
   var el=e.target, tb=el.closest?el.closest("[data-tb]"):null;
-  if(tb){ var side=+tb.getAttribute("data-tb"), vol=parseFloat(document.getElementById("tbVol").textContent)||0.01;
+  if(tb){ var side=+tb.getAttribute("data-tb"), vol=parseFloat(document.getElementById("tbVol").textContent)||0.02;
     var sp=SYMS[ACT].s; TK.sym=sp; openPos(side,vol,0,0,sp); toastOrder(sp,side,vol); updTradebar(); return; }
 });
 
@@ -1398,7 +1398,9 @@ function askOf(sym){var s=ST[sym];return (s.ask||s.bid)*(SYMS[s.i].jpy?JPY:1);}
 function dpOf(sym){ var s=ST[sym]; return (s&&SYMS[s.i])?SYMS[s.i].dp:2; }
 function csOf(sym){ var s=ST[sym]; return (s && SYMS[s.i].s==="XAUUSD247m")?100:1; }
 function fnum(n,d){var s=Math.abs(n).toFixed(d).split(".");var i=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,"\u2009");return (n<0?"-":"")+i+(s[1]?"."+s[1]:"");}
-var TK={sym:"BTCUSDz",vol:0.01,sl:0,tp:0};
+/* Bilhete manual: mesmo lote do robo (0,02) como ponto de partida. O botao
+   "-0.01" ainda leva ate 0,01 se voce quiser abrir menor na mao. */
+var TK={sym:"BTCUSDz",vol:0.02,sl:0,tp:0};
 function tkVols(){return ["-0.5","-0.1","-0.01"];}
 function renderTicket(){
   var x=SYMS[ST[TK.sym].i], side=0;
