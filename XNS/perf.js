@@ -17,6 +17,11 @@
   ];
   var periodo = "hoje";
 
+  /* Cada abertura do app e uma sessao nova: a Performance comeca sem saque
+     nenhum. So entra o saque pedido aqui depois que o app abriu; fechar e
+     reabrir limpa a lista (o registro do saque continua no MT5/Closed). */
+  var ABRIU = Date.now();
+
   function num(v){ v = Number(v); return isFinite(v) ? v : 0; }
   function porId(id){
     for(var i = 0; i < PERIODOS.length; i++) if(PERIODOS[i].id === id) return PERIODOS[i];
@@ -108,6 +113,7 @@
       var o = a[i];
       if(o.tipo !== "saq" || num(o.v) <= 0) continue;
       if(num(o.t) < d.getTime()) continue;
+      if(num(o.t) < ABRIU) continue;               /* saque de antes de abrir o app */
       if(!visivel(o.t)) continue;                 /* saque apagado pelo Stop */
       r.push(o);
     }
