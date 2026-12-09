@@ -49,7 +49,7 @@
   /* ---- Stop do dia (vem da ponte, campo stp/prg do /estado) ----
      Stop no app zera o dia de hoje no MT5; aqui o Today tem que ficar zerado
      tambem. Depois de uma nova compra a marca (prg) reabre so o que veio
-     depois dela. Os outros periodos continuam com os numeros demo. */
+     depois dela. Os outros periodos continuam com os numeros simulados. */
   function estadoSTP(){
     var s = window.xnsSaldo, stp = (s && typeof s.stp === "string") ? s.stp : "", prg = s ? s.prg : null;
     var h = new Date(), hj = h.getFullYear() + "-" + h.getMonth() + "-" + h.getDate();
@@ -80,14 +80,14 @@
 
   /* equity = o numero grande do MT5 (saldo + flutuante) */
   /* saldo de fabrica: o app abre com 20 USD ate o MT5 empurrar o saldo real */
-  var SALDO_DEMO = 20;
+  var SALDO_INICIAL = 20;
   function equity(){
     var s = window.xnsSaldo;
-    if(s && typeof s.bal === "number" && !s.demo) return s.bal + num(s.flut);
-    return SALDO_DEMO;
+    if(s && typeof s.bal === "number") return s.bal + num(s.flut);
+    return SALDO_INICIAL;
   }
 
-  /* saques simulados hoje entram no Today; nos outros periodos valem os numeros demo */
+  /* saques simulados hoje entram no Today; nos outros periodos valem os numeros simulados */
   function saquesReais(){
     var a = (window.xnsTx ? window.xnsTx.todos() : []), r = [], d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -263,6 +263,7 @@
 
   window.xnsPerfMostrar = mostrar;
   window.xnsPerfAtualiza = function(){ if(PERF.classList.contains("on")) pintar(); };
+  window.xnsPerfPinta = function(){ pintar(); };
 
   document.addEventListener("visibilitychange", function(){ if(!document.hidden && PERF.classList.contains("on")) pintar(); });
 })();
