@@ -59,6 +59,19 @@
     if(stp !== hj && mk && mk.dia === hj){ stp = hj; prg = mk; }
     if(stp !== hj) return { stp: "", cut: 0 };
     var cut = (prg && num(prg.end) > Date.now()) ? num(prg.cut) : 0;
+    /* Parada sem programa rodando (prg vazio): o dia fica zerado a partir do
+       instante em que a parada foi vista. Sem esse instante o cut era 0 e o
+       saque recem-feito tambem sumia do Today. */
+    if(!(cut > 0)){
+      try{
+        var g = JSON.parse(localStorage.getItem("xns_stp_em") || "null");
+        if(g && g.dia === hj) cut = num(g.em);
+      }catch(e){}
+      if(!(cut > 0)){
+        cut = Date.now() - 5000;
+        try{ localStorage.setItem("xns_stp_em", JSON.stringify({ dia: hj, em: cut })); }catch(e){}
+      }
+    }
     return { stp: stp, cut: cut };
   }
   /* esse saque e de depois da marca? (sem marca: nada do dia aparece) */
