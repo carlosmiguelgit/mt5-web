@@ -176,14 +176,14 @@
     if (typeof flut === "number") ultimoFlut = flut;
     if (ultimoBal === null) {
       /* o MT5 ainda nao empurrou nada: o app abre com 20 USD de fabrica */
-      var demo = document.getElementById("acctBal");
-      if (demo) demo.textContent = usd(20);
-      var demoReal = document.getElementById("balReal");
-      if (demoReal) demoReal.textContent = usd(20);
-      var demoF = document.getElementById("balFloat");
-      if (demoF) { demoF.textContent = sinal(0); demoF.className = "up"; }
+      var el = document.getElementById("acctBal");
+      if (el) el.textContent = usd(20);
+      var elReal = document.getElementById("balReal");
+      if (elReal) elReal.textContent = usd(20);
+      var elFloat = document.getElementById("balFloat");
+      if (elFloat) { elFloat.textContent = sinal(0); elFloat.className = "up"; }
       var sd = window.xnsSaldo;
-      if (!sd || sd.demo !== true) window.xnsSaldo = { bal: 20, flut: 0, demo: true };
+      if (!sd) window.xnsSaldo = { bal: 20, flut: 0 };
     }
     if (ultimoBal !== null) {
       /* numero grande = saldo + flutuante (equity), igual a foto */
@@ -290,7 +290,7 @@
     if (b0) b0.textContent = usd(20);
     var r0 = document.getElementById("balReal");
     if (r0) r0.textContent = usd(20);
-    window.xnsSaldo = { bal: 20, flut: 0, demo: true };
+    window.xnsSaldo = { bal: 20, flut: 0 };
   }
 
   paradaNativa();

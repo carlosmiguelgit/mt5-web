@@ -63,20 +63,3 @@
   font-size:16px;line-height:24px;font-weight:700;letter-spacing:.25px;color:#141d22;
 }
 .pinfoot .a{margin-bottom:24px}
-
-/* Janela curta (tablet deitado ou tela dividida): o teclado encolhe para caber
-   inteiro na altura - antes a ultima linha (0 e apagar) ficava cortada. */
-@media (max-height:660px){
-  #pin{padding-top:8px}
-  .pinlogo{width:92px;height:16px}
-  .pintitle{margin:14px 0 0;font-size:14px;line-height:20px}
-  .pindots{margin-top:10px}
-  .pinkeys{
-    grid-template-columns:repeat(3,58px);grid-template-rows:repeat(4,58px);
-    column-gap:18px;row-gap:12px;margin-top:12px;
-  }
-  .pk{width:58px;height:58px;font-size:26px}
-  .pk.bk img{width:29px;height:21px}
-  .pinfoot{bottom:2px;font-size:13px;line-height:18px}
-  .pinfoot .a{margin-bottom:8px}
-}

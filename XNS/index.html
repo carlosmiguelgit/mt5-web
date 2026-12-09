@@ -7,9 +7,9 @@
 <title>Accounts</title>
 <link rel="icon" href="exassets/icon/exness.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="ex.css?v=16">
+<link rel="stylesheet" href="ex.css?v=17">
 <link rel="stylesheet" href="saque.css?v=15">
-<link rel="stylesheet" href="pin.css?v=11">
+<link rel="stylesheet" href="pin.css?v=12">
 <link rel="stylesheet" href="perf.css?v=4">
 </head>
 <body>
@@ -121,5 +121,12 @@
 <script src="splash.js?v=2"></script>
 <script src="ex.js?v=6"></script>
 <script src="pin.js?v=9"></script>
+<script>
+  /* Zoom global (mesma tecnica do MetaTrader): com o tablet girado ou com os
+     dois apps lado a lado a interface inteira encolhe para caber na janela;
+     em pe nada muda. escala 0.92 = um pouco menor que o calculado. */
+  window.ZOOM_FIT={alvo:"body",largura:360,altura:760,minimo:0.5,escala:0.88,maxLargura:720};
+</script>
+<script src="../zoom.js?v=3"></script>
 </body>
 </html>

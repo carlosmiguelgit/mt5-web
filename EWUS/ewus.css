@@ -5,6 +5,8 @@ body{font:400 15px/1.4 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;colo
   background:radial-gradient(120% 60% at 50% -10%,#123042 0%,#0A1118 45%,#070B10 100%)}
 .app{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;
   padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px)}
+/* zoom global aplicado no body: o .app segue a caixa ja escalada */
+.app{height:100%!important}
 
 .top{display:flex;align-items:center;gap:11px;padding:2px 2px 12px}
 .mark{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:block;
