@@ -1372,10 +1372,7 @@ function wdSem(a,b){
   return o;
 }
 function wdSave(){ try{ localStorage.setItem("mt5wd", JSON.stringify({list:ACC.wds})); }catch(e){} }
-function wdLoad(){ try{
-  var j=localStorage.getItem("mt5wd");
-  if(j){ var o=JSON.parse(j); if(o && o.list) ACC.wds=o.list; }
-}catch(e){} }
+function wdLoad(){ ACC.wds=[]; }
 wdLoad();
 function addWithdraw(a){
   a=Math.abs(Number(a)||0); if(!(a>0)) return;
