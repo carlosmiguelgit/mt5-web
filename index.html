@@ -1724,13 +1724,13 @@ function histLim(k){
   if(k==="1w") return 300;
   if(k==="1m") return 500;
   if(k==="3m") return 1000;
-  if(k==="1y") return 1500;
+  if(k==="1y") return 1000;
   var r=rangeOf("custom"), d=(r[0]&&r[1])?((r[1]-r[0])/864e5):0;
   if(!d) return 1000;
   if(d<=7) return 300;
   if(d<=31) return 500;
   if(d<=92) return 1000;
-  return 1500;
+  return 1000;
 }
 function noPer(t){
   var r=perRange(); if(!r[0]) return true;
@@ -1883,7 +1883,7 @@ function renderTabs(){
     for(i=0;i<itens.length;i++){
       var it=itens[i];
       if(it.w){ ww=it.w;
-      h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Withdrawal</div><div class="possub">'+(/binance/i.test(String(ww.m||""))?"App Binance":(ww.m||"App Binance"))+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(ww.t))[0]+' '+dtParts(new Date(ww.t))[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww.amt,2)+'</div></div></div>';
+      h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Balance</div><div class="possub">'+(ww.id||"")+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(ww.t))[0]+' '+dtParts(new Date(ww.t))[1]+':'+(new Date(ww.t).getSeconds()<10?'0':'')+new Date(ww.t).getSeconds()+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww.amt,2)+'</div></div></div>';
       } else { var di=it.h, dd=ACC.hist[di];
       h+='<div class="hrow" data-his="'+di+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(evDe(dd),dpOf(dd.sym))+' &#8594; '+(cvDe(dd)!=null?fnum(cvDe(dd),dpOf(dd.sym)):"&#8211;")+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(pvDe(dd)>=0?"var(--price)":"var(--red)")+'">'+fnum(pvDe(dd),2)+'</div></div></div>';
       }
@@ -1892,7 +1892,7 @@ function renderTabs(){
   h+='</div>';
   /* menu do calendario */
   if(HPOPEN){
-    var itens=[["hoje","Today"],["1w","Last week"],["1m","Last month"],["3m","Last 3 months"],["1y","Last year"],["custom","Custom period"]];
+    var itens=[["hoje","Today"],["1w","Last week"],["1m","Last month"],["3m","Last 3 months"],["custom","Custom period"]];
     h+='<div class="hpscrim" id="hpscrim"></div><div class="hpmenu">';
     for(i=0;i<itens.length;i++){
       var kk=itens[i][0], lb=perLabel(kk), on=(HPER.k===kk);
