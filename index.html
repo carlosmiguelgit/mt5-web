@@ -1872,8 +1872,8 @@ function renderTabs(){
        em que aconteceu, no meio das operacoes daquele dia. Nao e posicao (por
        isso nao aparece em Positions) e nao fica tudo no fim da lista. O resumo
        acima separa o total sacado do lucro das operacoes. */
-    var LIM=histLim(HPER.k), LIMW=90, itens=[], ww;
-    var ws=wwl.slice().sort(function(a,b){ return (Number(b.t)||0)-(Number(a.t)||0); }).slice(0,LIMW);
+var LIM=histLim(HPER.k), LIMW=90, itens=[], ww;
+var ws=wdAll().slice().sort(function(a,b){ return (Number(b.t)||0)-(Number(a.t)||0); }).slice(0,LIMW);
     for(i=0;i<ws.length;i++){ ww=ws[i]; itens.push({t:Number(ww.t)||0,w:ww}); }
     for(i=0;i<hh.length && i<LIM;i++){ var di=hh[i], dh2=ACC.hist[di], th=dh2.tms;
       if(th===undefined){ th=(dh2.time instanceof Date)?dh2.time.getTime():new Date(dh2.time).getTime(); dh2.tms=th; }
