@@ -399,8 +399,8 @@ document.addEventListener("click",function(e){
 .theme-light .pbar .sm2{color:#000}
 #sc-chart .ctb{position:absolute;left:46.5%;right:26px;top:0;bottom:0}
 .per{background:none;border:0;color:#fff;font-size:15.5px;font-weight:600;padding:8px 4px;cursor:pointer}
-.chartwrap{flex:1;position:relative;overflow:hidden}
-.chartwrap canvas{display:block;width:100%;height:100%}
+.chartwrap{flex:1;position:relative;overflow:hidden;touch-action:none}
+.chartwrap canvas{display:block;width:100%;height:100%;touch-action:none}
 .pbar{position:absolute;top:4px;left:0;right:0;height:38px;background:var(--bg);display:none;z-index:5;pointer-events:none;font-family:RobotoM,Roboto,Arial,sans-serif;font-size:16px}
 .pbar.on{display:block}
 .pbar .ps,.pbar .pb{position:absolute;top:0;z-index:1;width:28.5%;height:100%;border-radius:2px;padding:3px 7px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;transition:background-color .25s,color .25s}
@@ -985,6 +985,13 @@ function niceStep(range,n){
 }
 function isLight(){ return document.documentElement.classList.contains("theme-light"); }
 function cssv(n){ try{ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }catch(e){ return ""; } }
+/* ===== Estado da janela do grafico (mexido pelos gestos) =====
+   bars  = quantos candles aparecem (pincar horizontal muda)
+   off   = quantos candles para tras a partir do mais novo (arrastar muda)
+   pz    = zoom da escala de preco (pincar vertical muda)
+   shift = deslocamento da faixa de preco (arrastar na vertical muda) */
+var CHV={bars:60, off:0, pz:1, shift:0};
+function chvReset(){ CHV.bars=60; CHV.off=0; CHV.pz=1; CHV.shift=0; }
 function drawChart(){
   var cv=document.getElementById("cv"); if(!cv) return;
   if(CAND.bin && CAND.bin!==SYMS[ACT].bin) return;
@@ -1003,9 +1010,16 @@ function drawChart(){
       cPos=cssv("--price")||"#4597ff", cNeg=cssv("--red")||"#ff5858";
   var LW=1/vs, SN=function(v){ return (Math.round(v*vs)+0.5)/vs; };
   g.fillStyle=cBg; g.fillRect(0,0,W,H);
-  var AXR=68, TB=24, pw=W-AXR, ph=H-TB, n=CAND.length, step=pw/n, i;
+  var AXR=68, TB=24, pw=W-AXR, ph=H-TB;
+  /* Janela visivel: quantos candles (CHV.bars) e a partir de qual (CHV.off).
+     Sem isso o grafico e sempre fixo em todos os candles, sem arrastar. */
+  var total=CAND.length, nb=Math.max(10,Math.min(total,Math.round(CHV.bars)));
+  var fim=Math.max(nb, Math.min(total, total-Math.round(CHV.off)));
+  var ini=Math.max(0, fim-nb);
+  var VIEW=CAND.slice(ini,fim);
+  var n=VIEW.length, step=pw/Math.max(1,n), i;
   var lo=Infinity, hi=-Infinity;
-  for(i=0;i<n;i++){ if(CAND[i].l<lo)lo=CAND[i].l; if(CAND[i].h>hi)hi=CAND[i].h; }
+  for(i=0;i<n;i++){ if(VIEW[i].l<lo)lo=VIEW[i].l; if(VIEW[i].h>hi)hi=VIEW[i].h; }
   /* inclui os precos de entrada do bot para a linha nao ficar fora da tela */
   if(window.ACC && ACC.pos){
     var kk0=SYMS[ACT].jpy?JPY:1, mid0=(lo+hi)/2, lim0=(hi-lo)*3;
@@ -1014,6 +1028,13 @@ function drawChart(){
       if(e0<lo)lo=e0; if(e0>hi)hi=e0; }
   }
   var pad=(hi-lo)*0.04; lo-=pad; hi+=pad;
+  /* Zoom da escala de preco (pincar na vertical) e deslocamento vertical:
+     atuam no centro da faixa e mantem o numero de linhas da grade estavel. */
+  if(CHV.pz!==1 || CHV.shift!==0){
+    var mid=(lo+hi)/2, half=(hi-lo)/2/CHV.pz;
+    mid+=CHV.shift*half;
+    lo=mid-half; hi=mid+half;
+  }
   var STP=gridStep(hi-lo, ph, 26);
   lo=Math.floor(lo/STP)*STP; hi=lo+STP*26;
   var Y=function(p){ return ph-((p-lo)/(hi-lo))*ph; };
@@ -1028,7 +1049,7 @@ function drawChart(){
   g.setLineDash([]);
   var bw=Math.max(2,Math.min(11,step*0.72));
   for(i=0;i<n;i++){
-    var c=CAND[i], up=c.c>=c.o, col=up?"#26A69A":"#EF5350";
+    var c=VIEW[i], up=c.c>=c.o, col=up?"#26A69A":"#EF5350";
     var xc=i*step+step/2, yO=Y(c.o), yC=Y(c.c);
     g.strokeStyle=col; g.lineWidth=LW;
     g.beginPath(); g.moveTo(SN(xc),Y(c.h)); g.lineTo(SN(xc),Y(c.l)); g.stroke();
@@ -1076,11 +1097,12 @@ function drawChart(){
     var yq=Math.round(Y(q)); if(yq<8||yq>ph-6) continue;
     g.fillText(grp(q*kk,dp), pw+5, yq);
   }
-  var last=CAND[n-1].c, ly=SN(Y(last));
-  var lastCol=(CAND[n-1].c>=CAND[n-1].o)?"#26A69A":"#EF5350";
+  var lastC=VIEW[n-1];
+  var last=lastC.c, ly=SN(Y(last));
+  var lastCol=(lastC.c>=lastC.o)?"#26A69A":"#EF5350";
   g.strokeStyle=lastCol; g.lineWidth=LW; g.setLineDash([]);
   g.beginPath(); g.moveTo(0,ly); g.lineTo(pw,ly); g.stroke();
-  var t=new Date(CAND[n-1].t);
+  var t=new Date(lastC.t);
   g.fillStyle=lastCol; g.fillRect(pw+1, ly-17, AXR-1, 34);
   g.fillStyle="#fff"; g.textAlign="center";
   var ptxt=grp(last*kk,dp);
@@ -1092,15 +1114,97 @@ function drawChart(){
   g.fillStyle=cAxTxt; g.font="11.5px Roboto,Arial,sans-serif"; g.textAlign="center"; g.textBaseline="top";
   var MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var labs=[];
-  for(i=0;i<n;i++){ if(new Date(CAND[i].t).getHours()%12===0) labs.push(i); }
+  for(i=0;i<n;i++){ if(new Date(VIEW[i].t).getHours()%12===0) labs.push(i); }
   var fs=Math.min(11.5,Math.max(7,pw/32));
   g.font=fs.toFixed(1)+"px Roboto,Arial,sans-serif";
   for(i=0;i<labs.length;i++){
-    var dt2=new Date(CAND[labs[i]].t);
+    var dt2=new Date(VIEW[labs[i]].t);
     var lb=dt2.getDate()+" "+MN[dt2.getMonth()]+" "+("0"+dt2.getHours()).slice(-2)+":00";
     g.fillText(lb, Math.round((labs[i]+0.5)*step), ph+6);
   }
 }
+/* ===== Gestos do grafico (arrastar e pincar) =====
+   Arrastar na horizontal: anda pelos candles (volta no tempo e volta).
+   Arrastar na vertical: sobe/desce a faixa de preco.
+   Pincar na horizontal: menos/mais candles na tela (zoom do tempo).
+   Pincar na vertical (na coluna de precos ou no meio): comprime/expande a
+   escala de preco. Dois toques rapidos: volta ao normal. */
+(function(){
+  var cv=document.getElementById("cv"); if(!cv) return;
+  var g={ativo:false, modo:null, x0:0, y0:0, off0:0, shift0:0, bars0:0, pz0:1,
+         d0:0, mudou:false, dois:false, t0:0, nDedos:0};
+  function pts(e){ return Array.from(e.touches||[]).map(function(t){ return {x:t.clientX,y:t.clientY}; }); }
+  function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
+  function ang(a,b){ return Math.abs(Math.atan2(b.y-a.y,b.x-a.x)); }
+  function redesenha(){
+    CHV.bars=Math.max(10,Math.min(200,Math.round(CHV.bars)));
+    CHV.off=Math.max(0,Math.min(Math.max(0,CAND.length-CHV.bars),Math.round(CHV.off)));
+    CHV.pz=Math.max(0.35,Math.min(6,CHV.pz));
+    CHV.shift=Math.max(-3,Math.min(3,CHV.shift));
+    try{ drawChart(); }catch(e){}
+  }
+
+  cv.addEventListener("touchstart", function(e){
+    var p=pts(e); g.nDedos=p.length; g.mudou=false;
+    if(p.length===1){
+      g.ativo=true; g.modo="arrasta"; g.x0=p[0].x; g.y0=p[0].y;
+      g.off0=CHV.off; g.shift0=CHV.shift; g.t0=Date.now();
+    } else if(p.length>=2){
+      g.ativo=true; g.d0=dist(p[0],p[1]); g.bars0=CHV.bars; g.pz0=CHV.pz;
+      /* pincar mais na vertical mexe no preco; senao mexe no tempo */
+      var a=ang(p[0],p[1]);
+      g.modo=(a>0.75 && a<2.39)?"pinca-preco":"pinca-tempo";
+      e.preventDefault();
+    }
+  }, {passive:false});
+
+  cv.addEventListener("touchmove", function(e){
+    if(!g.ativo) return;
+    var p=pts(e), r=cv.getBoundingClientRect();
+    if(p.length===1 && g.modo==="arrasta"){
+      var dx=p[0].x-g.x0, dy=p[0].y-g.y0;
+      if(Math.abs(dx)>3 || Math.abs(dy)>3) g.mudou=true;
+      var pw=r.width-68, passo=pw/Math.max(10,Math.min(CAND.length,CHV.bars));
+      if(Math.abs(dx)>Math.abs(dy)){
+        CHV.off=g.off0+(dx/Math.max(2,passo));
+      } else {
+        CHV.shift=g.shift0-(dy/Math.max(60,r.height))*2;
+        CHV.off=g.off0;
+      }
+      redesenha();
+      e.preventDefault();
+    } else if(p.length>=2){
+      var d=dist(p[0],p[1]);
+      if(!(g.d0>0)) g.d0=d;
+      var f=d/g.d0, a2=ang(p[0],p[1]), vertical=(a2>0.75 && a2<2.39);
+      if(vertical){ CHV.pz=g.pz0*f; } else { CHV.bars=g.bars0/f; }
+      g.mudou=true;
+      redesenha();
+      e.preventDefault();
+    }
+  }, {passive:false});
+
+  cv.addEventListener("touchend", function(e){
+    var restam=(e.touches||[]).length;
+    if(restam===0){
+      if(!g.mudou && g.nDedos===1 && (Date.now()-g.t0)<320){
+        if(g.dois){ chvReset(); redesenha(); g.dois=false; }
+        else { g.dois=true; setTimeout(function(){ g.dois=false; }, 420); }
+      }
+      g.ativo=false; g.modo=null; g.nDedos=0;
+    } else if(restam===1){
+      var p=pts(e);
+      g.modo="arrasta"; g.x0=p[0].x; g.y0=p[0].y; g.off0=CHV.off; g.shift0=CHV.shift;
+    }
+  }, {passive:false});
+
+  cv.addEventListener("wheel", function(e){
+    var f=e.deltaY>0?1.1:0.9;
+    if(e.shiftKey) CHV.pz/=f; else CHV.bars*=f;
+    redesenha();
+    e.preventDefault();
+  }, {passive:false});
+})();
 document.addEventListener("click", function(e){
   var cv=document.getElementById("cv");
   if(!cv || e.target!==cv) return;
@@ -1185,13 +1289,16 @@ setTimeout(goldSync,1200); setInterval(goldSync,20000);
 
 function loadChart(idx){
   ACT=idx; var x=SYMS[idx], iv=IV[document.getElementById("btn-per").textContent]||"5m";
+  try{ chvReset(); }catch(e){}   /* outro symbol/periodo: volta ao grafico normal */
   document.getElementById("ci1").innerHTML=x.s+' <i>'+document.getElementById("btn-per").textContent+'</i>';
   document.getElementById("ci2").textContent=x.desc;
   if(x.s==="BTCUSDz" && BQ.ok){ loadBqChart(x,iv,false); return; }
   loadBinanceChart(x,iv);
 }
 function loadBinanceChart(x,iv){
-  var url="https://api.binance.com/api/v3/klines?symbol="+x.bin+"&interval="+iv+"&limit=60";
+  /* Historico maior: da para arrastar o grafico para tras no tempo e pincar
+     para ver menos candles. Antes vinham so 60 e nao havia o que arrastar. */
+  var url="https://api.binance.com/api/v3/klines?symbol="+x.bin+"&interval="+iv+"&limit=500";
   fetch(url).then(function(r){return r.json();}).then(function(k){
     var gf=(x.s===GOLD_SYM)?GOLD_OFF:0;
     CAND=k.map(function(c){ return {t:c[0],o:+c[1]+gf,h:+c[2]+gf,l:+c[3]+gf,c:+c[4]+gf}; });
@@ -1200,7 +1307,7 @@ function loadBinanceChart(x,iv){
   }).catch(function(){ });
 }
 function loadBqChart(x,iv,soft){
-  fetch("https://biquote.io/api/BTCUSD/ohlc?interval="+encodeURIComponent(iv)+"&limit=60")
+  fetch("https://biquote.io/api/BTCUSD/ohlc?interval="+encodeURIComponent(iv)+"&limit=500")
    .then(function(r){ return r.json(); })
    .then(function(j){
      if(!j || !j.bars || !j.bars.length) throw new Error("bq bars");
@@ -1226,7 +1333,7 @@ function connectChart(bin,iv){
     var gf=(bin===SYMS[ACT].bin && SYMS[ACT].s===GOLD_SYM)?GOLD_OFF:0;
     var d=JSON.parse(ev.data).k, c={t:d.t,o:+d.o+gf,h:+d.h+gf,l:+d.l+gf,c:+d.c+gf};
     var n=CAND.length;
-    if(n && CAND[n-1].t===c.t) CAND[n-1]=c; else { CAND.push(c); if(CAND.length>90) CAND.shift(); }
+    if(n && CAND[n-1].t===c.t) CAND[n-1]=c; else { CAND.push(c); if(CAND.length>500) CAND.shift(); }
     drawChart();
   };
   chartWS.onclose=function(){ setTimeout(function(){ connectChart(bin,iv); },3000); };
