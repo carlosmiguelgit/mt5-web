@@ -2692,10 +2692,34 @@ function botTick(){
   /* Fecha o que ja bateu a meta do degrau (a qualquer momento). */
   var _fecha=[];
   for(i=0;i<ACC.pos.length;i++){ p=ACC.pos[i]; if(p.sym===sym && botPL(p)>=botMetaPL(p)-0.0001) _fecha.push(p); }
-  if(_fecha.length){ botClose(_fecha); BOT.batchEntries=[]; }
+  if(_fecha.length){
+    var _restava=ACC.pos.length;
+    botClose(_fecha);
+    BOT.batchEntries=[];
+    /* Zerou a leva: depois de fechar a ULTIMA ordem o bot espera antes de
+       comecar outra leva. Sem isso ele reabria no mesmo tique e a tela nunca
+       ficava sem posicao (Some Free margin / Margin level / Positions). */
+    var _sobrou=0;
+    for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) _sobrou++;
+    if(!_sobrou && _restava>0){
+      BOT.wait=now+1000;      /* 1 segundo com a tela limpa */
+      BOT.vaziaEm=now;
+      updPill(); updRows();
+      return;
+    }
+  }
 
   /* EWUS pediu Stop/Pause: nada de ordem nova daqui pra frente. */
   if(BOTOFF){ BOT.qleft=0; BOT.batchEntries=[]; }
+
+  /* Espera depois de fechar a ultima ordem (BOT.wait). Nesse intervalo a fila
+     fica vazia e a tela sem posicao, para o Trade mostrar so Balance/Equity/
+     Margin. Passado o tempo, a leva nova comeca do zero. */
+  if(!BOTOFF && now<BOT.wait && !(BOT.qleft>0)){
+    var _abertas=0;
+    for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===sym) _abertas++;
+    if(!_abertas){ updPill(); updRows(); return; }
+  }
 
   /* Fila vazia e nenhuma ordem aberta: monta a leva inteira. */
   if(!BOTOFF && !(BOT.qleft>0)){
