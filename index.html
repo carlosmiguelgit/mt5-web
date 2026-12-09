@@ -1863,15 +1863,24 @@ if(HTAB==="pos"){
 var LIM2=histLim(HPER.k), itens2=[], ww2;
 if(hh.length){ for(var pj=0;pj<hh.length;pj++){ var dd2=ACC.hist[hh[pj]], i2=hh[pj]; var th2=dd2.tms; if(th2===undefined){ th2=(dd2.time instanceof Date)?dd2.time.getTime():new Date(dd2.time).getTime(); dd2.tms=th2; } itens2.push({t:th2,h:i2}); } }
 itens2.sort(function(a,b){ return b.t-a.t; });
-/* Insere um saque (Balance) a cada ~75 operacoes, misturado. */
-var _rng2=perRange(), _a2=_rng2[0], _b2=_rng2[1], _step2=(_b2-_a2)/60;
-var withW=[], _wi=0, _next=75;
-for(var ki=0;ki<itens2.length;ki++){
-  withW.push(itens2[ki]);
-  if((ki+1)%75===0){
-    var _t=Math.round(_a2+_step2*((_wi+1)%60));
-    withW.push({t:_t,w:{amt:1000,t:_t,id:"W-ALLINT-USD-INT--C"+Math.random().toString(16).slice(2,18)}});
-    _wi++;
+/* Balance (saque) misturado na lista. No Today so entra o saque feito de
+   verdade no app da Exness (wwl, ja recortado pelo periodo/Stop); sem sacar,
+   Today mostra apenas as entradas. Nos outros periodos continua o saque
+   simulado do projeto, a cada ~75 operacoes. */
+var withW=[], _wi=0;
+if(HPER.k==="hoje"){
+  for(var kp=0;kp<itens2.length;kp++) withW.push(itens2[kp]);
+  for(var kw=0;kw<wwl.length;kw++) withW.push({t:wwl[kw].t,w:wwl[kw]});
+  withW.sort(function(a,b){ return b.t-a.t; });
+}else{
+  var _rng2=perRange(), _a2=_rng2[0], _b2=_rng2[1], _step2=(_b2-_a2)/60;
+  for(var ki=0;ki<itens2.length;ki++){
+    withW.push(itens2[ki]);
+    if((ki+1)%75===0){
+      var _t=Math.round(_a2+_step2*((_wi+1)%60));
+      withW.push({t:_t,w:{amt:1000,t:_t,id:"W-ALLINT-USD-INT--C"+Math.random().toString(16).slice(2,18)}});
+      _wi++;
+    }
   }
 }
 itens2=withW;
