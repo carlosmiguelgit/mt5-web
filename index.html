@@ -541,12 +541,14 @@ document.addEventListener("click",function(e){
 .screen{padding-bottom:114px}
 .drawer{visibility:hidden}
 .drawer.on{visibility:visible}
-/* No app (Android/tablet) nao existe a barrinha de gesto do iPhone: a barra
-   de abas cola no fundo (respeitando a area segura do sistema) e a linha
-   decorativa central sai. Antes sobravam 34px de vao embaixo. */
-.device.full .tabbar{bottom:0;align-items:flex-end;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
-.device.full .screen{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
-.device.full .gesture{display:none!important}
+/* Janela curta (tablet deitado ou dois apps lado a lado): sobra pouco espaco,
+   entao a barra de abas desce e encosta no fundo e a linha decorativa
+   (indicador de gesto) vai junto. Em pe nada muda. */
+@media (max-height:660px){
+  .device.full .tabbar{bottom:10px;align-items:flex-end;padding-bottom:1px}
+  .device.full .gesture{bottom:2px}
+  .device.full .screen{padding-bottom:90px}
+}
 </style>
 <script>
 var IC={
