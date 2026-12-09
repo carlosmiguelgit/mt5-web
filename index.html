@@ -987,7 +987,9 @@ function isLight(){ return document.documentElement.classList.contains("theme-li
 function cssv(n){ try{ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }catch(e){ return ""; } }
 /* ===== Estado da janela do grafico (mexido pelos gestos) =====
    bars  = quantos candles aparecem (pincar horizontal muda)
-   off   = quantos candles para tras a partir do mais novo (arrastar muda)
+   off   = deslocamento em candles: 0 = ultimo candle na borda direita;
+           positivo = arrastou para a esquerda (foi para tras no tempo);
+           negativo = arrastou para a direita (abriu margem depois do ultimo)
    pz    = zoom da escala de preco (pincar vertical muda)
    shift = deslocamento da faixa de preco (arrastar na vertical muda) */
 var CHV={bars:60, off:0, pz:1, shift:0};
@@ -1000,9 +1002,16 @@ function drawChart(){
   var dpr=window.devicePixelRatio||1;
   var rc=cv.getBoundingClientRect(), fit=(rc.width>0&&W>0)?(rc.width/W):1;
   var vs=Math.max(0.35,dpr*fit);
-  cv.width=Math.max(1,Math.round(W*vs)); cv.height=Math.max(1,Math.round(H*vs));
-  cv.style.width=W+"px"; cv.style.height=H+"px";
-  var g=cv.getContext("2d"); g.setTransform(vs,0,0,vs,0,0);
+  /* So redimensiona o canvas quando o tamanho muda de verdade: reatribuir
+     width/height a cada quadro limpava e realocava o buffer, era a maior
+     causa do travamento ao pincar. */
+  var nw=Math.max(1,Math.round(W*vs)), nh=Math.max(1,Math.round(H*vs));
+  if(cv.width!==nw || cv.height!==nh){
+    cv.width=nw; cv.height=nh;
+    cv.style.width=W+"px"; cv.style.height=H+"px";
+  }
+  var g=cv.getContext("2d");
+  g.setTransform(vs,0,0,vs,0,0);
   /* paleta do grafico: escuro no tema preto, claro no tema branco */
   var LGT=isLight(), cBg=LGT?"#ffffff":"#000000", cGrid=LGT?"#e8e8e8":"#4A4A4A",
       cAxBg=LGT?"#ffffff":"#000000", cAxLine=LGT?"#e0e0e0":"#44474D",
@@ -1011,15 +1020,22 @@ function drawChart(){
   var LW=1/vs, SN=function(v){ return (Math.round(v*vs)+0.5)/vs; };
   g.fillStyle=cBg; g.fillRect(0,0,W,H);
   var AXR=68, TB=24, pw=W-AXR, ph=H-TB;
-  /* Janela visivel: quantos candles (CHV.bars) e a partir de qual (CHV.off).
-     Sem isso o grafico e sempre fixo em todos os candles, sem arrastar. */
-  var total=CAND.length, nb=Math.max(10,Math.min(total,Math.round(CHV.bars)));
-  var fim=Math.max(nb, Math.min(total, total-Math.round(CHV.off)));
-  var ini=Math.max(0, fim-nb);
-  var VIEW=CAND.slice(ini,fim);
-  var n=VIEW.length, step=pw/Math.max(1,n), i;
+  /* Janela visivel em candles. O passo (largura da barra) e FIXO pelo zoom;
+     o deslocamento apenas move o desenho. off negativo abre margem vazia a
+     direita sem espremer os candles (era o que fazia o ultimo candle encostar
+     na coluna de precos). */
+  var total=CAND.length, nb=Math.max(10,Math.min(200,Math.round(CHV.bars)));
+  var off=CHV.off||0;
+  var iniF=total-nb-off;                 /* indice flutuante do primeiro visivel */
+  var step=pw/nb;                        /* largura da barra, constante */
+  /* candles que caem dentro da area de desenho (com folga de 2 de cada lado) */
+  var i0=Math.max(0,Math.floor(iniF)-2);
+  var i1=Math.min(total-1,Math.ceil(iniF+nb)+2);
+  var VIEW=[];
+  for(var gi=i0;gi<=i1;gi++) VIEW.push({c:CAND[gi], gx:(gi-iniF+0.5)*step});
+  var n=VIEW.length, x0=0, i;
   var lo=Infinity, hi=-Infinity;
-  for(i=0;i<n;i++){ if(VIEW[i].l<lo)lo=VIEW[i].l; if(VIEW[i].h>hi)hi=VIEW[i].h; }
+  for(i=0;i<n;i++){ if(VIEW[i].c.l<lo)lo=VIEW[i].c.l; if(VIEW[i].c.h>hi)hi=VIEW[i].c.h; }
   /* inclui os precos de entrada do bot para a linha nao ficar fora da tela */
   if(window.ACC && ACC.pos){
     var kk0=SYMS[ACT].jpy?JPY:1, mid0=(lo+hi)/2, lim0=(hi-lo)*3;
@@ -1049,8 +1065,9 @@ function drawChart(){
   g.setLineDash([]);
   var bw=Math.max(2,Math.min(11,step*0.72));
   for(i=0;i<n;i++){
-    var c=VIEW[i], up=c.c>=c.o, col=up?"#26A69A":"#EF5350";
-    var xc=i*step+step/2, yO=Y(c.o), yC=Y(c.c);
+    var c=VIEW[i].c, up=c.c>=c.o, col=up?"#26A69A":"#EF5350";
+    var xc=VIEW[i].gx, yO=Y(c.o), yC=Y(c.c);
+    if(xc<-step*2 || xc>pw+step*2) continue;
     g.strokeStyle=col; g.lineWidth=LW;
     g.beginPath(); g.moveTo(SN(xc),Y(c.h)); g.lineTo(SN(xc),Y(c.l)); g.stroke();
     g.fillStyle=col;
@@ -1097,7 +1114,7 @@ function drawChart(){
     var yq=Math.round(Y(q)); if(yq<8||yq>ph-6) continue;
     g.fillText(grp(q*kk,dp), pw+5, yq);
   }
-  var lastC=VIEW[n-1];
+  var lastC=VIEW[n-1].c;
   var last=lastC.c, ly=SN(Y(last));
   var lastCol=(lastC.c>=lastC.o)?"#26A69A":"#EF5350";
   g.strokeStyle=lastCol; g.lineWidth=LW; g.setLineDash([]);
@@ -1114,13 +1131,14 @@ function drawChart(){
   g.fillStyle=cAxTxt; g.font="11.5px Roboto,Arial,sans-serif"; g.textAlign="center"; g.textBaseline="top";
   var MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var labs=[];
-  for(i=0;i<n;i++){ if(new Date(VIEW[i].t).getHours()%12===0) labs.push(i); }
+  for(i=0;i<n;i++){ if(new Date(VIEW[i].c.t).getHours()%12===0) labs.push(i); }
   var fs=Math.min(11.5,Math.max(7,pw/32));
   g.font=fs.toFixed(1)+"px Roboto,Arial,sans-serif";
   for(i=0;i<labs.length;i++){
-    var dt2=new Date(VIEW[labs[i]].t);
+    if(VIEW[labs[i]].gx<0 || VIEW[labs[i]].gx>pw) continue;
+    var dt2=new Date(VIEW[labs[i]].c.t);
     var lb=dt2.getDate()+" "+MN[dt2.getMonth()]+" "+("0"+dt2.getHours()).slice(-2)+":00";
-    g.fillText(lb, Math.round((labs[i]+0.5)*step), ph+6);
+    g.fillText(lb, Math.round(VIEW[labs[i]].gx), ph+6);
   }
 }
 /* ===== Gestos do grafico (arrastar e pincar) =====
@@ -1136,12 +1154,27 @@ function drawChart(){
   function pts(e){ return Array.from(e.touches||[]).map(function(t){ return {x:t.clientX,y:t.clientY}; }); }
   function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
   function ang(a,b){ return Math.abs(Math.atan2(b.y-a.y,b.x-a.x)); }
-  function redesenha(){
-    CHV.bars=Math.max(10,Math.min(200,Math.round(CHV.bars)));
-    CHV.off=Math.max(0,Math.min(Math.max(0,CAND.length-CHV.bars),Math.round(CHV.off)));
+  /* Limites: off negativo e permitido ate abrir ~metade da tela de margem
+     vazia a direita (para o ultimo candle nao encostar na barra). */
+  function limites(){
+    CHV.bars=Math.max(10,Math.min(200,CHV.bars));
+    var maxOff=Math.max(0,CAND.length-CHV.bars);
+    /* Margem a direita: permite abrir ate a tela inteira de espaco vazio,
+       afastando o ultimo candle da coluna de precos. */
+    var margemMax=Math.max(20,Math.round(CHV.bars));
+    CHV.off=Math.max(-margemMax,Math.min(maxOff,CHV.off));
     CHV.pz=Math.max(0.35,Math.min(6,CHV.pz));
     CHV.shift=Math.max(-3,Math.min(3,CHV.shift));
-    try{ drawChart(); }catch(e){}
+  }
+  /* Um desenho por quadro: varios eventos de toque no mesmo frame nao
+     redesenham varias vezes - era isso que deixava a pinca travada. */
+  var pendente=false;
+  function redesenha(){
+    limites();
+    if(pendente) return;
+    pendente=true;
+    var raf=window.requestAnimationFrame||function(f){ return setTimeout(f,16); };
+    raf(function(){ pendente=false; try{ drawChart(); }catch(e){} });
   }
 
   cv.addEventListener("touchstart", function(e){
@@ -1166,7 +1199,9 @@ function drawChart(){
       if(Math.abs(dx)>3 || Math.abs(dy)>3) g.mudou=true;
       var pw=r.width-68, passo=pw/Math.max(10,Math.min(CAND.length,CHV.bars));
       if(Math.abs(dx)>Math.abs(dy)){
-        CHV.off=g.off0+(dx/Math.max(2,passo));
+        /* dedo para a esquerda = volta no tempo (off+); para a direita abre
+           margem vazia a direita, afastando o ultimo candle da barra (off-) */
+        CHV.off=g.off0-(dx/Math.max(2,passo));
       } else {
         CHV.shift=g.shift0-(dy/Math.max(60,r.height))*2;
         CHV.off=g.off0;
