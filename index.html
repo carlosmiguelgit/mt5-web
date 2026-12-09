@@ -541,6 +541,12 @@ document.addEventListener("click",function(e){
 .screen{padding-bottom:114px}
 .drawer{visibility:hidden}
 .drawer.on{visibility:visible}
+/* No app (Android/tablet) nao existe a barrinha de gesto do iPhone: a barra
+   de abas cola no fundo (respeitando a area segura do sistema) e a linha
+   decorativa central sai. Antes sobravam 34px de vao embaixo. */
+.device.full .tabbar{bottom:0;align-items:flex-end;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
+.device.full .screen{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+.device.full .gesture{display:none!important}
 </style>
 <script>
 var IC={
