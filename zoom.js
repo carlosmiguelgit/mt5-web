@@ -36,8 +36,10 @@
     if (zfit >= 0.995) {
       z = 1;
     } else {
-      z = zfit * ESC;
-      if (z < ZMIN) z = ZMIN;
+      /* piso de legibilidade e ajuste fino (escala), mas nunca passando da
+         largura da janela: com zoom maior que w/DW a interface sairia
+         cortada de lado */
+      z = Math.min(w / DW, Math.max(zfit * ESC, ZMIN));
       if (z > 1) z = 1;
     }
     var dw = Math.min(Math.max(DW, w / z), WMAX);

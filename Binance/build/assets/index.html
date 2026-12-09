@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e11">
+<title>Binance</title>
+<style>
+:root{--bg:#0b0e11;--card:#181a20;--tile:#1e2329;--line:#21262e;--tx:#eaecef;--mut:#848e9c;--yl:#fcd535;--gr:#0ecb81;--rd:#f6465d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:Roboto,-apple-system,"Segoe UI",Arial,sans-serif;user-select:none;-webkit-user-select:none}
+button{border:0;background:none;color:inherit;font:inherit;padding:0}
+svg{display:block}
+.app{height:100vh;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top);overflow:hidden}
+.top{flex:none;display:flex;align-items:center;gap:13px;padding:0 15px;height:54px;background:var(--bg)}
+.ico{width:23px;height:23px;flex:none;color:#eaecef;display:grid;place-items:center;position:relative}
+.ico svg{width:23px;height:23px}
+.search{flex:1;min-width:0;height:34px;border-radius:8px;background:var(--tile);display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:var(--mut);font-size:13px}
+.search svg{width:17px;height:17px;flex:none}
+.bdot{position:absolute;top:-1px;right:-2px;width:7px;height:7px;border-radius:50%;background:#f6465d;border:1.5px solid var(--bg)}
+.mdot{position:absolute;top:1px;right:1px;width:6.5px;height:6.5px;border-radius:50%;background:#f6465d}
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.bal{padding:8px 16px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.bl{min-width:0}
+.blbl{display:flex;align-items:center;gap:3px;font-size:12.5px;color:#9aa3ae;margin-bottom:2px}
+.blbl svg{width:13px;height:13px;color:#9aa3ae}
+.amt{font-size:28px;font-weight:700;letter-spacing:.1px;line-height:1.15;font-variant-numeric:tabular-nums}
+.pnl{display:flex;align-items:center;gap:3px;font-size:12.5px;color:var(--gr);margin-top:3px;font-weight:500}
+.pnl svg{width:12px;height:12px}
+.addfunds{flex:none;margin-top:24px;background:var(--yl);color:#0b0e11;font-size:12.8px;font-weight:700;border-radius:8px;padding:8px 13px;letter-spacing:.1px}
+.quick{display:flex;padding:16px 8px 6px}
+.q{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.cir{width:46px;height:46px;border-radius:15px;background:var(--tile);display:grid;place-items:center;color:#eaecef}
+.cir svg{width:27px;height:27px}
+.q span{font-size:10.5px;color:#9aa3ae;text-align:center;line-height:1.15;white-space:nowrap}
+.panel{background:#13171d;border-radius:16px 16px 0 0;padding-top:2px;min-height:520px}
+.tabbar{display:flex;align-items:center;padding:12px 0 0 16px}
+.tabs{flex:1;min-width:0;display:flex;align-items:center;gap:17px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font-size:14.5px;color:var(--mut);padding:2px 0 10px;white-space:nowrap;position:relative}
+.tab.on{color:#eaecef;font-weight:700}
+.subtabs{display:flex;align-items:center;padding:2px 16px 9px}
+.sub{font-size:12.5px;color:var(--mut);margin-right:17px;position:relative;padding-bottom:2px}
+.sub.on{color:#eaecef;font-weight:700}
+.tfilt{flex:none;padding:0 16px 8px 10px;color:#cfd3d9}
+.tfilt svg{width:19px;height:19px}
+.thead{display:flex;align-items:center;padding:9px 16px 4px;font-size:10.5px;color:#7d8794}
+.thead .h1{flex:1}
+.thead .h2{width:100px;text-align:right}
+.thead .h3{width:86px;text-align:right}
+.crow{display:flex;align-items:center;padding:9px 16px;min-height:57px}
+.cic{width:27px;height:27px;flex:none;margin-right:10px}
+.nm{flex:1;min-width:0;font-size:14px;font-weight:600;letter-spacing:.1px}
+.pr{width:100px;text-align:right;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;transition:color .35s}
+.pr i{display:block;font-style:normal;font-size:10.5px;color:#7d8794;margin-top:2px;font-weight:400}
+.chg{width:86px;display:flex;justify-content:flex-end}
+.chip{display:block;width:80px;text-align:center;border-radius:4px;padding:5.5px 0;font-size:11.8px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.1px}
+.pos{background:var(--gr)}
+.neg{background:var(--rd)}
+.up{color:var(--gr)!important}
+.down{color:var(--rd)!important}
+.foot{height:18px}
+.nav{flex:none;display:flex;align-items:center;height:56px;border-top:1px solid #171b21;background:var(--bg);padding-bottom:0}
+.it{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#7d8794}
+.it svg{width:22px;height:22px}
+.it span{font-size:9.6px;letter-spacing:.1px}
+.it.on{color:var(--yl)}
+.notif{position:fixed;left:0;right:0;top:0;z-index:60;padding:calc(env(safe-area-inset-top) + 8px) 12px 0;transform:translateY(-140%);transition:transform .5s cubic-bezier(.22,.9,.32,1.06);pointer-events:none}
+.notif.on{transform:none;pointer-events:auto}
+.ncard{display:flex;gap:11px;align-items:flex-start;background:#1e2329;border:1px solid #2b3139;border-radius:14px;padding:12px 12px 11px;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.nic{width:34px;height:34px;flex:none;margin-top:1px}
+.ntx{flex:1;min-width:0}
+.ntt{font-size:14px;font-weight:700;color:#eaecef;letter-spacing:.1px}
+.nbd{font-size:12.6px;color:#cfd3d9;line-height:1.35;margin-top:2px}
+.nmt{font-size:11px;color:#848e9c;margin-top:4px}
+.nx{flex:none;color:#848e9c;font-size:13px;padding:0 1px;line-height:1}
+.fade{animation:fi .5s ease both}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* zoom global: o app ocupa a caixa do body ja escalada (100vh deixaria sobra
+   de tela embaixo) e fica centrado quando a janela e mais larga */
+.app{height:100%!important;width:100%!important;margin:0 auto}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="c-btc" viewBox="0 0 32 32"><g  fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#F7931A"/><path fill="#FFF" fill-rule="nonzero" d="M23.189 14.02c.314-2.096-1.283-3.223-3.465-3.975l.708-2.84-1.728-.43-.69 2.765c-.454-.114-.92-.22-1.385-.326l.695-2.783L15.596 6l-.708 2.839c-.376-.086-.746-.17-1.104-.26l.002-.009-2.384-.595-.46 1.846s1.283.294 1.256.312c.7.175.826.638.805 1.006l-.806 3.235c.048.012.11.03.18.057l-.183-.045-1.13 4.532c-.086.212-.303.531-.793.41.018.025-1.256-.313-1.256-.313l-.858 1.978 2.25.561c.418.105.828.215 1.231.318l-.715 2.872 1.727.43.708-2.84c.472.127.93.245 1.378.357l-.706 2.828 1.728.43.715-2.866c2.948.558 5.164.333 6.097-2.333.752-2.146-.037-3.385-1.588-4.192 1.13-.26 1.98-1.003 2.207-2.538zm-3.95 5.538c-.533 2.147-4.148.986-5.32.695l.95-3.805c1.172.293 4.929.872 4.37 3.11zm.535-5.569c-.487 1.953-3.495.96-4.47.717l.86-3.45c.975.243 4.118.696 3.61 2.733z"/></g></symbol>
+<symbol id="c-eth" viewBox="0 0 32 32"><g  fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#627EEA"/><g fill="#FFF" fill-rule="nonzero"><path fill-opacity=".602" d="M16.498 4v8.87l7.497 3.35z"/><path d="M16.498 4L9 16.22l7.498-3.35z"/><path fill-opacity=".602" d="M16.498 21.968v6.027L24 17.616z"/><path d="M16.498 27.995v-6.028L9 17.616z"/><path fill-opacity=".2" d="M16.498 20.573l7.497-4.353-7.497-3.348z"/><path fill-opacity=".602" d="M9 16.22l7.498 4.353v-7.701z"/></g></g></symbol>
+<symbol id="c-bnb" viewBox="0 0 32 32"><g ><circle cx="16" cy="16" r="16" fill="#F3BA2F"/><path fill="#FFF" d="M12.116 14.404L16 10.52l3.886 3.886 2.26-2.26L16 6l-6.144 6.144 2.26 2.26zM6 16l2.26-2.26L10.52 16l-2.26 2.26L6 16zm6.116 1.596L16 21.48l3.886-3.886 2.26 2.259L16 26l-6.144-6.144-.003-.003 2.263-2.257zM21.48 16l2.26-2.26L26 16l-2.26 2.26L21.48 16zm-3.188-.002h.002V16L16 18.294l-2.291-2.29-.004-.004.004-.003.401-.402.195-.195L16 13.706l2.293 2.293z"/></g></symbol>
+<symbol id="c-doge" viewBox="0 0 32 32"><g  fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#C3A634"/><path fill="#FFF" d="M13.248 14.61h4.314v2.286h-4.314v4.818h2.721c1.077 0 1.958-.145 2.644-.437.686-.291 1.224-.694 1.615-1.21a4.4 4.4 0 00.796-1.815 11.4 11.4 0 00.21-2.252 11.4 11.4 0 00-.21-2.252 4.396 4.396 0 00-.796-1.815c-.391-.516-.93-.919-1.615-1.21-.686-.292-1.567-.437-2.644-.437h-2.721v4.325zm-2.766 2.286H9v-2.285h1.482V8h6.549c1.21 0 2.257.21 3.142.627.885.419 1.607.99 2.168 1.715.56.724.977 1.572 1.25 2.543.273.971.409 2.01.409 3.115a11.47 11.47 0 01-.41 3.115c-.272.97-.689 1.819-1.25 2.543-.56.725-1.282 1.296-2.167 1.715-.885.418-1.933.627-3.142.627h-6.549v-7.104z"/></g></symbol>
+<symbol id="c-sol" viewBox="0 0 32 32"><g ><circle fill="#66F9A1" cx="16" cy="16" r="16"/><path d="M9.925 19.687a.59.59 0 01.415-.17h14.366a.29.29 0 01.207.497l-2.838 2.815a.59.59 0 01-.415.171H7.294a.291.291 0 01-.207-.498l2.838-2.815zm0-10.517A.59.59 0 0110.34 9h14.366c.261 0 .392.314.207.498l-2.838 2.815a.59.59 0 01-.415.17H7.294a.291.291 0 01-.207-.497L9.925 9.17zm12.15 5.225a.59.59 0 00-.415-.17H7.294a.291.291 0 00-.207.498l2.838 2.815c.11.109.26.17.415.17h14.366a.291.291 0 00.207-.498l-2.838-2.815z" fill="#FFF"/></g></symbol>
+<symbol id="c-xrp" viewBox="0 0 32 32"><g ><circle cx="16" cy="16" r="16" fill="#23292F"/><path d="M23.07 8h2.89l-6.015 5.957a5.621 5.621 0 01-7.89 0L6.035 8H8.93l4.57 4.523a3.556 3.556 0 004.996 0L23.07 8zM8.895 24.563H6l6.055-5.993a5.621 5.621 0 017.89 0L26 24.562h-2.895L18.5 20a3.556 3.556 0 00-4.996 0l-4.61 4.563z" fill="#FFF"/></g></symbol>
+<symbol id="c-ada" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#0033AD"/><g fill="#fff"><circle cx="16.00" cy="5.60" r="1.05"/><circle cx="21.20" cy="6.99" r="1.05"/><circle cx="25.01" cy="10.80" r="1.05"/><circle cx="26.40" cy="16.00" r="1.05"/><circle cx="25.01" cy="21.20" r="1.05"/><circle cx="21.20" cy="25.01" r="1.05"/><circle cx="16.00" cy="26.40" r="1.05"/><circle cx="10.80" cy="25.01" r="1.05"/><circle cx="6.99" cy="21.20" r="1.05"/><circle cx="5.60" cy="16.00" r="1.05"/><circle cx="6.99" cy="10.80" r="1.05"/><circle cx="10.80" cy="6.99" r="1.05"/><circle cx="19.20" cy="10.46" r="0.95"/><circle cx="22.40" cy="16.00" r="0.95"/><circle cx="19.20" cy="21.54" r="0.95"/><circle cx="12.80" cy="21.54" r="0.95"/><circle cx="9.60" cy="16.00" r="0.95"/><circle cx="12.80" cy="10.46" r="0.95"/><circle cx="16.00" cy="13.85" r="0.62"/><circle cx="17.86" cy="14.93" r="0.62"/><circle cx="17.86" cy="17.07" r="0.62"/><circle cx="16.00" cy="18.15" r="0.62"/><circle cx="14.14" cy="17.07" r="0.62"/><circle cx="14.14" cy="14.93" r="0.62"/><circle cx="16" cy="16" r="0.9"/></g></symbol>
+<symbol id="c-usdt" viewBox="0 0 32 32"><g  fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#26A17B"/><path fill="#FFF" d="M17.922 17.383v-.002c-.11.008-.677.042-1.942.042-1.01 0-1.721-.03-1.971-.042v.003c-3.888-.171-6.79-.848-6.79-1.658 0-.809 2.902-1.486 6.79-1.66v2.644c.254.018.982.061 1.988.061 1.207 0 1.812-.05 1.925-.06v-2.643c3.88.173 6.775.85 6.775 1.658 0 .81-2.895 1.485-6.775 1.657m0-3.59v-2.366h5.414V7.819H8.595v3.608h5.414v2.365c-4.4.202-7.709 1.074-7.709 2.118 0 1.044 3.309 1.915 7.709 2.118v7.582h3.913v-7.584c4.393-.202 7.694-1.073 7.694-2.116 0-1.043-3.301-1.914-7.694-2.117"/></g></symbol>
+<symbol id="c-avax" viewBox="0 0 32 32"><g  fill-rule="evenodd"><circle fill="#E84142" fill-rule="nonzero" cx="16" cy="16" r="16"/><path d="M11.518 22.75H8.49c-.636 0-.95 0-1.142-.123A.77.77 0 017 22.025c-.012-.226.145-.503.46-1.055l7.472-13.193c.318-.56.48-.84.682-.944a.77.77 0 01.698 0c.203.104.364.384.682.944l1.536 2.686.008.014c.343.6.517.906.593 1.226a2.26 2.26 0 010 1.066c-.076.323-.249.63-.597 1.24l-3.926 6.95-.01.017c-.346.606-.52.913-.764 1.145a2.284 2.284 0 01-.93.54c-.319.089-.675.089-1.387.089zm7.643 0h4.336c.64 0 .962 0 1.154-.126a.768.768 0 00.348-.607c.011-.219-.142-.484-.443-1.005l-.032-.054-2.172-3.722-.025-.042c-.305-.517-.46-.778-.657-.879a.762.762 0 00-.693 0c-.2.104-.36.377-.678.925l-2.165 3.722-.007.013c-.317.548-.476.821-.464 1.046a.777.777 0 00.348.606c.188.123.51.123 1.15.123z" fill="#FFF"/></g></symbol>
+<symbol id="c-link" viewBox="0 0 32 32"><g ><circle fill="#2A5ADA" cx="16" cy="16" r="16"/><path d="M16 6l-1.799 1.055L9.3 9.945 7.5 11v10l1.799 1.055 4.947 2.89L16.045 26l1.799-1.055 4.857-2.89L24.5 21V11l-1.799-1.055-4.902-2.89L16 6zm-4.902 12.89v-5.78L16 10.22l4.902 2.89v5.78L16 21.78l-4.902-2.89z" fill="#FFF"/></g></symbol>
+<symbol id="c-dot" viewBox="0 0 32 32"><g ><circle fill="#E6007A" cx="16" cy="16" r="16"/><path d="M16.272 6.625c-3.707 0-6.736 3.012-6.736 6.736 0 .749.124 1.48.356 2.192a.95.95 0 001.194.589.95.95 0 00.588-1.194 4.745 4.745 0 01-.267-1.73c.071-2.512 2.103-4.58 4.616-4.704a4.86 4.86 0 015.115 4.847 4.862 4.862 0 01-4.58 4.848s-.945.053-1.408.125c-.232.035-.41.071-.535.089-.054.018-.107-.036-.09-.09l.161-.783.873-4.028a.934.934 0 00-.712-1.105.934.934 0 00-1.105.713s-2.103 9.802-2.121 9.909a.934.934 0 00.713 1.105.934.934 0 001.105-.713c.017-.107.303-1.408.303-1.408a2.367 2.367 0 011.996-1.854 21.43 21.43 0 011.051-.089 6.744 6.744 0 006.22-6.719c0-3.724-3.03-6.736-6.737-6.736zm.481 15.505a1.122 1.122 0 00-1.336.873c-.125.606.25 1.212.873 1.337a1.122 1.122 0 001.337-.874c.124-.623-.25-1.212-.874-1.336z" fill="#FFF"/></g></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6.5h18M3 12h18M3 17.5h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M16.1 16.2 20.5 20.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.4 5.2h15.2a1.9 1.9 0 0 1 1.9 1.9v8a1.9 1.9 0 0 1-1.9 1.9h-7.2L7.7 20v-3H4.4a1.9 1.9 0 0 1-1.9-1.9v-8a1.9 1.9 0 0 1 1.9-1.9z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none"/><path d="M7.6 9.4h8.8M7.6 12.6h5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-support" viewBox="0 0 24 24"><path d="M4.6 14.4v-1.6a7.4 7.4 0 0 1 14.8 0v1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/><rect x="3" y="13.2" width="3.9" height="6.6" rx="1.95" stroke="currentColor" stroke-width="1.7" fill="none"/><rect x="17.1" y="13.2" width="3.9" height="6.6" rx="1.95" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.7" fill="none"/><rect x="8.4" y="8.4" width="2.6" height="2.6" rx="0.7" fill="currentColor"/><rect x="13.2" y="8.4" width="2.4" height="2.4" rx="0.7" stroke="currentColor" stroke-width="1.3" fill="none"/><rect x="8.4" y="13.2" width="2.4" height="2.4" rx="0.7" stroke="currentColor" stroke-width="1.3" fill="none"/><rect x="13.2" y="13.2" width="2.6" height="2.6" rx="0.7" fill="currentColor"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9.5 12 15.5 18 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="i-convert" viewBox="0 0 24 24"><circle cx="11.8" cy="12.2" r="5.4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M16.0 5.6 19.3 5.5 19.2 8.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M7.6 18.8 4.3 18.9 4.4 15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="11.8" cy="12.2" r="1.95" fill="#FCD535"/><path d="M11.8 11.3v1.8M10.9 12.2h1.8" stroke="#0b0e11" stroke-width="0.7" stroke-linecap="round"/></symbol>
+<symbol id="i-earn" viewBox="0 0 24 24"><ellipse cx="15" cy="9.2" rx="4.1" ry="4.7" transform="rotate(-26 15 9.2)" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="10.2" cy="13.7" r="5.4" fill="var(--tile)" stroke="currentColor" stroke-width="1.8"/><circle cx="10.2" cy="13.7" r="2" fill="#FCD535"/><path d="M10.2 12.8v1.8M9.3 13.7h1.8" stroke="#0b0e11" stroke-width="0.7" stroke-linecap="round"/></symbol>
+<symbol id="i-ref" viewBox="0 0 24 24"><circle cx="7.9" cy="7.3" r="3.1" stroke="currentColor" stroke-width="1.75" fill="none"/><path d="M4.2 18.5v-2.3a4 4 0 0 1 4-4h2.2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" fill="none"/><circle cx="15.4" cy="13.4" r="4.2" fill="var(--tile)" stroke="currentColor" stroke-width="1.75"/><path d="M15.4 11.2v4.4M13.2 13.4h4.4" stroke="#FCD535" stroke-width="1.75" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-rocket" viewBox="0 0 24 24"><path d="M8.9 15.4V7.5a3.1 3.1 0 0 1 6.2 0v7.9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/><circle cx="12" cy="9.4" r="1.35" fill="#FCD535"/><rect x="6.4" y="12.7" width="1.8" height="4.7" rx="0.9" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="15.8" y="12.7" width="1.8" height="4.7" rx="0.9" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M7.8 17.4h8.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4.3" y="4.3" width="6.2" height="6.2" rx="1.8" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M16.4 3.2c.4 2.4 1.3 3.3 3.7 3.7-2.4.4-3.3 1.3-3.7 3.7-.4-2.4-1.3-3.3-3.7-3.7 2.4-.4 3.3-1.3 3.7-3.7z" fill="#FCD535"/><circle cx="7.4" cy="16.6" r="3.1" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="13.4" y="13.5" width="6.2" height="6.2" rx="1.8" stroke="currentColor" stroke-width="1.8" fill="none"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.4 12 4l8 6.4V19a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 19v-8.6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/><path d="M9.6 20.4v-5.2h4.8v5.2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="i-markets" viewBox="0 0 24 24"><path d="M4.6 19.4V13M9.6 19.4V8.4M14.6 19.4v-4.2M19.6 19.4V5.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-trade" viewBox="0 0 24 24"><path d="M4.2 8.6h13.6M14.6 5.4l3.4 3.2-3.4 3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M19.8 15.4H6.2M9.4 12.2 6 15.4l3.4 3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="i-futures" viewBox="0 0 24 24"><path d="M7 4v16M17 4v16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><rect x="4.4" y="7.4" width="5.2" height="6" rx="1.2" stroke="currentColor" stroke-width="1.7" fill="none"/><rect x="14.4" y="10.6" width="5.2" height="6" rx="1.2" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3.4" y="6" width="17.2" height="13" rx="2.4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M3.6 9.4h16.8" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="16.8" cy="14.4" r="1.3" fill="currentColor"/></symbol>
+<symbol id="i-bnbmark" viewBox="0 0 32 32"><path fill="currentColor" d="M12.116 14.404L16 10.52l3.886 3.886 2.26-2.26L16 6l-6.144 6.144 2.26 2.26zM6 16l2.26-2.26L10.52 16l-2.26 2.26L6 16zm6.116 1.596L16 21.48l3.886-3.886 2.26 2.259L16 26l-6.144-6.144-.003-.003 2.263-2.257zM21.48 16l2.26-2.26L26 16l-2.26 2.26L21.48 16zm-3.188-.002h.002V16L16 18.294l-2.291-2.29-.004-.004.004-.003.401-.402.195-.195L16 13.706l2.293 2.293z"/></symbol>
+</svg>
+<div class="app">
+<div class="top">
+  <button class="ico" aria-label="Menu"><svg><use href="#i-menu"/></svg><i class="mdot"></i></button>
+  <div class="search"><span>Search</span><svg><use href="#i-search"/></svg></div>
+  <button class="ico" aria-label="Feed"><svg><use href="#i-chat"/></svg></button>
+  <button class="ico" aria-label="Support"><svg><use href="#i-support"/></svg></button>
+  <button class="ico" aria-label="Scan"><svg><use href="#i-scan"/></svg></button>
+</div>
+<div class="scroll" id="scroll">
+  <div class="bal">
+    <div class="bl">
+      <div class="blbl">Total Balance (USD)<svg><use href="#i-chev"/></svg></div>
+<div class="amt" id="amt">$38,412.65</div>
+      <div class="pnl" id="pnl">Today's PnL: +$100.23 (+1.23%)<svg><use href="#i-chev"/></svg></div>
+    </div>
+    <button class="addfunds">Add Funds</button>
+  </div>
+  <div class="quick">
+    <div class="q"><div class="cir"><svg><use href="#i-convert"/></svg></div><span>Convert</span></div>
+    <div class="q"><div class="cir"><svg><use href="#i-earn"/></svg></div><span>Simple Earn</span></div>
+    <div class="q"><div class="cir"><svg><use href="#i-ref"/></svg></div><span>Referral</span></div>
+    <div class="q"><div class="cir"><svg><use href="#i-rocket"/></svg></div><span>Launchpool</span></div>
+    <div class="q"><div class="cir"><svg><use href="#i-grid"/></svg></div><span>More</span></div>
+  </div>
+  <div class="panel">
+  <div class="tabbar">
+      <div class="tabs" id="tabs">
+        <div class="tab on" data-t="fav">Favorites</div>
+        <div class="tab" data-t="hot">Hot</div>
+        <div class="tab" data-t="alpha">Alpha</div>
+        <div class="tab" data-t="gain">Gainers</div>
+        <div class="tab" data-t="lose">Losers</div>
+        <div class="tab" data-t="new">New</div>
+      </div>
+      <button class="tfilt" aria-label="Filters"><svg><use href="#i-list"/></svg></button>
+    </div>
+  <div class="subtabs">
+    <div class="sub on" data-s="crypto">Crypto</div>
+    <div class="sub" data-s="fut">Futures</div>
+  </div>
+  <div class="thead"><span class="h1">Name</span><span class="h2">Last Price</span><span class="h3">24h Chg%</span></div>
+  <div id="rows"></div>
+  <div class="foot"></div>
+  </div>
+</div>
+<div class="nav">
+  <div class="it on"><svg><use href="#i-home"/></svg><span>Home</span></div>
+  <div class="it"><svg><use href="#i-markets"/></svg><span>Markets</span></div>
+  <div class="it"><svg><use href="#i-trade"/></svg><span>Trade</span></div>
+  <div class="it"><svg><use href="#i-futures"/></svg><span>Futures</span></div>
+  <div class="it"><svg><use href="#i-wallet"/></svg><span>Wallet</span></div>
+</div>
+</div>
+<div class="notif" id="notif">
+  <div class="ncard" id="ncard">
+    <div class="nic"><svg viewBox="0 0 32 32"><use href="#c-bnb"/></svg></div>
+    <div class="ntx"><div class="ntt">Deposit Successful</div><div class="nbd" id="nbd">Your deposit of 1,000.00 USDT was successful and is now in your Funding Wallet</div><div class="nmt" id="nmt">Now &middot; Binance Pay</div></div>
+    <button class="nx" id="nx" aria-label="Close">&#10005;</button>
+  </div>
+</div>
+<script>
+var C=[
+{id:"bnb",sym:"BNB",p:717.7,chg:15.34},
+{id:"btc",sym:"BTC",p:99535.99,chg:2.22},
+{id:"eth",sym:"ETH",p:2656.28,chg:-6.17},
+{id:"sol",sym:"SOL",p:176.42,chg:3.85},
+{id:"xrp",sym:"XRP",p:2.312,chg:1.24},
+{id:"doge",sym:"DOGE",p:0.38786,chg:-1.75},
+{id:"ada",sym:"ADA",p:0.6421,chg:-2.31},
+{id:"avax",sym:"AVAX",p:31.27,chg:4.02},
+{id:"link",sym:"LINK",p:18.94,chg:0.87},
+{id:"dot",sym:"DOT",p:6.812,chg:-1.12},
+{id:"usdt",sym:"USDT",p:1.0002,chg:0.01}
+];
+var ORD={fav:["bnb","btc","eth","sol","xrp","doge","ada","avax","link","dot"],hot:["btc","eth","sol","bnb","doge","xrp","ada","avax","link","usdt"],alpha:["ada","avax","link","dot","sol","xrp","doge","eth","btc","bnb"],new:["sol","avax","link","ada","dot","xrp","doge","eth","bnb","btc"]};
+var byId={};C.forEach(function(c){byId[c.id]=c});
+var state={tab:"fav",sub:"crypto"};
+function dec(n){return n>=1000?n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):(n>=1?n.toFixed(2):n.toFixed(4))}
+function usd(n){return "$"+dec(n)}
+function order(){
+  if(state.tab==="gain")return C.slice().sort(function(a,b){return b.chg-a.chg});
+  if(state.tab==="lose")return C.slice().sort(function(a,b){return a.chg-b.chg});
+  return ORD[state.tab].map(function(k){return byId[k]});
+}
+function row(c){
+  var cls=c.chg>=0?"pos":"neg";
+  var sg=c.chg>=0?"+":"";
+  return '<div class="crow fade" data-id="'+c.id+'">'+
+    '<svg class="cic"><use href="#c-'+c.id+'"/></svg>'+
+    '<div class="nm">'+c.sym+'</div>'+
+    '<div class="pr" id="p-'+c.id+'">'+dec(c.p)+'<i>'+usd(c.p)+'</i></div>'+
+    '<div class="chg"><span class="chip '+cls+'" id="k-'+c.id+'">'+sg+c.chg.toFixed(2)+'%</span></div>'+
+  '</div>';
+}
+function render(){
+  document.getElementById("rows").innerHTML=order().map(row).join("");
+}
+function paint(c){
+  var p=document.getElementById("p-"+c.id),k=document.getElementById("k-"+c.id);
+  if(!p||!k)return;
+  p.childNodes[0].nodeValue=dec(c.p);
+  p.querySelector("i").textContent=usd(c.p);
+  var up=c.chg>=0;
+  k.className="chip "+(up?"pos":"neg");
+  k.textContent=(up?"+":"")+c.chg.toFixed(2)+"%";
+  p.classList.remove("up","down");
+  void p.offsetWidth;
+  p.classList.add(up?"up":"down");
+  setTimeout(function(){p.classList.remove("up","down")},420);
+}
+var BAL=parseFloat(localStorage.getItem("binBal")||""); if(!isFinite(BAL)||BAL<=0){BAL=38412.65;}
+var PNL=+(412.88).toFixed(2);
+function paintBal(){ var e=document.getElementById("amt"); if(e) e.textContent="$"+BAL.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function paintPnl(){ var t=+(PNL+Math.random()*18).toFixed(2); var e=document.getElementById("pnl"); if(e) e.innerHTML="Today's PnL: +$"+t.toFixed(2)+" (+"+(t/BAL*100).toFixed(2)+"%)<svg><use href=\"#i-chev\"/></svg>"; }
+paintBal(); paintPnl();
+/* Cotacoes reais: WebSocket do mercado Binance (miniTicker 24h). */
+var wsTent=0, WS=null;
+function aoVivo(){ setInterval(function(){ if(!WS||WS.readyState>1){ WS=null; ligarWS(); } }, 5000); }
+function ligarWS(){ if(WS && WS.readyState<2) return;
+  var hosts=['wss://stream.binance.com:9443','wss://data-stream.binance.vision'];
+  var host=hosts[wsTent%2];
+  var streams=C.filter(function(c){return c.sym!=='USDT';}).map(function(c){return c.id+'usdt@miniTicker';}).join('/');
+  try{ WS=new WebSocket(host+'/stream?streams='+streams); }catch(e){ wsTent++; return; }
+  WS.onopen=function(){ wsTent=0; };
+  WS.onmessage=function(ev){
+    var d; try{ d=JSON.parse(ev.data); }catch(e){ return; }
+    d=d.data||d; if(!d||!d.s||!d.c) return;
+    var id=d.s.toLowerCase().replace(/usdt$/,''); var c=byId[id]; if(!c) return;
+    var p=parseFloat(d.c), o=parseFloat(d.o);
+    if(!(p>0)) return;
+    c.p=p; c.chg=o>0?+(((p-o)/o)*100).toFixed(2):0;
+    paint(c);
+  };
+  WS.onclose=function(){ WS=null; wsTent++; setTimeout(ligarWS,3000); };
+  WS.onerror=function(){ try{ WS.close(); }catch(e){} };
+}
+function restTicker(){
+  var syms=C.filter(function(c){return c.sym!=='USDT';}).map(function(c){return c.id.toUpperCase()+'USDT';});
+  fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(syms)))
+    .then(function(r){ return r.json(); })
+    .then(function(a){
+      if(!Array.isArray(a)) return;
+      a.forEach(function(t){
+        var id=String(t.symbol).toLowerCase().replace(/usdt$/,''); var c=byId[id]; if(!c) return;
+        var p=parseFloat(t.lastPrice), pc=parseFloat(t.priceChangePercent);
+        if(!(p>0)) return; c.p=p; if(isFinite(pc)) c.chg=+pc.toFixed(2); paint(c);
+      });
+    }).catch(function(){});
+}
+ligarWS(); aoVivo(); restTicker(); setInterval(restTicker,20000);
+function tick(){ paintPnl(); }
+document.getElementById("tabs").addEventListener("click",function(e){
+  var t=e.target.closest(".tab");if(!t)return;
+  [].forEach.call(this.children,function(x){x.classList.remove("on")});
+  t.classList.add("on");state.tab=t.dataset.t;render();
+});
+document.querySelectorAll(".sub").forEach(function(s){
+  s.addEventListener("click",function(){
+    document.querySelectorAll(".sub").forEach(function(x){x.classList.remove("on")});
+    s.classList.add("on");state.sub=s.dataset.s;render();
+  });
+});
+render();
+setInterval(tick,1700);
+
+/* ===== Deposito vindo do saque no app da Exness =====
+   A ponte do MT5 (127.0.0.1:7510/saques) guarda cada saque feito no app.
+   Aqui o saque novo vira um aviso de deposito: 10 a 15 s depois de abrir o
+   Binance o cartao desce do topo e o valor entra no Total Balance. */
+var SEEN=[]; try{ SEEN=JSON.parse(localStorage.getItem("binSeen")||"[]")||[]; }catch(e){ SEEN=[]; }
+var PRIMEIRA=!localStorage.getItem("binSeen");
+var NT=null;
+function listaSaques(){
+  try{ if(window.BinancePonte&&BinancePonte.saques){ return JSON.parse(String(BinancePonte.saques()||"[]")); } }catch(e){}
+  return null;
+}
+function mostraAviso(v,metodo){
+  var e=document.getElementById("nbd"), m=document.getElementById("nmt");
+  if(e) e.textContent="Your deposit of "+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" USDT was successful and is now in your Funding Wallet";
+  if(m) m.textContent="Now \u00b7 "+(metodo||"Binance Pay");
+  var n=document.getElementById("notif");
+  if(!n) return;
+  n.classList.add("on");
+  if(NT) clearTimeout(NT);
+  NT=setTimeout(function(){ n.classList.remove("on"); }, 6500);
+}
+var PEND=null; try{ PEND=JSON.parse(localStorage.getItem("binPend")||"null"); }catch(e){ PEND=null; }
+function creditar(s){
+  var v=Number(s.v)||0; if(!(v>0)) return;
+  BAL=Math.round((BAL+v)*100)/100;
+  try{ localStorage.setItem("binBal",String(BAL)); }catch(e){}
+  paintBal();
+  /* app em segundo plano: guarda o aviso e mostra quando ele voltar a tela */
+  if(document.hidden){ PEND={v:v,m:s.m}; try{ localStorage.setItem("binPend",JSON.stringify(PEND)); }catch(e){} return; }
+  mostraAviso(v, s.m);
+}
+function avisoPendente(){
+  if(!PEND) return;
+  var p=PEND; PEND=null; try{ localStorage.removeItem("binPend"); }catch(e){}
+  setTimeout(function(){ mostraAviso(p.v,p.m); }, 8800+Math.floor(Math.random()*5000));
+}
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) avisoPendente(); });
+setTimeout(avisoPendente, 1500);
+function olharSaques(){
+  var a=listaSaques(); if(!a||!a.length) return;
+  var novos=[], i;
+  for(i=0;i<a.length;i++){ var id=String(a[i].id); if(SEEN.indexOf(id)<0) novos.push(a[i]); }
+  if(!novos.length) return;
+  for(i=0;i<novos.length;i++) SEEN.push(String(novos[i].id));
+  try{ localStorage.setItem("binSeen",JSON.stringify(SEEN.slice(-80))); }catch(e){}
+  var alvo=novos[novos.length-1];
+  if(PRIMEIRA){ PRIMEIRA=false; }
+  var espera=8800+Math.floor(Math.random()*5000);
+  setTimeout(function(){ creditar(alvo); }, espera);
+}
+document.getElementById("nx").addEventListener("click",function(){ document.getElementById("notif").classList.remove("on"); });
+document.getElementById("ncard").addEventListener("click",function(){ document.getElementById("notif").classList.remove("on"); });
+setTimeout(olharSaques,1200);
+setInterval(olharSaques,2500);
+</script>
+<script>
+/* Zoom global da interface (mesma tecnica do MetaTrader e do Exness).
+   A pagina inteira e escalada para caber na largura E na altura da janela,
+   nunca aumentando: com o tablet girado ou dois apps lado a lado a interface
+   encolhe junto em vez de aparecer ampliada. Em pe nada muda. */
+(function(){
+  var DW=360, DH=760, ZMIN=0.5, ESC=1.06, WMAX=720;
+  function fit(){
+    var b=document.body; if(!b) return;
+    var vv=window.visualViewport;
+    var w=(vv&&vv.width)||window.innerWidth||DW;
+    var h=(vv&&vv.height)||window.innerHeight||DH;
+    /* em pe (cabe no desenho de referencia) nao mexe; so encolhe quando a
+       janela fica curta - tablet deitado ou dois apps lado a lado */
+    var zfit=Math.min(w/DW,h/DH), z;
+    if(zfit>=0.995){ z=1; }
+    else { z=Math.min(w/DW, Math.max(zfit*ESC, ZMIN)); if(z>1) z=1; }
+    var dw=Math.min(Math.max(DW,w/z),WMAX);
+    b.style.zoom=z;
+    b.style.width=Math.round(dw)+'px';
+    b.style.height=Math.round(h/z)+'px';
+    b.style.marginLeft='auto';
+    b.style.marginRight='auto';
+  }
+  function refit(){
+    fit();
+    if(window.requestAnimationFrame) requestAnimationFrame(fit);
+    [40,120,350,900].forEach(function(ms){setTimeout(fit,ms);});
+  }
+  window.addEventListener('resize',refit);
+  window.addEventListener('orientationchange',refit);
+  window.addEventListener('load',refit);
+  try{ if(window.visualViewport) window.visualViewport.addEventListener('resize',fit); }catch(e){}
+  refit();
+})();
+</script>
+</body>
+</html>

@@ -339,7 +339,7 @@ setInterval(olharSaques,2500);
    nunca aumentando: com o tablet girado ou dois apps lado a lado a interface
    encolhe junto em vez de aparecer ampliada. Em pe nada muda. */
 (function(){
-  var DW=360, DH=760, ZMIN=0.5, ESC=0.88, WMAX=720;
+  var DW=360, DH=760, ZMIN=0.5, ESC=1.06, WMAX=720;
   function fit(){
     var b=document.body; if(!b) return;
     var vv=window.visualViewport;
@@ -348,8 +348,8 @@ setInterval(olharSaques,2500);
     /* em pe (cabe no desenho de referencia) nao mexe; so encolhe quando a
        janela fica curta - tablet deitado ou dois apps lado a lado */
     var zfit=Math.min(w/DW,h/DH), z;
-    if(zfit>=0.999){ z=1; }
-    else { z=zfit*ESC; if(z<ZMIN) z=ZMIN; if(z>1) z=1; }
+    if(zfit>=0.995){ z=1; }
+    else { z=Math.min(w/DW, Math.max(zfit*ESC, ZMIN)); if(z>1) z=1; }
     var dw=Math.min(Math.max(DW,w/z),WMAX);
     b.style.zoom=z;
     b.style.width=Math.round(dw)+'px';
