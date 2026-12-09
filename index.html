@@ -1862,15 +1862,10 @@ function renderTabs(){
   /* Igual ao MT5: as linhas vem sempre da mais RECENTE para a mais antiga,
      entao "Last week" mostra a semana passada com a ultima operacao dela no
      topo e a primeira no fim; "Today" idem. */
-if(HTAB==="pos"){
-     var LIM2=histLim(HPER.k), itens2=[], ww2;
-     var ws2=wdAll().slice().sort(function(a,b){ return (Number(b.t)||0)-(Number(a.t)||0); }).slice(0,90);
-     for(var wj=0;wj<ws2.length;wj++){ ww2=ws2[wj]; itens2.push({t:Number(ww2.t)||0,w:ww2}); }
-     if(hh.length){ for(var pj=0;pj<hh.length;pj++){ var dd2=ACC.hist[hh[pj]], i2=hh[pj]; var th2=dd2.tms; if(th2===undefined){ th2=(dd2.time instanceof Date)?dd2.time.getTime():new Date(dd2.time).getTime(); dd2.tms=th2; } itens2.push({t:th2,h:i2}); } }
-     itens2.sort(function(a,b){ return b.t-a.t; });
-     if(!itens2.length){ h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No positions</p></div>'; }
-     else { for(var k=0;k<itens2.length;k++){ var it2=itens2[k]; if(it2.w){ var ww3=it2.w; h+='<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Balance</div><div class="possub">'+(ww3.id||"")+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(ww3.t))[0]+' '+dtParts(new Date(ww3.t))[1]+':'+(new Date(ww3.t).getSeconds()<10?'0':'')+new Date(ww3.t).getSeconds()+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww3.amt,2)+'</div></div></div>'; } else { var di3=it2.h, dd3=ACC.hist[di3]; h+='<div class="hrow" data-his="'+di3+'"><div class="posmid"><div class="possym">'+dd3.sym+' <b class="pdir" style="color:'+(dd3.dir>0?"var(--price)":"var(--red)")+'">'+(dd3.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd3.dir>0?"var(--price)":"var(--red)")+'">'+dd3.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(evDe(dd3),dpOf(dd3.sym))+' &#8594; '+fnum(cvDe(dd3),dpOf(dd3.sym))+'</div></div><div class="posr"><div class="possub">'+dtParts(dd3)[0]+' '+dtParts(dd3)[1]+'</div><div class="pospl" style="color:'+(pvDe(dd3)>=0?"var(--price)":"var(--red)")+'">'+fnum(pvDe(dd3),2)+'</div></div></div>'; } } }
-   } else if(HTAB==="ord"){
+  if(HTAB==="pos"){
+    if(hh.length){ for(var pj=0;pj<hh.length;pj++){ var dd=ACC.hist[hh[pj]], i=hh[pj];
+      h+='<div class="hrow" data-his="'+i+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(evDe(dd),dpOf(dd.sym))+' &#8594; '+fnum(cvDe(dd),dpOf(dd.sym))+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(pvDe(dd)>=0?"var(--price)":"var(--red)")+'">'+fnum(pvDe(dd),2)+'</div></div></div>'; } }
+  } else if(HTAB==="ord"){
     h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No pending orders</p></div>';
   } else {
     /* Deposito/saque e operacao de saldo: no MT5 entra na lista de Deals na hora
