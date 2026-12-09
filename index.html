@@ -1685,6 +1685,8 @@ function rangeOf(k){
      Termina no fim do dia de hoje, entao o dia corrente (que ainda nao sacou)
      nao entra: ontem e os 89 dias antes dele. */
   else if(k==="3m"){ var fimDia=new Date(now.getFullYear(),now.getMonth(),now.getDate()); a=fimDia.getTime()-90*864e5; b=fimDia.getTime(); }
+  /* Last year = 365 dias ate o fim de hoje, igual ao 3 meses so que maior. */
+  else if(k==="1y"){ var fimAno=new Date(now.getFullYear(),now.getMonth(),now.getDate()); a=fimAno.getTime()-365*864e5; b=fimAno.getTime(); }
   else if(k==="custom") return HPER.a?[HPER.a,HPER.b]:[0,b];
   else a=0;
   return [a,b];
@@ -1699,7 +1701,7 @@ function perLabel(k){
   if(k==="custom") return HPER.a?(dt2(HPER.a)+" - "+dt2(HPER.b-864e5)):"";
   if(k==="hoje") return dt2(new Date());
   var r=rangeOf(k);
-  var fim=(k==="3m")?r[1]:r[1]-864e5;
+  var fim=(k==="3m"||k==="1y")?r[1]:r[1]-864e5;
   return dt2(r[0])+" - "+dt2(fim);
 }
 /* Valor que a linha mostra: o robo fecha 0,25 por operacao (take) ou -0,25
@@ -1708,6 +1710,21 @@ function perLabel(k){
 function pvDe(d){ return (d && d.pv!=null) ? d.pv : (d ? d.pl : 0); }
 function evDe(d){ return (d && d.ev!=null) ? d.ev : (d ? d.entry : 0); }
 function cvDe(d){ return (d && d.cv!=null) ? d.cv : (d ? d.close : null); }
+/* Tamanho da lista por periodo (300 semana, 500 mes, 1.000 em 3 meses,
+   1.500 em 1 ano). O resumo continua somando o periodo inteiro. */
+function histLim(k){
+  if(k==="hoje") return 200;
+  if(k==="1w") return 300;
+  if(k==="1m") return 500;
+  if(k==="3m") return 1000;
+  if(k==="1y") return 1500;
+  var r=rangeOf("custom"), d=(r[0]&&r[1])?((r[1]-r[0])/864e5):0;
+  if(!d) return 1000;
+  if(d<=7) return 300;
+  if(d<=31) return 500;
+  if(d<=92) return 1000;
+  return 1500;
+}
 function noPer(t){
   var r=perRange(); if(!r[0]) return true;
   var v=(t instanceof Date)?t.getTime():new Date(t).getTime();
@@ -1773,10 +1790,10 @@ function renderTabs(){
   /* Today = o dia de verdade: so as operacoes reais (a historia de exemplo dos
      dias passados nao infla o lucro de hoje). */
   var soReal=(HPER.k==="hoje");
-  /* A lista mostra no maximo 100 operacoes (as mais recentes). O resumo acima
+  /* A lista mostra no maximo histLim(periodo) operacoes (as mais recentes). O resumo acima
      continua somando o periodo inteiro; o limite e para a tela de Positions nao
      carregar milhares de linhas e travar o app no Last week/month/3 months. */
-  var LIMH=100, pr=perRange(), pr0=pr[0], pr1=pr[1], stpDia=(STP?diaK(new Date()):"");
+  var LIMH=histLim(HPER.k), pr=perRange(), pr0=pr[0], pr1=pr[1], stpDia=(STP?diaK(new Date()):"");
   for(i=0;i<ACC.hist.length;i++){
     var hx=ACC.hist[i];
     if(soReal && hx.sd) continue;
@@ -1844,9 +1861,9 @@ function renderTabs(){
   } else if(HTAB==="ord"){
     h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No pending orders</p></div>';
   } else {
-    /* Deals e saques misturados na ordem da data, como no MT5. A lista para nas
-       100 linhas mais recentes do periodo; o resumo acima soma o periodo todo. */
-    var LIM=100, itens=[], ww;
+    /* Deals e saques misturados na ordem da data, como no MT5. A lista para no
+       limite do periodo (histLim); o resumo acima soma o periodo todo. */
+    var LIM=histLim(HPER.k), itens=[], ww;
     for(i=0;i<wwl.length;i++){ ww=wwl[i]; itens.push({t:Number(ww.t)||0,w:ww}); }
     for(var dj=0;dj<hh.length;dj++){ var ix=hh[dj], dh=ACC.hist[ix], th=dh.tms;
       if(th===undefined){ th=(dh.time instanceof Date)?dh.time.getTime():new Date(dh.time).getTime(); dh.tms=th; }
@@ -1865,7 +1882,7 @@ function renderTabs(){
   h+='</div>';
   /* menu do calendario */
   if(HPOPEN){
-    var itens=[["hoje","Today"],["1w","Last week"],["1m","Last month"],["3m","Last 3 months"],["custom","Custom period"]];
+    var itens=[["hoje","Today"],["1w","Last week"],["1m","Last month"],["3m","Last 3 months"],["1y","Last year"],["custom","Custom period"]];
     h+='<div class="hpscrim" id="hpscrim"></div><div class="hpmenu">';
     for(i=0;i<itens.length;i++){
       var kk=itens[i][0], lb=perLabel(kk), on=(HPER.k===kk);
