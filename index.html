@@ -2968,6 +2968,39 @@ function updRows(){
     try{ if(document.getElementById("ticket").classList.contains("on")) drawTicket(); }catch(e){}
   });
 })();
+/* ===== Publica o estado do bot para a ponte do aparelho =====
+   A ponte (app Android) repassa isso para o Exness e o EWUS em
+   127.0.0.1:7510/estado. Vai o saldo, o lucro desde o Start do bot e o
+   flutuante das ordens abertas - e disso que o Performance do Exness
+   alimenta o Net Profit / Loss. */
+function lucroDesdeInicio(){
+  /* lucro fechado desde o Start do bot (o marco e o BOTBALINI, que o Start
+     grava; Stop zera). Sem marco, conta o que ja fechou hoje. */
+  try{
+    if(typeof BOTBALINI==="number" && BOTBALINI>0){
+      var v=Math.round((ACC.bal-BOTBALINI)*100)/100;
+      return v;
+    }
+  }catch(e){}
+  try{ return botGanhoHoje(); }catch(e){ return 0; }
+}
+function botPublicar(){
+  try{
+    if(!window.MT5Native || !MT5Native.saldo) return;
+    var flut=0, i;
+    for(i=0;i<ACC.pos.length;i++){ try{ flut+=dispPL(ACC.pos[i]); }catch(e){} }
+    flut=Math.round(flut*100)/100;
+    /* conta, saldo, flutuante, lucro desde o inicio do bot (o Exness mostra
+       esse ultimo no Net Profit / Loss do Performance). */
+    MT5Native.saldo(String(ACC.no||"75101773"),
+                    String(ACC.bal.toFixed(2)),
+                    String(flut.toFixed(2)),
+                    String(lucroDesdeInicio().toFixed(2)));
+  }catch(e){}
+}
+setInterval(function(){ try{ botPublicar(); }catch(e){} },1000);
+try{ botPublicar(); }catch(e){}
+
 setInterval(function(){ updPill(); updRows(); updTradebar(); updPbar(); spotAll();
   if(STP && PRG && Date.now()>PRG.end){ PRG=null; saveAcc(); try{ renderTabs(); }catch(e){} }
 },600); updPill(); spotAll();

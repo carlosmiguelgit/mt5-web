@@ -105,6 +105,18 @@
     return SALDO_INICIAL;
   }
 
+  /* Lucro que o bot fez DESDE O START. Vem do MT5 pela ponte (campo lucro).
+     null = o bot nao esta rodando / ainda nao ha numero: a Performance volta
+     ao comportamento antigo (zero no Today). */
+  function lucroDoBot(){
+    var s = window.xnsSaldo;
+    if(!s || typeof s.lucro !== "number") return null;
+    /* sem o MT5 publicando ha mais de 6s, o numero fica congelado: ainda vale
+       como ultimo valor conhecido, mas nao inventa nada se nunca chegou. */
+    if(s.cmd && s.cmd !== "run") return null;
+    return Math.round(num(s.lucro) * 100) / 100;
+  }
+
   /* saques simulados hoje entram no Today; nos outros periodos valem os numeros simulados */
   function saquesReais(){
     var a = (window.xnsTx ? window.xnsTx.todos() : []), r = [], d = new Date();
@@ -183,6 +195,11 @@
       saq = 0;
       r = saquesReais();
       for(i = 0; i < r.length; i++) saq += num(r[i].v);
+      /* Com o bot rodando, o Net Profit / Loss do Today e o lucro REAL do
+         bot desde o Start (o MT5 publica esse numero na ponte). Sem isso
+         ficaria sempre 0,00 mesmo com o bot faturando. */
+      var lp = lucroDoBot();
+      if(lp !== null) net = lp;
     }
     /* Last 7/30/90 days e Last year: o Net Profit / Loss e exatamente o saque do
        periodo mais o deposito que ficou no saldo, sem variar de um dia para o

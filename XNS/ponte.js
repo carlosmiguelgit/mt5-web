@@ -152,7 +152,7 @@
     var i = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     return (v < 0 ? "-" : "") + i + "." + s[1] + " USD";
   }
-  var ultimoBal = null, ultimoFlut = 0, ultimoStp = "", ultimoPrg = null;
+  var ultimoBal = null, ultimoFlut = 0, ultimoStp = "", ultimoPrg = null, ultimoLucro = 0, ultimoCmd = "";
 
   /* Stop do dia avisado pelo EWUS: fica guardado no lado nativo do app, entao
      a tela abre zerada mesmo com o MetaTrader fechado. */
@@ -197,7 +197,10 @@
         f.className = ultimoFlut >= 0 ? "up" : "dn";
       }
       /* a tela de saque usa o disponivel (saldo + flutuante) */
-      window.xnsSaldo = { bal: ultimoBal, flut: ultimoFlut, stp: ultimoStp, prg: ultimoPrg };
+      window.xnsSaldo = { bal: ultimoBal, flut: ultimoFlut, stp: ultimoStp, prg: ultimoPrg,
+                          lucro: ultimoLucro, cmd: ultimoCmd };
+      /* avisa a Performance que o lucro do bot chegou */
+      try{ if(window.xnsPerfAtualiza) window.xnsPerfAtualiza(); }catch(e){}
     }
     if (conta) {
       var no = document.getElementById("accNo");
@@ -214,6 +217,11 @@
     if (!o || typeof o.bal !== "number") return false;
     ultimoOk = Date.now();
     var conta = String(o.conta || "").split('"')[0];
+    /* Lucro desde o Start do bot (o Performance mostra no Net Profit / Loss)
+       e o comando atual (run/stop/pause) para saber se o bot esta rodando. */
+    if (typeof o.lucro === "number") ultimoLucro = num(o.lucro);
+    if (typeof o.flut === "number") ultimoFlut = num(o.flut);
+    if (typeof o.cmd === "string") ultimoCmd = o.cmd;
     /* Stop do dia: o app zera hoje no MT5 e a Performance tem que seguir */
     if (typeof o.stp === "string") {
       ultimoStp = o.stp;
@@ -233,6 +241,8 @@
     }
     var pos = o.pos || [], flut = 0;
     for (var i = 0; i < pos.length; i++) flut += num(pos[i].p);
+    /* a ponte do aparelho manda o flutuante pronto quando nao ha posicoes */
+    if (!pos.length && typeof o.flut === "number") flut = num(o.flut);
     pintar(o.bal, conta, (ultimoOk - Number(o.t || 0)) < SEM_MT5, flut);
     if (o.pos || o.hist) ordens(o.pos, o.hist);
     return true;
