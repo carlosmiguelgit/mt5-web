@@ -1168,45 +1168,71 @@ function drawChart(){
   }
   /* Um desenho por quadro: varios eventos de toque no mesmo frame nao
      redesenham varias vezes - era isso que deixava a pinca travada. */
-  var pendente=false;
+  /* Um desenho por quadro, em ritmo fixo de ~30fps. O loop so roda enquanto
+     o dedo esta na tela: os eventos apenas guardam a posicao, e o desenho
+     acontece no ritmo do relogio - isso deixa o movimento liso em vez de
+     picado (varios toques chegando entre um quadro e outro eram descartados). */
+  var pendente=false, rafId=0, ultimoFrame=0, INTERVALO=33;   /* 33ms ~= 30fps */
   function redesenha(){
     limites();
     if(pendente) return;
     pendente=true;
     var raf=window.requestAnimationFrame||function(f){ return setTimeout(f,16); };
-    raf(function(){ pendente=false; try{ drawChart(); }catch(e){} });
+    rafId=raf(function(t){ pendente=false; ultimoFrame=t||Date.now(); try{ drawChart(); }catch(e){} });
+  }
+  /* Loop continuo enquanto o gesto esta ativo. */
+  function loop(ts){
+    if(!g.ativo){ rafId=0; return; }
+    if(!ultimoFrame || (ts&&ts-ultimoFrame>=INTERVALO) || (!ts&&Date.now()-ultimoFrame>=INTERVALO)){
+      ultimoFrame=(ts||Date.now());
+      try{ limites(); drawChart(); }catch(e){}
+    }
+    var raf=window.requestAnimationFrame||function(f){ return setTimeout(f,16); };
+    rafId=raf(loop);
+  }
+  function iniciaLoop(){
+    if(rafId) return;
+    ultimoFrame=0;
+    var raf=window.requestAnimationFrame||function(f){ return setTimeout(f,16); };
+    rafId=raf(loop);
   }
 
   cv.addEventListener("touchstart", function(e){
     var p=pts(e); g.nDedos=p.length; g.mudou=false;
+    /* mede o canvas UMA vez por gesto (nao a cada evento) */
+    try{
+      var r=cv.getBoundingClientRect();
+      g.altura=r.height;
+      g.passo=(r.width-68)/Math.max(10,Math.min(CAND.length,Math.round(CHV.bars)));
+    }catch(err){ g.altura=400; g.passo=7; }
     if(p.length===1){
       g.ativo=true; g.modo="arrasta"; g.x0=p[0].x; g.y0=p[0].y;
       g.off0=CHV.off; g.shift0=CHV.shift; g.t0=Date.now();
+      iniciaLoop();
     } else if(p.length>=2){
       g.ativo=true; g.d0=dist(p[0],p[1]); g.bars0=CHV.bars; g.pz0=CHV.pz;
       /* pincar mais na vertical mexe no preco; senao mexe no tempo */
       var a=ang(p[0],p[1]);
       g.modo=(a>0.75 && a<2.39)?"pinca-preco":"pinca-tempo";
+      iniciaLoop();
       e.preventDefault();
     }
   }, {passive:false});
 
   cv.addEventListener("touchmove", function(e){
     if(!g.ativo) return;
-    var p=pts(e), r=cv.getBoundingClientRect();
+    var p=pts(e);
     if(p.length===1 && g.modo==="arrasta"){
       var dx=p[0].x-g.x0, dy=p[0].y-g.y0;
       if(Math.abs(dx)>3 || Math.abs(dy)>3) g.mudou=true;
-      var pw=r.width-68, passo=pw/Math.max(10,Math.min(CAND.length,CHV.bars));
+      /* passo calculado uma vez no inicio do gesto (evita medir o canvas a
+         cada evento, que e o que engasgava o movimento) */
       if(Math.abs(dx)>Math.abs(dy)){
-        /* dedo para a esquerda = volta no tempo (off+); para a direita abre
-           margem vazia a direita, afastando o ultimo candle da barra (off-) */
-        CHV.off=g.off0-(dx/Math.max(2,passo));
+        CHV.off=g.off0+(dx/Math.max(2,g.passo||7));
       } else {
-        CHV.shift=g.shift0-(dy/Math.max(60,r.height))*2;
+        CHV.shift=g.shift0-(dy/Math.max(60,g.altura||400))*2;
         CHV.off=g.off0;
       }
-      redesenha();
       e.preventDefault();
     } else if(p.length>=2){
       var d=dist(p[0],p[1]);
@@ -1214,7 +1240,6 @@ function drawChart(){
       var f=d/g.d0, a2=ang(p[0],p[1]), vertical=(a2>0.75 && a2<2.39);
       if(vertical){ CHV.pz=g.pz0*f; } else { CHV.bars=g.bars0/f; }
       g.mudou=true;
-      redesenha();
       e.preventDefault();
     }
   }, {passive:false});
@@ -1227,6 +1252,8 @@ function drawChart(){
         else { g.dois=true; setTimeout(function(){ g.dois=false; }, 420); }
       }
       g.ativo=false; g.modo=null; g.nDedos=0;
+      if(rafId){ var c=window.cancelAnimationFrame||clearTimeout; try{ c(rafId); }catch(e){} rafId=0; }
+      try{ limites(); drawChart(); }catch(e){}
     } else if(restam===1){
       var p=pts(e);
       g.modo="arrasta"; g.x0=p[0].x; g.y0=p[0].y; g.off0=CHV.off; g.shift0=CHV.shift;
