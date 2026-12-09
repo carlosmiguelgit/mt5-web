@@ -1703,7 +1703,15 @@ function renderTrade(){
     +'</div>';
   h+='<div class="hdr-a"><button class="ico" id="tr-wallet" data-i="wallet"></button><button class="ico" id="tr-arrows" data-i="arrows"></button><button class="ico" id="tr-new" data-i="neworder"></button></div></div>';
   h+='<div style="padding:4px 12px 8px">';
-  [["Balance:",ACC.bal,"tpv-bal"],["Equity:",cap,"tpv-eq"],["Margin:",marg,"tpv-mar"],["Free margin:",mfree,"tpv-free"],["Margin level (%):",niv,"tpv-lvl"]].forEach(function(r){
+  /* Com ordem aberta aparecem as 5 linhas. Sem nenhuma posicao (zerou tudo,
+     bot parado, fechou as ultimas) saem Free margin, Margin level e a barra
+     Positions - ficam so Balance, Equity e Margin, como no MT5 real. */
+  var linhas=[["Balance:",ACC.bal,"tpv-bal"],["Equity:",cap,"tpv-eq"],["Margin:",marg,"tpv-mar"]];
+  if(!sem){
+    linhas.push(["Free margin:",mfree,"tpv-free"]);
+    linhas.push(["Margin level (%):",niv,"tpv-lvl"]);
+  }
+  linhas.forEach(function(r){
     h+='<div style="display:flex;align-items:baseline;font-size:15px;padding:6px 0;font-weight:700"><span>'+r[0]+'</span><span style="flex:1;display:inline-block;vertical-align:baseline;height:2px;margin:0 8px 2px;background-image:radial-gradient(circle,var(--dots) 1px,transparent 1.1px);background-size:4.6px 2px;background-repeat:repeat-x;background-position:0 bottom"></span><b id="'+r[2]+'" style="font-size:15px;font-weight:700">'+fnum(r[1],2)+'</b></div>';
   });
   h+='</div>';
