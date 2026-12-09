@@ -2003,12 +2003,12 @@ setInterval(function(){
 },700);
 var TTICK={};
 /* ===== Estrategia de alavancagem (lote progressivo) =====
-   ALAVANCAGEM = true  -> usa o lote progressivo de botVol(): 0,01 a cada
-                           US$ 20 de balance (20=0,01; 40=0,02; 60=0,03...).
-   ALAVANCAGEM = false -> usa sempre o lote FIXO (0,01), fechando 25 centavos
-                           por ordem, independente do saldo.
-   Para trocar: mude a linha abaixo e publique. Dica: no aparelho tambem da
-   para alternar em localStorage ("mt5alav": "1" liga, "0" desliga). */
+   ALAVANCAGEM = false -> SEMPRE lote 0,01 e meta de +0,25 por ordem,
+                           qualquer que seja o saldo (20, 40, 1.000...).
+   ALAVANCAGEM = true  -> lote progressivo: 0,01 a cada US$ 20 de balance
+                           (20=0,01; 40=0,02; 60=0,03...) e a meta acompanha
+                           o lote: 0,01 -> 0,25 / 0,02 -> 0,50 / 0,03 -> 0,75...
+   Unico ponto de controle: mude a linha abaixo e publique. */
 var ALAVANCAGEM=false;
 var BOTCFG={sym:"BTCUSDz",vol:0.01,minPts:25,slPts:25,maxSell:5,margPct:0.0025,maxPos:5};
 try{ var _bs=localStorage.getItem("mt5bot2"); if(_bs){ var _bo=JSON.parse(_bs); for(var _bk in BOTCFG) if(_bo[_bk]!==undefined) BOTCFG[_bk]=_bo[_bk]; } }catch(e){}
@@ -2308,7 +2308,7 @@ function botVolAlavancagem(){ var bal=Math.round(ACC.bal*100)/100; var n=Math.fl
 /* Lote usado nas ordens: fixo 0,01 quando a alavancagem esta desligada. */
 function botVol(){
   if(ALAVANCAGEM) return botVolAlavancagem();
-  return BOTCFG.vol;   /* 0,01 fixo -> fecha 0,25 por ordem, qualquer saldo */
+  return 0.01;   /* fixo: 0,01 por ordem, qualquer saldo */
 }
 /* Distancia em pontos convertida em dinheiro no lote da ordem.
    Arredonda no centavo: sem isso 25*0,07 dava 1,7500000000000002 e a ordem
@@ -2331,15 +2331,20 @@ function botMinPL(q){ var v=BOTCFG.minPts*q.vol*(csOf(q.sym)||1); return Math.ro
    de vez em quando o tique devolve parte do valor; mesmo assim a meta do
    degrau e sempre alcancada e a ordem fecha.
    =========================================================================== */
-function botMetaPL(){
-  var n=Math.floor((Math.round(ACC.bal*100)/100)/20); if(!(n>=1)) n=1;
-  return n*0.25;
+/* Meta de fechamento de UMA ordem.
+   Alavancagem OFF: sempre 0,25 (lote fixo 0,01).
+   Alavancagem ON: 0,25 por cada 0,01 de lote da propria ordem
+   (0,01 -> 0,25 / 0,02 -> 0,50 / 0,03 -> 0,75 ...), sem teto. */
+function botMetaPL(q){
+  if(!ALAVANCAGEM) return 0.25;
+  var vol=(q && q.vol>0)?q.vol:botVol();
+  return Math.round(vol*25*100)/100;
 }
 /* Valor de partida da ordem: sinal sorteado uma unica vez (q.sg) e tamanho
    imprevisivel, de quase zero ate ~20% da meta do degrau. Umas nascem no
    vermelho e sobem, outras ja nascem no azul. */
 function botLead(q){
-  var cap=botMetaPL();
+  var cap=botMetaPL(q);
   if(q.sg!==1 && q.sg!==-1) q.sg=Math.random()<0.5?-1:1;
   var frac=(Math.random()<0.22)?Math.random()*0.02:(0.04+Math.random()*0.16);
   var v=cap*frac+Math.random()*0.01;
@@ -2381,7 +2386,7 @@ function botStepOne(q,cur,force){
   if(!force && typeof prev==="number" && prev===cur) return;
   var d=(typeof prev==="number")?Math.abs(cur-prev):0;
   q.lp=cur;
-  var cap=botMetaPL();
+  var cap=botMetaPL(q);
   if(typeof q.x!=="number"){ q.x=botLead(q); return; }
   if(!q.plan){ q.plan=1; botPlan(q,cap); }
   var imp=cap*(0.045+0.0025*d)*(q.v2||1);
@@ -2442,7 +2447,7 @@ function botSend(dir){
   _np.x=botLead(_np); _np.l0=_np.x; _np.lp=curOf(_np);
   /* Piso do recuo: sempre um pouco no vermelho, sorteado por ordem, para
      dar a impressao de que vai perder antes de ganhar. */
-  _np.lf=-Math.round(botMetaPL()*(0.06+Math.random()*0.14)*100)/100;
+  _np.lf=-Math.round(botMetaPL(_np)*(0.06+Math.random()*0.14)*100)/100;
   ACC.pos.push(_np);
   try{ rstMark(); }catch(e){}
   /* Proxima entrada da leva: 250 ms depois desta. */
@@ -2497,8 +2502,8 @@ function botTick(){
   botStep();
 
   /* Fecha o que ja bateu a meta do degrau (a qualquer momento). */
-  var _tp=botMetaPL(), _fecha=[];
-  for(i=0;i<ACC.pos.length;i++){ p=ACC.pos[i]; if(p.sym===sym && botPL(p)>=_tp-0.0001) _fecha.push(p); }
+  var _fecha=[];
+  for(i=0;i<ACC.pos.length;i++){ p=ACC.pos[i]; if(p.sym===sym && botPL(p)>=botMetaPL(p)-0.0001) _fecha.push(p); }
   if(_fecha.length){ botClose(_fecha); BOT.batchEntries=[]; }
 
   /* EWUS pediu Stop/Pause: nada de ordem nova daqui pra frente. */

@@ -26,7 +26,11 @@ var ALAVANCAGEM = false;
 | Lote | sempre **0,01** | 0,01 por cada US$ 20 de saldo (20=0,01 / 40=0,02 / 60=0,03 ...) |
 | Resultado por ordem | **+0,25** (25 pontos x 0,01) | 0,25 x numero de lotes (ex.: 0,09 -> 2,25) |
 | Depende do saldo? | nao | sim, o lote cresce junto com o saldo |
-| Funcao que calcula | `botVol()` devolve `BOTCFG.vol` (0,01) | `botVol()` chama `botVolAlavancagem()` |
+| Funcao que calcula | `botVol()` devolve `0,01` fixo | `botVol()` chama `botVolAlavancagem()` |
+
+A meta de fechamento e calculada por `botMetaPL(q)`: com a alavancagem
+desligada ela devolve **0,25 sempre**; ligada, devolve `0,25` por cada `0,01`
+de lote da ordem (0,01 -> 0,25 / 0,02 -> 0,50 / 0,03 -> 0,75 ...).
 
 A conta da alavancagem fica guardada em `botVolAlavancagem()`:
 
@@ -45,11 +49,12 @@ function botVol(){
 
 ### Como ligar / desligar
 
-1. **Pelo codigo (vale para todos os aparelhos):** troque `false` por `true`
-   (ou o contrario), faca o commit e publique. O app baixa a pagina nova.
-2. **Pelo aparelho, sem publicar:** no console do WebView / no navegador,
-   `localStorage.setItem('mt5alav','1')` liga e `localStorage.setItem('mt5alav','0')`
-   desliga. A escolha e lida toda vez que o app abre.
+1. **Pelo codigo (unico jeito):** troque `false` por `true` (ou o contrario) na
+   linha `var ALAVANCAGEM=...`, faca o commit e publique. O app baixa a pagina
+   nova ao reabrir.
+2. Nao existe mais chave em `localStorage` para alternar: a variavel do codigo
+   manda sozinha, para nao acontecer de um aparelho ficar com um modo e o
+   outro com outro.
 
 > Estado atual: **desligado** (lote fixo 0,01, fecha 0,25 por ordem).
 
