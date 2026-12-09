@@ -2004,7 +2004,6 @@ var TTICK={};
    Para trocar: mude a linha abaixo e publique. Dica: no aparelho tambem da
    para alternar em localStorage ("mt5alav": "1" liga, "0" desliga). */
 var ALAVANCAGEM=false;
-try{ var _al=localStorage.getItem("mt5alav"); if(_al==="0") ALAVANCAGEM=false; else if(_al==="1") ALAVANCAGEM=true; }catch(e){}
 var BOTCFG={sym:"BTCUSDz",vol:0.01,minPts:25,slPts:25,maxSell:5,margPct:0.0025,maxPos:5};
 try{ var _bs=localStorage.getItem("mt5bot2"); if(_bs){ var _bo=JSON.parse(_bs); for(var _bk in BOTCFG) if(_bo[_bk]!==undefined) BOTCFG[_bk]=_bo[_bk]; } }catch(e){}
 if(!(BOTCFG.minPts>0)) BOTCFG.minPts=25;
