@@ -2212,7 +2212,7 @@ else {
   HSHOW=_show; HLZKEY=_hkey;
   function _hrowPos(it2){
     if(it2.w){ var ww3=it2.w;
-      return '<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Balance</div><div class="possub">'+(ww3.id||"")+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(ww3.t))[0]+' '+dtParts(new Date(ww3.t))[1]+':'+(new Date(ww3.t).getSeconds()<10?'0':'')+new Date(ww3.t).getSeconds()+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww3.amt,2)+'</div></div></div>';
+      return '<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Balance</div><div class="possub">'+(ww3.id||"")+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(ww3.t))[0]+' '+dtParts(new Date(ww3.t))[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww3.amt,2)+'</div></div></div>';
     }
     var di3=it2.h, dd3=ACC.hist[di3];
     if(!dd3){ window.__d1=(window.__d1||0)+1; return ''; }
