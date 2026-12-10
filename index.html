@@ -2038,12 +2038,24 @@ function hMore(){
   while(_tm.firstChild){ _par.insertBefore(_tm.firstChild, s); }
   HLZ.shown=Math.min(q,HLZ.shown+150); HSHOW=HLZ.shown;
 }
+function _hQuaseFim(t){
+  if(!t) return false;
+  return t.scrollTop+t.clientHeight >= t.scrollHeight-320;
+}
 document.addEventListener("scroll", function(e){
   var t=e.target;
   if(!t||t.id!=="hbody") return;
-  if(t.scrollTop+t.clientHeight < t.scrollHeight-320) return;
+  if(!_hQuaseFim(t)) return;
   hMore();
 }, true);
+/* No Android o dedo parado no fim da lista nao gera mais evento de rolagem:
+   o pedaco seguinte entra no toque, antes de a barra travar. */
+function _hDedo(e){
+  var t=e.target;
+  while(t && t!==document.body){ if(t.id==="hbody"){ if(_hQuaseFim(t)) hMore(); return; } t=t.parentNode; }
+}
+document.addEventListener("touchmove", _hDedo, true);
+document.addEventListener("touchend", function(e){ setTimeout(function(){ var hb=document.getElementById("hbody"); if(hb && _hQuaseFim(hb)) hMore(); }, 60); }, true);
 /* Rolagem do History: enquanto o dedo esta na lista, o bot nao recria a lista
    (senao o gesto morre no meio e a barra volta para o topo). */
 var HTOUCH=0;
