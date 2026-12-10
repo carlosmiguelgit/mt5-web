@@ -128,10 +128,14 @@
   function numero(o){
     if (!o || typeof o.bal !== "number") return false;
     ultimoOk = Date.now(); vivo = true;
-    bal = (o.cmd === "run" ? o.bal : 20); flut = 0;
+    /* Mostra sempre o saldo e as ordens que o MT5 publicou. Pausado NAO e
+       parado: a pausa (inclusive a da meta de 1.000) mantem o saldo real e o
+       historico do dia. Quem zera e o Stop, e nesse caso o proprio MT5
+       publica 20,00 com as listas vazias. */
+    bal = num(o.bal); flut = 0;
     var ps = o.pos || [];
     for (var i = 0; i < ps.length; i++) flut += num(ps[i].p);
-    pos = (o.cmd === "run" ? ps : []); hist = (o.cmd === "run" ? (o.hist || []) : []);
+    pos = ps; hist = o.hist || [];
     stp = (typeof o.stp === "string") ? o.stp : ""; prg = o.prg || null;
     /* O MT5 pausa sozinho quando o dia bate a meta de 1.000: adota a pausa
        aqui tambem, senao o start periodico reabria o bot no mesmo instante. */

@@ -3132,8 +3132,29 @@ function botPublicar(){
                     String(ACC.bal.toFixed(2)),
                     String(flut.toFixed(2)),
                     String(lucroDesdeInicio().toFixed(2)));
+    /* Lista do painel do EWUS: ordens abertas (com o valor do mostrador) e as
+       que fecharam hoje. As fechadas so vao quando mudam, para nao mandar
+       centenas de linhas todo segundo. */
+    var ps=[], hs=[], hoje=diaK(new Date()), nf=0, i2, q2, h2, t2;
+    for(i2=0;i2<ACC.pos.length;i2++){ q2=ACC.pos[i2];
+      ps.push({s:q2.sym,d:q2.dir,v:q2.vol,e:q2.entry,c:curShow(q2),
+               p:Math.round(dispPL(q2)*100)/100,
+               t:q2.time?new Date(q2.time).getTime():Date.now()});
+    }
+    for(i2=0;i2<ACC.hist.length;i2++){ h2=ACC.hist[i2]; if(h2.sd) continue;
+      t2=h2.time?new Date(h2.time):null; if(!t2 || diaK(t2)!==hoje) continue;
+      hs.push({s:h2.sym,d:h2.dir,v:h2.vol,e:h2.entry,c:h2.cv,
+               p:Math.round((Number(h2.pl)||0)*100)/100,t:t2.getTime()});
+      if(++nf>=150) break;
+    }
+    var fp=ps.length+"|"+(hs.length?hs[0].t+":"+hs[0].p:"0");
+    if(window.MT5Native && MT5Native.ordens){
+      MT5Native.ordens(JSON.stringify(ps), (fp!==_ordFp)?JSON.stringify(hs):null);
+      _ordFp=fp;
+    }
   }catch(e){}
 }
+var _ordFp="";
 setInterval(function(){ try{ botPublicar(); }catch(e){} },1000);
 try{ botPublicar(); }catch(e){}
 
