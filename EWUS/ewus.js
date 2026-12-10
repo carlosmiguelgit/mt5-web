@@ -54,13 +54,22 @@
     el("accw").className = "accw on"; el("accw").style.display = "flex";
   }
   function fechaContas(){ el("accw").className = "accw"; el("accw").style.display = "none"; }
+  /* Conta escolhida aqui e que o MT5 ainda nao confirmou (ele podia estar
+     abrindo na hora do toque). Fica pendente e insiste ate a ponte responder,
+     senao o painel mostrava uma conta e o MT5 abria com outra. */
+  var contaPend = "";
+  function aplicaConta(){
+    if (!contaPend) return;
+    var n = contaPend;
+    try { if (window.EWUS && window.EWUS.conta) { window.EWUS.conta(n); return; } } catch(e){}
+    try { fetch("http://127.0.0.1:7510/conta?n=" + n + "&x=" + Date.now(), { cache: "no-store" }); } catch(e){}
+  }
   function escolheConta(n){
     n = String(n || "").replace(/\D/g, "");
     if (!/^7\d{8}$/.test(n)) return;
-    accAtual = n; pintaConta(); fechaContas();
+    accAtual = n; contaPend = n; pintaConta(); fechaContas();
     try { localStorage.setItem("ewus_conta", n); } catch(e){}
-    try { if (window.EWUS && window.EWUS.conta) { window.EWUS.conta(n); return; } } catch(e){}
-    try { fetch("http://127.0.0.1:7510/conta?n=" + n + "&x=" + Date.now(), { cache: "no-store" }); } catch(e){}
+    aplicaConta();
   }
 
   /* Toda abertura do painel comeca Idle: o bot so anda quando o Start e
@@ -198,7 +207,11 @@
        aqui tambem, senao o start periodico reabria o bot no mesmo instante. */
     /* Conta escolhida no painel: o MT5 publica a mesma, entao o numero mostrado
        aqui acompanha (inclusive quando ela muda pelo MT5). */
-    if (o.conta) { accAtual = nona(o.conta); }
+    if (o.conta) {
+      var _c9 = nona(o.conta);
+      if (contaPend) { if (_c9 === contaPend) { contaPend = ""; accAtual = _c9; } }
+      else if (_c9 !== accAtual) { accAtual = _c9; pintaConta(); }
+    }
     cmdMt5 = (typeof o.cmd === "string") ? o.cmd : "";
     if (cmdMt5 === "pause" && estado === "running") { estado = "paused"; salvar(); pintaEstado(); }
     /* Stop pendente que ja foi aplicado no MT5 (saldo zerado, sem ordens):
@@ -229,6 +242,7 @@
   setInterval(function(){
     if (document.hidden) return;
     if (vivo && Date.now() - ultimoOk > 6000) { vivo = false; pintaSaldo(); }
+    aplicaConta();
     ler();
   }, 250);
 
