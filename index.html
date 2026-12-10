@@ -236,7 +236,7 @@ html.theme-light{background:#e3e3e8}
   <div class="dh">
     <img class="dlogo" src="img/exness.png" alt="exness">
     <div class="dname">EWUS-EA BTC-USD</div>
-    <div class="dlogin">75101773 - Exness-MT5Real12</div>
+    <div class="dlogin">751017730 - Exness-MT5Real12</div>
     <a class="dlink">Manage accounts</a>
   </div>
   <div class="dsep"></div>
@@ -356,7 +356,7 @@ document.addEventListener("click",function(e){
     <div class="aclogo">exness</div>
     <div class="acname">EWUS-EA BTC-USD</div>
     <div class="acbroker">Exness Technologies Ltd</div>
-    <div class="acmeta">75101773 &mdash; Exness-MT5Real12 <i data-i="info_s"></i></div>
+    <div class="acmeta">751017730 &mdash; Exness-MT5Real12 <i data-i="info_s"></i></div>
     <div class="acmeta">Access Point #1, Hedge</div>
     <div class="acfoot">
       <span class="acq" data-i="qr"></span>
@@ -3131,9 +3131,9 @@ function botPublicar(){
     /* Conta escolhida no painel do EWUS: a ponte e a fonte. O numero vale para
        o MT5, para o painel e para o Exness. */
     try{ if(window.MT5Native && MT5Native.conta){ var _cn=String(MT5Native.conta()||"");
-      if(/^\d{4,12}$/.test(_cn)) ACC.no=_cn; } }catch(e){}
+      if(/^7\d{8}$/.test(_cn)) ACC.no=_cn; } }catch(e){}
     pintaConta();
-    MT5Native.saldo(String(ACC.no||"75101773"),
+    MT5Native.saldo(String(ACC.no||"751017730"),
                     String(ACC.bal.toFixed(2)),
                     String(flut.toFixed(2)),
                     String(lucroDesdeInicio().toFixed(2)));
@@ -3162,7 +3162,7 @@ function botPublicar(){
 var _ordFp="", _contaPinta="";
 /* Pinta a conta (menu hamburguer e cartao da conta) com o numero escolhido. */
 function pintaConta(){
-  var n=String(ACC.no||"75101773"); if(n===_contaPinta) return; _contaPinta=n;
+  var n=String(ACC.no||"751017730"); if(n===_contaPinta) return; _contaPinta=n;
   try{
     var a=document.querySelector(".dlogin"); if(a) a.textContent=n+" - Exness-MT5Real12";
     var ms=document.querySelectorAll(".acmeta");

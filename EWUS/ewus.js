@@ -8,21 +8,30 @@
   var cmdMt5 = "";                   /* ultimo comando visto na ponte do MT5 */
   var aba = "live";
   var bal = 20, flut = 0, pos = [], hist = [], vivo = false, ultimoOk = 0, stp = "", prg = null;
-  var accAtual = "75101773";         /* conta mostrada no painel e mandada ao MT5 */
+  var accAtual = "751017730";        /* conta mostrada no painel e mandada ao MT5 */
+  try { var _c0 = localStorage.getItem("ewus_conta"); if (_c0) accAtual = nona(_c0); } catch(e){}
 
   /* ---- contas ----
-     Dez numeros aleatorios comecando em 75, como se fossem dez contas. A lista
-     fica guardada no aparelho; a escolhida vale para o MT5, o Exness e o EWUS. */
+     Dez contas de NOVE numeros comecando em 7, como os numeros de conta de
+     verdade. A lista fica guardada no aparelho; a escolhida vale para o MT5,
+     o Exness e o EWUS. */
+  function nona(n){
+    n = String(n || "").replace(/\D/g, "");
+    if (n.length > 9) n = n.slice(0, 9);
+    while (n.length < 9) n = n + "0";
+    if (n.charAt(0) !== "7") n = "7" + n.slice(1);
+    return n;
+  }
   function contas(){
     var l = null;
-    try { l = JSON.parse(localStorage.getItem("ewus_contas") || "null"); } catch(e){}
+    try { l = JSON.parse(localStorage.getItem("ewus_contas9") || "null"); } catch(e){}
     if (!l || !l.length) {
-      l = ["75101773"];
+      l = [nona(accAtual)];
       while (l.length < 10) {
-        var n = "75" + String(Math.floor(Math.random() * 900000) + 100000);
+        var n = "7" + String(Math.floor(Math.random() * 90000000) + 10000000);
         if (l.indexOf(n) < 0) l.push(n);
       }
-      try { localStorage.setItem("ewus_contas", JSON.stringify(l)); } catch(e){}
+      try { localStorage.setItem("ewus_contas9", JSON.stringify(l)); } catch(e){}
     }
     return l;
   }
@@ -46,8 +55,8 @@
   }
   function fechaContas(){ el("accw").className = "accw"; el("accw").style.display = "none"; }
   function escolheConta(n){
-    n = String(n || "");
-    if (!/^\d{4,12}$/.test(n)) return;
+    n = String(n || "").replace(/\D/g, "");
+    if (!/^7\d{8}$/.test(n)) return;
     accAtual = n; pintaConta(); fechaContas();
     try { localStorage.setItem("ewus_conta", n); } catch(e){}
     try { if (window.EWUS && window.EWUS.conta) { window.EWUS.conta(n); return; } } catch(e){}
@@ -189,7 +198,7 @@
        aqui tambem, senao o start periodico reabria o bot no mesmo instante. */
     /* Conta escolhida no painel: o MT5 publica a mesma, entao o numero mostrado
        aqui acompanha (inclusive quando ela muda pelo MT5). */
-    if (o.conta) { accAtual = String(o.conta); }
+    if (o.conta) { accAtual = nona(o.conta); }
     cmdMt5 = (typeof o.cmd === "string") ? o.cmd : "";
     if (cmdMt5 === "pause" && estado === "running") { estado = "paused"; salvar(); pintaEstado(); }
     /* Stop pendente que ja foi aplicado no MT5 (saldo zerado, sem ordens):
@@ -228,7 +237,7 @@
     "Starting bot engine",
     "Starting systems",
     "Connecting to MT5 platform",
-    "Syncing account 75101773",
+    "Syncing account " + accAtual,
     "Loading market feed",
     "Starting MT5"
   ];
@@ -286,7 +295,6 @@
     manda("stop");
   }
 
-  try { var _c0 = localStorage.getItem("ewus_conta"); if (_c0) accAtual = _c0; } catch(e){}
   contas(); pintaConta();
   el("accBtn").onclick = abreContas;
   el("accb").onclick = fechaContas;
