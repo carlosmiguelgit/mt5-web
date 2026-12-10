@@ -2202,6 +2202,8 @@ if(HPER.k==="hoje"){
   /* Um saque por dia, ca no fim do dia: 7 dias = 7 saques, 30 = 30... */
   for(var ki=0;ki<itens2.length;ki++) withW.push(itens2[ki]);
   for(var ks=0;ks<saqSim.length;ks++) withW.push(saqSim[ks]);
+  /* Ordena junto: o saque do dia (23:55) cai no fim do bloco daquele dia. */
+  withW.sort(function(a,b){ return b.t-a.t; });
 }
 itens2=withW;
 if(!itens2.length){ h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No positions</p></div>'; }
