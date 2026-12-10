@@ -1846,7 +1846,7 @@ document.getElementById("sh").addEventListener("click",function(e){
   if(mo && MODP){ var sgn=mo.indexOf("+")>0?1:-1, key=mo.charAt(0)==="s"?"sl":"tp"; var x=SYMS[ST[MODP.sym].i];
     var stp=Math.pow(10,-x.dp)*20*sgn; MOD[key]=Math.max(0,MOD[key]+stp); openModify(MODP); return; }
 });
-var HTAB="pos", HBASE=10;
+var HTAB="pos", HBASE=20;
 /* ---- Periodo do historico (icone de calendario) ---- */
 var HPER={k:"hoje",a:0,b:0}, HPOPEN=false, HPCAL=null;
 /* ---- Stop = reset do dia; Pause = so para ---- */
@@ -2038,7 +2038,7 @@ function renderTabs(){
      das operacoes do periodo selecionado = Deposit + Profit + Swap +
      Commission. O MT5 nao soma saldo anterior nenhum: cada periodo mostra
      so o resultado das operacoes dele. Aqui o Deposit do periodo e o saque
-     (-wdtot). No Today o Balance e o saldo da conta (10,00). */
+     (-wdtot). No Today o Balance e o saldo da conta (20,00). */
   var saldoPer=lucro-wdtot+ACC.swap+commPer;
   if(HPER.k==="hoje") saldoPer=ACC.bal;
   var rows=[["Profit:",lucro],["Withdraw",-wdtot],["Swap:",ACC.swap],["Commission:",commPer],["Balance:",saldoPer]];
@@ -2225,7 +2225,7 @@ var BOTOFF=true, BOTCMD="stop", BOTATIVO=false, BOTPRECO=null, BOTBAL=null, BOTS
    abrir o Exness ou o MT5 nao solta. So o Start do app central volta a operar
    (e ai a contagem da meta recomeca de onde parou); o Stop limpa o dia. */
 var BOTALVO=1000, BOTPAUSA=false, BOTDIAINI=0, BOTDIAK="", BOTBALINI=0;
-/* Saldo alvo do dia: abre com 10, sobe 1.000 e para em 1.010,00. O saque de`r`n   1.000,00 deixa os 10,00 de abertura na conta (HBASE + BOTALVO). */
+/* Saldo alvo do dia: abre com 20, sobe 1.000 e para em 1.020,00. O saque de`r`n   1.000,00 deixa os 20,00 de abertura na conta (HBASE + BOTALVO). */
 function botGanhoHoje(){
   var d=diaK(new Date()), s=0, i, h, t;
   for(i=0;i<ACC.hist.length;i++){ h=ACC.hist[i]; if(h.sd) continue;
@@ -2251,7 +2251,7 @@ function botPausaAuto(){
 function botChecaMeta(){
   if(!BOTATIVO || BOTPAUSA) return;
   if(BOTDIAK!==diaK(new Date())){ BOTDIAK=diaK(new Date()); BOTPAUSA=false; BOTDIAINI=botGanhoHoje(); BOTBALINI=ACC.bal; botDiaSalvar(); return; }
-  /* Para em 1.010,00 (10,00 de abertura + 1.000,00 do dia): olha o saldo e
+  /* Para em 1.020,00 (20,00 de abertura + 1.000,00 do dia): olha o saldo e
      tambem o lucro fechado, o que chegar primeiro. Bateu 1.000 de lucro, o
      bot estoura tudo o que esta aberto e para com a meta batida no EWUS. */
   if((ACC.bal-BOTBALINI) >= BOTALVO-0.005 || botGanhoHoje()-BOTDIAINI >= BOTALVO-0.005){
@@ -2331,7 +2331,7 @@ function botResetDia(){
   }
   ACC.hist=novos;
   ACC.swap=0; ACC.comm=0;
-  /* Stop = dia zerado tambem no saldo: volta ao de abertura (10,00), entao o
+  /* Stop = dia zerado tambem no saldo: volta ao de abertura (20,00), entao o
      MT5, o EWUS e o Exness mostram o mesmo numero zerado. */
   ACC.bal=HBASE;
   SP=SP.concat((ACC.wds||[]).filter(function(w){ return diaK(new Date(w.t))===dia; }));
@@ -2509,13 +2509,12 @@ setInterval(function(){
    =========================================================================== */
 function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
 /* Lote progressivo (usado quando ALAVANCAGEM = true):
-   comeca em 0,01 no saldo de 10 e sobe 0,01 a cada US$ 20:
-     10 -> 0,01    40 -> 0,02    60 -> 0,03    80 -> 0,04  ...
-   Ou seja: n = 1 + floor((saldo - 10) / 20), e o lote e n/100. */
+   comeca em 0,01 no saldo de 20 e sobe 0,01 a cada US$ 20:
+     20 -> 0,01    40 -> 0,02    60 -> 0,03    80 -> 0,04    100 -> 0,05 ...
+   Ou seja: n = floor(saldo / 20), e o lote e n/100. */
 function botVolAlavancagem(){
   var bal=Math.round(ACC.bal*100)/100;
-  if(!(bal>=10)) bal=10;
-  var n=1+Math.floor((bal-10)/20);
+  var n=Math.floor(bal/20);
   if(!(n>=1)) n=1;
   if(n>50) n=50;              /* teto: 0,50 (a 1.000 o bot ja para) */
   return n/100;
@@ -2795,7 +2794,7 @@ function botTick(){
 try{ if(!localStorage.getItem("mt5real1")){ localStorage.removeItem("mt5acc4"); localStorage.removeItem("mt5acc5"); localStorage.setItem("mt5real1","1"); } }catch(e){}
 /* Deposito simulado: 10 a 15 minutos antes de abrir o app */
 var DEPT=new Date(Date.now()-(10+Math.floor(Math.random()*6))*60000-(Math.floor(Math.random()*60))*1000);
-/* Cada abertura do app comeca do zero: 10,00 de balance, sem posicao e o bot
+/* Cada abertura do app comeca do zero: 20,00 de balance, sem posicao e o bot
    ja inicia. O HISTORICO de dias anteriores fica guardado - e ele que o
    calendario consulta em Last week / Last month / Last 3 months.
    O bot roda desde ABERTURA (07/12/2026) sem parar: o historico e CONTINUO,
@@ -2912,7 +2911,7 @@ try{ var _raw=localStorage.getItem(LSKEY);
     localStorage.setItem("mt5history_v","2");
   }
 }catch(e){}
-ACC.bal=10; ACC.dep=10; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=10;
+ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=20;
 // Se ainda não houver histórico seeded (versão antiga que zera), roda o seed agora
 if(ACC.hist.length===0||!ACC.hist.some(h=>h.sd)){ semearHistorico(400); }
 /* Historico ja salvo no aparelho: completa o que a linha mostra, sem refazer
@@ -2930,7 +2929,7 @@ for(var _mi=0;_mi<ACC.hist.length;_mi++){
 }
 /* Reabriu o app: o dia segue de onde estava. O saldo iguala o que o EWUS e a
    XNS estao mostrando (a ponte guarda o ultimo valor publicado); se o MT5 nao
-   tem esse valor, cai no de abertura (10,00) mais o que ja fechou hoje. A
+   tem esse valor, cai no de abertura (20,00) mais o que ja fechou hoje. A
    pausa da meta, se ela ja bateu, fica guardada: so o Start do app central solta. */
 try{
   botDiaLer();
@@ -2939,7 +2938,7 @@ try{
   if(window.MT5Native && MT5Native.diaGuardado) _xd=String(MT5Native.diaGuardado()||"");
   if(_xg>0 && _xd===diaK(new Date())){ ACC.bal=Math.round(_xg*100)/100; }
   else { var _gn=botGanhoHoje(); if(_gn) ACC.bal=Math.round((HBASE+_gn)*100)/100; }
-  /* Com o dia zerado pelo Stop vale o saldo gravado no pacote (10,00, ou o que
+  /* Com o dia zerado pelo Stop vale o saldo gravado no pacote (20,00, ou o que
      sobrou de um saque feito depois), nao o ultimo publicado antes do Stop. */
   if(_reset) ACC.bal=(typeof _balSalvo==="number")?Math.round(_balSalvo*100)/100:HBASE;
   /* Base do dia para a meta de 1.020: a guardada vale; senao, o saldo adotado. */
@@ -3093,7 +3092,7 @@ function aplicarSaquesExternos(){
     if(!mudou) return;
     wdSave();
     /* Saldo novo: o bot nao pode voltar ao saldo congelado antigo e a meta
-       passa a contar de novo a partir do que sobrou (10,00 no caso do saque). */
+       passa a contar de novo a partir do que sobrou (20,00 no caso do saque). */
     BOTBAL=ACC.bal;
     BOTBALINI=ACC.bal; BOTDIAINI=botGanhoHoje(); botDiaSalvar();
     saveAcc(); renderTrade(); renderTabs(); updPill(); updRows();
