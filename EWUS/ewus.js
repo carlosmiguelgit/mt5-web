@@ -141,6 +141,9 @@
        aqui tambem, senao o start periodico reabria o bot no mesmo instante. */
     cmdMt5 = (typeof o.cmd === "string") ? o.cmd : "";
     if (cmdMt5 === "pause" && estado === "running") { estado = "paused"; salvar(); pintaEstado(); }
+    /* Stop pendente que ja foi aplicado no MT5 (saldo zerado, sem ordens):
+       para de reenviar, senao um Stop antigo apagava um dia novo ao abrir. */
+    if (parou && cmdMt5 === "stop" && num(o.bal) <= 20.01 && !pos.length) { parou = false; salvar(); }
     pintaSaldo(); render();
     return true;
   }
