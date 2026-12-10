@@ -42,9 +42,9 @@
       b.onclick = function(){ escolheConta(this.getAttribute("data-n")); };
       box.appendChild(b);
     }
-    el("accw").className = "accw on";
+    el("accw").className = "accw on"; el("accw").style.display = "flex";
   }
-  function fechaContas(){ el("accw").className = "accw"; }
+  function fechaContas(){ el("accw").className = "accw"; el("accw").style.display = "none"; }
   function escolheConta(n){
     n = String(n || "");
     if (!/^\d{4,12}$/.test(n)) return;
