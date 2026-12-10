@@ -23,7 +23,7 @@ import java.net.URLEncoder;
 /** EWUS - Earn While You Sleep: painel do bot (pasta EWUS do projeto). */
 public class MainActivity extends Activity {
 
-    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=8";
+    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=9";
     private static android.content.Context appCtx;
 
     /* Fecharam o EWUS: encerra a sessao no MT5 (volta para 20,00) e deixa o

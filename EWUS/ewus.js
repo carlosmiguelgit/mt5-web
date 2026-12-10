@@ -283,7 +283,7 @@
     "Starting bot engine",
     "Starting systems",
     "Connecting to MT5 platform",
-    "Syncing account " + accAtual,
+    "Syncing account",           /* o numero e escrito no passo, com a conta do momento */
     "Loading market feed",
     "Starting MT5"
   ];
@@ -309,6 +309,9 @@
       if (i >= PASSOS.length) { fim(); return; }
       var li = document.createElement("li");
       li.innerHTML = "<i></i><span>" + PASSOS[i] + "</span>";
+      /* A conta deste Start, e nao a que estava na tela quando o EWUS abriu:
+         trocar de conta e apertar Start mostra a conta nova na animacao. */
+      if (i === 3) { li.innerHTML = "<i></i><span>" + PASSOS[i] + " " + accAtual + "</span>"; }
       ul.appendChild(li);
       if (i === PASSOS.length - 1) {
         setTimeout(function(){ abrirMT5("start"); }, 900);

@@ -1495,12 +1495,19 @@ var ACC={dealSeq0:0,bal:20,dep:20,swap:0,comm:0,pos:[],hist:[],wds:[]};
 var LSKEY="mt5acc5";
 /* So as operacoes REAIS vao para o disco; os dias semeados sao recriados
    (iguais) a cada abertura, entao nao ocupam espaco nem incham o localStorage. */
-function saveAcc(){ try{
+/* Uma leva fecha de uma vez: varias ordens na mesma chamada gravam uma vez so. */
+var SAQ=0;
+function saveAcc(){
+  if(SAQ){ SAQ.pend=1; return; }
+  return saveAccNow();
+}
+function saveAccNow(){ try{
   /* So as operacoes reais vao para o disco. Varre o historico uma vez e para
-     assim que junta 2000: antes o filter percorria as ~13.000 linhas (a
-     maioria dias semeados) a cada ordem fechada, e isso pesava no tablet. */
+     assim que junta 400: cada gravacao reescreve o arquivo inteiro, e 2000
+     linhas eram ~75 KB reescritos a cada ordem fechada - e perto da meta o bot
+     grava varias vezes por segundo. 400 guarda o dia e alivia o tablet. */
   var reais=[];
-  for(var i=0;i<ACC.hist.length && reais.length<2000;i++){
+  for(var i=0;i<ACC.hist.length && reais.length<400;i++){
     if(!ACC.hist[i].sd) reais.push(ACC.hist[i]);
   }
   var pac={v:"2",bal:ACC.bal,dep:ACC.dep,swap:ACC.swap,comm:ACC.comm,pos:ACC.pos,hist:reais};
@@ -2892,25 +2899,47 @@ function botSend(dir){
 }
 /* Fecha no preco real e credita o P/L real (positivo ou negativo). */
 function botClose(list){
-  var n=0;
+  return botFechaLeva(list);
+}
+/* Fecha uma leva de ordens de uma vez so: uma varredura do historico para
+   ajustar o Balance de cada linha e uma unica redesenho da tela. */
+function botFechaLeva(list){
+  if(!list || !list.length) return;
+  /* Posicoes que vao sair de uma vez; o resto fica, na mesma ordem. */
+  var _sai=list.length, _fica=[];
+  for(var i=0;i<ACC.pos.length;i++){ if(list.indexOf(ACC.pos[i])<0) _fica.push(ACC.pos[i]); }
+  var _linhas=[], _agora=new Date(), n=0;
+  /* Lucro do dia calculado UMA vez: dentro do laco ele varria o historico
+     inteiro a cada ordem fechada, e perto da meta fechavam dezenas por tique. */
+  var _falta=null;
+  if(BOTATIVO && !BOTPAUSA){
+    var _f1=Math.round((BOTALVO-(botGanhoHoje()-BOTDIAINI))*100)/100;
+    var _f2=Math.round((BOTALVO-(ACC.bal-BOTBALINI))*100)/100;
+    _falta=Math.min(_f1,_f2);
+  }
   for(var i=0;i<list.length;i++){
     var q=list[i], k=ACC.pos.indexOf(q); if(k<0) continue;
     var pl=Math.round(botPL(q)*100)/100;
     /* Meta do dia: o ultimo fechamento encosta exatamente em 1.000, sem passar. */
-    if(pl>0 && BOTATIVO && !BOTPAUSA){
-      var falta=Math.round((BOTALVO-(botGanhoHoje()-BOTDIAINI))*100)/100;
-      var faltaB=Math.round((BOTALVO-(ACC.bal-BOTBALINI))*100)/100;
-      if(faltaB<falta) falta=faltaB;
-      if(falta>0 && pl>falta) pl=falta;
-    }
-    ACC.pos.splice(k,1); ACC.bal+=pl; n++;
-    ACC.hist.unshift({id:100000+ACC.hist.length,sym:q.sym,dir:q.dir,vol:q.vol,entry:q.entry,close:curOf(q),pl:pl,swap:0,comm:0,bal:0,dt:balDate(),dd:dtParts({time:new Date()})[0],tt:dtParts({time:new Date()})[1],time:new Date()});
+    if(pl>0 && _falta!==null && _falta>0 && pl>_falta){ pl=_falta; _falta=0; }
+    ACC.bal+=pl; n++;
+    _linhas.push({id:100000+ACC.hist.length+n,sym:q.sym,dir:q.dir,vol:q.vol,entry:q.entry,close:curOf(q),pl:pl,swap:0,comm:0,bal:0,dt:balDate(),dd:dtParts({time:_agora})[0],tt:dtParts({time:_agora})[1],time:_agora});
   }
   if(!n) return;
+  ACC.pos=_fica;
   var soma=0; for(var i2=0;i2<ACC.hist.length;i2++) if(!ACC.hist[i2].sd) soma+=ACC.hist[i2].pl;
-  for(var i3=0;i3<n && i3<ACC.hist.length;i3++) ACC.hist[i3].bal=HBASE+soma;
+  for(var i3=0;i3<_linhas.length;i3++) _linhas[i3].bal=HBASE+soma;
+  /* Entra a leva toda de uma vez: um unshift por linha custava um reparo do
+     array enorme a cada ordem fechada. */
+  if(_linhas.length) ACC.hist=_linhas.concat(ACC.hist);
   if(ACC.hist.length>24000) ACC.hist.length=24000;
-  saveAcc(); renderTrade(); renderTabs(); updPill(); try{ drawChart(); }catch(e){}
+  SAQ={pend:0};
+  try{ saveAcc(); } finally {
+    if(SAQ && SAQ.pend){ SAQ=0; saveAcc(); } else { SAQ=0; }
+  }
+  renderTrade(); renderTabs(); updPill();
+  /* Grafico so do par que esta aberto: desenhar o outro era o maior custo. */
+  try{ if(BOTCFG.sym===SYMS[ACT].s) drawChart(); }catch(e){}
   /* Fechou ordem: se o dia chegou a 1.000, pausa na hora (nada e apagado). */
   try{ botChecaMeta(); }catch(e){}
 }
@@ -2942,9 +2971,23 @@ function botTick(){
   /* Fecha o que ja bateu a meta do degrau (a qualquer momento). */
   var _fecha=[];
   for(i=0;i<ACC.pos.length;i++){ p=ACC.pos[i]; if(p.sym===sym && botPL(p)>=botMetaPL(p)-0.0001) _fecha.push(p); }
+  /* Perto do fim do dia (quase 1.000) mais ordens fecham no mesmo tique: e
+     aqui que 150 posicoes abertas viravam 8 fechamentos seguidos, um por
+     tique, e a tela parava de responder. Fecha a leva toda de uma vez. */
+  if(!BOTPAUSA && _fecha.length){
+    var _faltaA=Math.round((BOTALVO-(botGanhoHoje()-BOTDIAINI))*100)/100;
+    var _faltaB=Math.round((BOTALVO-(ACC.bal-BOTBALINI))*100)/100;
+    if(_faltaB<_faltaA) _faltaA=_faltaB;
+    if(_faltaA>0 && _faltaA<=botMetaPL({vol:botVol()})*14){
+      for(i=0;i<ACC.pos.length;i++){ p=ACC.pos[i];
+        if(p.sym===sym && _fecha.indexOf(p)<0 && botPL(p)>=botMetaPL(p)*0.5) _fecha.push(p); }
+    }
+  }
   if(_fecha.length){
     var _restava=ACC.pos.length;
-    botClose(_fecha);
+    /* Uma leva fecha de uma vez: encurta a lista e grava uma unica vez, em vez
+       de varrer o historico e desenhar a tela a cada ordem fechada. */
+    try{ botFechaLeva(_fecha); }catch(e){ try{ botClose(_fecha); }catch(e2){} }
     BOT.batchEntries=[];
     /* Zerou a leva: depois de fechar a ULTIMA ordem o bot espera antes de
        comecar outra leva. Sem isso ele reabria no mesmo tique e a tela nunca
