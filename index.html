@@ -2013,10 +2013,13 @@ var HDEF=60, HSHOW=0, HLZKEY="", HLZ=null;
    atualizacao do bot (senao a rolagem trava). */
 var HC={k:"",hh:null,lucro:0,somaDia:null,dk:"",deal:null,pk:"",pos:null};
 function hMore(){
-  var hb=document.getElementById("hbody"), s=document.getElementById("hsent");
-  if(!s && hb) s=document.getElementById("hsent"); /* lista recriada durante a rolagem */
-  if(!hb||!s||!HLZ) return;
-  if(HLZ.shown>=HLZ.n){ s.parentNode.removeChild(s); return; }
+  var hb=document.getElementById("hbody");
+  if(!hb||!HLZ) return;
+  /* Acha o sentinela na hora: a lista pode ter sido remontada no meio da
+     rolagem e a referencia guardada ja nao vale. */
+  var s=document.getElementById("hsent");
+  if(HLZ.shown>=HLZ.n){ if(s&&s.parentNode) s.parentNode.removeChild(s); return; }
+  if(!s){ s=document.createElement("div"); s.id="hsent"; s.style.height="1px"; hb.appendChild(s); }
   var q=Math.min(HLZ.shown+150,HLZ.n), buf=[];
   /* Linha vazia (indice velho) nao pode entrar no DOM: uns 20 seguidas fazem o
      Android descartar tudo que veio junto no bloco. */
@@ -2028,11 +2031,11 @@ function hMore(){
     _seq=0; buf.push(_row);
   }
   window.__hm = (window.__hm||0)+1;
-  if(!buf.length){ try{ s.parentNode.removeChild(s); }catch(e2){} return; }
-  /* Insere um por um: bloco grande de uma vez faz o Android descartar tudo. */
-  var _tm=document.createElement("div"), _i2;
-  _tm.innerHTML=buf.join("");
-  while(_tm.firstChild){ s.parentNode.insertBefore(_tm.firstChild, s); }
+  if(!buf.length){ try{ if(s.parentNode) s.parentNode.removeChild(s); }catch(e2){} return; }
+  /* Insere um por um, sempre antes do sentinela que esta na lista de verdade. */
+  var _tm=document.createElement("div"), _i2, _par=s.parentNode||hb;
+  try{ _tm.innerHTML=buf.join(""); }catch(e3){ return; }
+  while(_tm.firstChild){ _par.insertBefore(_tm.firstChild, s); }
   HLZ.shown=Math.min(q,HLZ.shown+150); HSHOW=HLZ.shown;
 }
 document.addEventListener("scroll", function(e){
