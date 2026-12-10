@@ -2337,7 +2337,12 @@ function botDiaLer(){
    a propria pagina, entao sobrevive a fechar/abrir os dois. */
 function botPausaAuto(){
   if(BOTPAUSA) return;
-  BOTPAUSA=true; BOTDIAINI=botGanhoHoje(); botDiaSalvar();
+  BOTPAUSA=true; BOTDIAINI=botGanhoHoje();
+  /* Ancora o token que esta valendo: so um Start NOVO (token diferente) solta
+     esta pausa depois. */
+  try{ var _tp=""; if(window.MT5Native && MT5Native.tok) _tp=String(MT5Native.tok()||"");
+    if(_tp){ BOTTOK=_tp; localStorage.setItem("mt5bottok",_tp); } }catch(e){}
+  botDiaSalvar();
   try{ if(window.MT5Native && MT5Native.pausar) MT5Native.pausar(); }catch(e){}
   try{ fetch("http://127.0.0.1:7510/cmd?acao=pause&x="+Date.now(),{cache:"no-store"}); }catch(e){}
   try{ botMarca(); }catch(e){}
@@ -2371,6 +2376,12 @@ function botLerComando(){
   /* "hold" = o app central (EWUS) nao esta aberto: o MT5 fica parado sem
      zerar nada - so o Start do EWUS solta. */
   if(c!=="run" && c!=="stop" && c!=="pause" && c!=="hold") c="run";
+  /* Abriu o MT5 com a meta ja batida: adota o token que esta no aparelho, para
+     uma abertura nunca valer como Start novo. */
+  if(BOTPAUSA && !BOTINICIADO){
+    try{ var _t1=""; if(window.MT5Native && MT5Native.tok) _t1=String(MT5Native.tok()||"");
+      if(_t1 && _t1!==BOTTOK){ BOTTOK=_t1; localStorage.setItem("mt5bottok",_t1); } }catch(e){}
+  }
   /* Meta batida: "run" sem token novo continua pausa. */
   if(c==="run" && BOTPAUSA){
     var _tk=""; try{ if(window.MT5Native && MT5Native.tok) _tk=String(MT5Native.tok()||""); }catch(e){}
