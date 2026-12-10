@@ -138,6 +138,10 @@
     try { if (window.EWUS && window.EWUS.comando) { window.EWUS.comando(acao); return; } } catch(e){}
     try { fetch("http://127.0.0.1:7510/cmd?acao=" + acao + (tk ? "&tok=" + tk : "") + "&x=" + Date.now(), { cache: "no-store" }); } catch(e){}
   }
+  /* Encerraram o app antes: lembra a marca para nao recomecar sozinho. */
+  var limpVisto = 0;
+  try { limpVisto = parseInt(localStorage.getItem("ewus_limpT") || "0", 10) || 0; } catch(e){}
+
   function sincroniza(){
     /* Idle nao liga o MetaTrader. So insiste no Stop se ele foi apertado e o
        MT5 ainda nao confirmou (MT5 fechado na hora do Stop). */
@@ -231,6 +235,14 @@
       else if (_c9 !== accAtual) { accAtual = _c9; pintaConta(); }
     }
     cmdMt5 = (typeof o.cmd === "string") ? o.cmd : "";
+    /* Encerraram o app (MT5/EWUS/Exness): o MT5 zerou. Aqui tambem recomeca
+       parado, senao o start automatico reabria o bot na hora. */
+    var _lt = (typeof o.limpT === "number") ? o.limpT : 0;
+    if (_lt > 0 && _lt !== limpVisto) {
+      limpVisto = _lt;
+      try { localStorage.setItem("ewus_limpT", String(_lt)); } catch(e){}
+      estado = "idle"; parou = false; salvar(); pintaEstado();
+    }
     if (cmdMt5 === "pause" && estado === "running") { estado = "paused"; salvar(); pintaEstado(); }
     /* Stop pendente que ja foi aplicado no MT5 (saldo zerado, sem ordens):
        para de reenviar, senao um Stop antigo apagava um dia novo ao abrir. */

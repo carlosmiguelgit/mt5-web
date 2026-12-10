@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
+<script>/* Abriu o app depois de encerrar: comeca do zero, sem nada guardado. */
+try{ if(/[?&]fresh=/.test(location.search)) localStorage.clear(); }catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MetaTrader 5</title>
 <link rel="manifest" href="manifest.json">
@@ -2368,6 +2370,15 @@ function botEstouraTudo(){
   if(a.length) botClose(a);
 }
 function botLerComando(){
+  /* O app mandou limpar (fechou o MT5/EWUS/Exness): apaga tudo e volta com 20. */
+  try{
+    if(window.MT5Native && MT5Native.limpar && String(MT5Native.limpar())==="1"){
+      try{ MT5Native.limpou(); }catch(e){}
+      try{ localStorage.clear(); }catch(e){}
+      location.reload();
+      return;
+    }
+  }catch(e){}
   var c=null;
   try{ if(window.MT5Native && MT5Native.comando) c=String(MT5Native.comando()||""); }catch(e){}
   /* Sem leitura agora (ponte do aparelho nao respondeu): continua com o

@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* Reabriu depois de encerrar o app: comeca do zero. */
+try{ if(/[?&]fresh=/.test(location.search)) localStorage.clear(); }catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B10">
 <title>EWUS EA</title>
-<link rel="stylesheet" href="ewus.css?v=12">
+<link rel="stylesheet" href="ewus.css?v=13">
 </head>
 <body>
 <div class="app">
@@ -65,7 +67,7 @@
     <ul class="blist" id="bootL"></ul>
   </div>
 </div>
-<script src="ewus.js?v=20"></script>
+<script src="ewus.js?v=22"></script>
 <script>
   /* Zoom global (mesma tecnica do MetaTrader/Exness): em janela curta - tablet
      girado ou dois apps lado a lado - a interface inteira encolhe para caber.
