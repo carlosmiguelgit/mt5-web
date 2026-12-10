@@ -2376,9 +2376,10 @@ function botLerComando(){
   /* "hold" = o app central (EWUS) nao esta aberto: o MT5 fica parado sem
      zerar nada - so o Start do EWUS solta. */
   if(c!=="run" && c!=="stop" && c!=="pause" && c!=="hold") c="run";
-  /* Abriu o MT5 com a meta ja batida: adota o token que esta no aparelho, para
-     uma abertura nunca valer como Start novo. */
-  if(BOTPAUSA && !BOTINICIADO){
+  /* Abriu o MT5 parado: o token que ja esta no aparelho vira "visto". Assim
+     um Start velho nunca reabre, mas um Start novo (token novo) continua
+     valendo mesmo se chegar antes da pagina carregar. */
+  if(!BOTINICIADO && c!=="run"){
     try{ var _t1=""; if(window.MT5Native && MT5Native.tok) _t1=String(MT5Native.tok()||"");
       if(_t1 && _t1!==BOTTOK){ BOTTOK=_t1; localStorage.setItem("mt5bottok",_t1); } }catch(e){}
   }
