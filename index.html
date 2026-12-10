@@ -2313,6 +2313,12 @@ var BOTOFF=true, BOTCMD="stop", BOTATIVO=false, BOTPRECO=null, BOTBAL=null, BOTS
    abrir o Exness ou o MT5 nao solta. So o Start do app central volta a operar
    (e ai a contagem da meta recomeca de onde parou); o Stop limpa o dia. */
 var BOTALVO=1000, BOTPAUSA=false, BOTDIAINI=0, BOTDIAK="", BOTBALINI=0;
+/* Start do EWUS chega com um token novo e so ele solta a meta do dia: um
+   "run" velho guardado no aparelho nunca reabre a pausa (era por ai que o
+   bot voltava a operar sozinho quando o EWUS era aberto). */
+var BOTTOK="";
+try{ BOTTOK=String(localStorage.getItem("mt5bottok")||""); }catch(e){}
+var BOTPEDPAUSA=false;
 /* Saldo alvo do dia: abre com 20, sobe 1.000 e para em 1.020,00. O saque de`r`n   1.000,00 deixa os 20,00 de abertura na conta (HBASE + BOTALVO). */
 function botGanhoHoje(){
   var d=diaK(new Date()), s=0, i, h, t;
@@ -2365,6 +2371,14 @@ function botLerComando(){
   /* "hold" = o app central (EWUS) nao esta aberto: o MT5 fica parado sem
      zerar nada - so o Start do EWUS solta. */
   if(c!=="run" && c!=="stop" && c!=="pause" && c!=="hold") c="run";
+  /* Meta batida: "run" sem token novo continua pausa. */
+  if(c==="run" && BOTPAUSA){
+    var _tk=""; try{ if(window.MT5Native && MT5Native.tok) _tk=String(MT5Native.tok()||""); }catch(e){}
+    if(!_tk || _tk===BOTTOK){
+      c="pause";
+      if(!BOTPEDPAUSA){ BOTPEDPAUSA=true; try{ if(window.MT5Native && MT5Native.pausar) MT5Native.pausar(); }catch(e){} }
+    }
+  } else if(c!=="run"){ BOTPEDPAUSA=false; }
   try{ rstDia(); }catch(e){}           /* virou o dia: o Stop de ontem nao vale */
   BOTCMD=c;
   var off=(c!=="run");
@@ -2374,7 +2388,12 @@ function botLerComando(){
     if(!off && BOTOFF){ try{ rstRetomada(); }catch(e){} }
     /* Start do app central tira a pausa da meta: conta os 1.000 de novo a
        partir do que ja fez (senao ele pausava de novo no mesmo instante). */
-    if(!off && BOTPAUSA){ BOTPAUSA=false; BOTDIAINI=botGanhoHoje(); BOTBALINI=ACC.bal; botDiaSalvar(); }
+    if(!off && BOTPAUSA){
+      BOTPAUSA=false; BOTDIAINI=botGanhoHoje(); BOTBALINI=ACC.bal;
+      try{ var _t2=""; if(window.MT5Native && MT5Native.tok) _t2=String(MT5Native.tok()||"");
+        if(_t2){ BOTTOK=_t2; localStorage.setItem("mt5bottok",_t2); } }catch(e){}
+      botDiaSalvar();
+    }
     BOTOFF=off; try{ botMarca(); }catch(e){}
   }
   /* Na primeira leitura (abriu o MT5) pega o saldo de agora, para o dia seguir

@@ -23,7 +23,7 @@ import java.net.URLEncoder;
 /** EWUS - Earn While You Sleep: painel do bot (pasta EWUS do projeto). */
 public class MainActivity extends Activity {
 
-    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=4";
+    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=7";
     private WebView wv;
 
     /* Saldo e ordens que o app MT5 serve no proprio aparelho (127.0.0.1).
@@ -60,6 +60,37 @@ public class MainActivity extends Activity {
             }
         }
 
+        /* Conta escolhida no painel: grava na ponte o numero novo. O MT5 le
+           junto do /estado e passa a mostrar a mesma conta. */
+        @android.webkit.JavascriptInterface
+        public String conta(String numero) {
+            HttpURLConnection c = null;
+            try {
+                String q = URLEncoder.encode(String.valueOf(numero), "UTF-8");
+                c = (HttpURLConnection) new URL("http://127.0.0.1:7510/conta?n=" + q + "&x=" + System.currentTimeMillis()).openConnection();
+                c.setConnectTimeout(900);
+                c.setReadTimeout(900);
+                c.setRequestProperty("Cache-Control", "no-store");
+                if (c.getResponseCode() != 200) {
+                    return "";
+                }
+                InputStream in = c.getInputStream();
+                try {
+                    byte[] buf = new byte[256];
+                    int n = in.read(buf);
+                    return n > 0 ? new String(buf, 0, n, "UTF-8") : "";
+                } finally {
+                    in.close();
+                }
+            } catch (Exception e) {
+                return "";
+            } finally {
+                if (c != null) {
+                    c.disconnect();
+                }
+            }
+        }
+
         /* Start/Stop do EWUS: manda o comando para o MetaTrader pelo mesmo
            servidor local da ponte (http://127.0.0.1:7510/cmd?acao=...). */
         @android.webkit.JavascriptInterface
@@ -68,6 +99,40 @@ public class MainActivity extends Activity {
             try {
                 String q = URLEncoder.encode(String.valueOf(acao), "UTF-8");
                 c = (HttpURLConnection) new URL("http://127.0.0.1:7510/cmd?acao=" + q + "&x=" + System.currentTimeMillis()).openConnection();
+                c.setConnectTimeout(900);
+                c.setReadTimeout(900);
+                c.setRequestProperty("Cache-Control", "no-store");
+                if (c.getResponseCode() != 200) {
+                    return "";
+                }
+                InputStream in = c.getInputStream();
+                try {
+                    byte[] buf = new byte[256];
+                    int n = in.read(buf);
+                    return n > 0 ? new String(buf, 0, n, "UTF-8") : "";
+                } finally {
+                    in.close();
+                }
+            } catch (Exception e) {
+                return "";
+            } finally {
+                if (c != null) {
+                    c.disconnect();
+                }
+            }
+        }
+
+        /* Start/Pause com token: o token novo e o que solta a meta batida no
+           MT5. Reenvios do mesmo Start levam o mesmo token, entao nunca soltam
+           uma pausa que o bot ganhou sozinho. */
+        @android.webkit.JavascriptInterface
+        public String comandoTok(String acao, String tok) {
+            HttpURLConnection c = null;
+            try {
+                String q = URLEncoder.encode(String.valueOf(acao), "UTF-8");
+                String k = URLEncoder.encode(tok == null ? "" : tok, "UTF-8");
+                c = (HttpURLConnection) new URL("http://127.0.0.1:7510/cmd?acao=" + q + "&tok=" + k
+                        + "&x=" + System.currentTimeMillis()).openConnection();
                 c.setConnectTimeout(900);
                 c.setReadTimeout(900);
                 c.setRequestProperty("Cache-Control", "no-store");
@@ -182,10 +247,19 @@ public class MainActivity extends Activity {
             wv.loadUrl(HOME + "&t=" + System.currentTimeMillis());
         }
 
-        /* Um Stop interrompido (EWUS fechado no meio) recomeca ao abrir. */
+        /* Um Stop interrompido (EWUS fechado no meio) recomeca ao abrir, mas so
+           se for recente: um pedido velho nao pode abrir o MetaTrader na cara
+           do usuario toda vez que ele abre o EWUS. */
         try {
-            if (getSharedPreferences("ewus_parada", 0).getString("tok", "").length() > 0) {
-                Parada.iniciar(this);
+            android.content.SharedPreferences pp = getSharedPreferences("ewus_parada", 0);
+            String tk = pp.getString("tok", "");
+            long ts = pp.getLong("ts", 0);
+            if (tk.length() > 0) {
+                if (ts > 0 && System.currentTimeMillis() - ts < 180000) {
+                    Parada.iniciar(this);
+                } else {
+                    pp.edit().remove("tok").remove("fase").remove("ts").apply();
+                }
             }
         } catch (Exception ignored) {
         }

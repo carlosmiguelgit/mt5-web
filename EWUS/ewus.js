@@ -8,6 +8,7 @@
   var cmdMt5 = "";                   /* ultimo comando visto na ponte do MT5 */
   var aba = "live";
   var bal = 20, flut = 0, pos = [], hist = [], vivo = false, ultimoOk = 0, stp = "", prg = null;
+  var leu = false;                  /* ja leu o MT5 nesta abertura */
   var accAtual = "751017730";        /* conta mostrada no painel e mandada ao MT5 */
   try { var _c0 = localStorage.getItem("ewus_conta"); if (_c0) accAtual = nona(_c0); } catch(e){}
 
@@ -118,9 +119,24 @@
   }
 
   /* ---- Start/Pause/Stop chegam ao MT5 pelo servidor local da ponte ---- */
-  function manda(acao){
+  /* Token da sessao: o Start de verdade cria um token NOVO e so ele solta a
+     pausa da meta no MT5. Reenvios do mesmo Start levam o mesmo token, entao
+     abrir o painel nunca reabre um dia que ja bateu a meta. */
+  function novoTok(){
+    var t = "s" + Date.now() + Math.floor(Math.random() * 1000);
+    try { localStorage.setItem("ewus_tok", t); } catch(e){}
+    return t;
+  }
+  function tokSessao(){
+    var t = "";
+    try { t = localStorage.getItem("ewus_tok") || ""; } catch(e){}
+    return t || novoTok();
+  }
+  function manda(acao, tk){
+    tk = tk || (acao === "start" ? tokSessao() : "");
+    try { if (window.EWUS && window.EWUS.comandoTok) { window.EWUS.comandoTok(acao, tk); return; } } catch(e){}
     try { if (window.EWUS && window.EWUS.comando) { window.EWUS.comando(acao); return; } } catch(e){}
-    try { fetch("http://127.0.0.1:7510/cmd?acao=" + acao + "&x=" + Date.now(), { cache: "no-store" }); } catch(e){}
+    try { fetch("http://127.0.0.1:7510/cmd?acao=" + acao + (tk ? "&tok=" + tk : "") + "&x=" + Date.now(), { cache: "no-store" }); } catch(e){}
   }
   function sincroniza(){
     /* Idle nao liga o MetaTrader. So insiste no Stop se ele foi apertado e o
@@ -129,6 +145,8 @@
        apagava o dia novo ao abrir o painel. Quem garante o Stop e o fluxo
        nativo (Parada), que so roda quando o Stop e apertado. */
     if (estado === "idle" || estado === "starting") { return; }
+    /* Antes de ler o MT5 nao manda nada: um Start velho reabria a meta batida. */
+    if (!leu) { return; }
     /* Meta batida no MT5: nao reenvia start por cima da pausa. */
     if (estado === "running" && cmdMt5 === "pause") { estado = "paused"; salvar(); pintaEstado(); return; }
     manda(estado === "running" ? "start" : "pause");
@@ -193,7 +211,7 @@
   /* ---- leitura do MT5 (127.0.0.1) ---- */
   function numero(o){
     if (!o || typeof o.bal !== "number") return false;
-    ultimoOk = Date.now(); vivo = true;
+    ultimoOk = Date.now(); vivo = true; leu = true;
     /* Mostra sempre o saldo e as ordens que o MT5 publicou. Pausado NAO e
        parado: a pausa (inclusive a da meta de 1.000) mantem o saldo real e o
        historico do dia. Quem zera e o Stop, e nesse caso o proprio MT5
@@ -264,11 +282,13 @@
   function iniciar(){
     if (estado === "running" || estado === "starting") return;
     parou = false; salvar();
+    /* Start de verdade: token novo, o unico que solta a meta batida no MT5. */
+    var tk = novoTok();
     estado = "starting"; pintaEstado();
     /* O MetaTrader pode estar abrindo agora: insiste no start algumas vezes. */
-    manda("start");
-    setTimeout(function(){ manda("start"); }, 1500);
-    setTimeout(function(){ manda("start"); }, 4000);
+    manda("start", tk);
+    setTimeout(function(){ manda("start", tk); }, 1500);
+    setTimeout(function(){ manda("start", tk); }, 4000);
     var box = el("boot"), ul = el("bootL");
     ul.innerHTML = ""; box.className = "boot on";
     var i = 0;
@@ -289,13 +309,13 @@
     function fim(){
       box.className = "boot";
       if (estado === "starting") estado = "running";
-      salvar(); pintaEstado(); manda("start"); ler();
+      salvar(); pintaEstado(); manda("start", tk); ler();
     }
     passo();
   }
   function pausar(){
     if (estado === "running") { estado = "paused"; salvar(); pintaEstado(); manda("pause"); return; }
-    if (estado === "paused") { estado = "running"; salvar(); pintaEstado(); manda("start"); }
+    if (estado === "paused") { estado = "running"; salvar(); pintaEstado(); manda("start", novoTok()); }
   }
   function parar(){
     estado = "idle"; parou = true; salvar(); pintaEstado();
