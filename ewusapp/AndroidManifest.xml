@@ -32,5 +32,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Fechar pela lista de recentes: encerra a sessao (saldo volta para 20). -->
+        <service
+            android:name=".Vigia"
+            android:exported="false" />
     </application>
 </manifest>

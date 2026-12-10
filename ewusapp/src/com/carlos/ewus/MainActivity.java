@@ -23,7 +23,46 @@ import java.net.URLEncoder;
 /** EWUS - Earn While You Sleep: painel do bot (pasta EWUS do projeto). */
 public class MainActivity extends Activity {
 
-    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=7";
+    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=8";
+    private static android.content.Context appCtx;
+
+    /* Fecharam o EWUS: encerra a sessao no MT5 (volta para 20,00) e deixa o
+       painel marcado para abrir limpo da proxima vez. */
+    public static void encerrou() {
+        android.util.Log.i("EWUSRESET", "encerrou() chamado, ctx=" + (appCtx != null));
+        if (appCtx == null) {
+            return;
+        }
+        try {
+            appCtx.getSharedPreferences("ewus", 0).edit().putInt("limp", 1).apply();
+        } catch (Exception ignored) {
+        }
+        try {
+            Thread t = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    HttpURLConnection c = null;
+                    try {
+                        android.util.Log.i("EWUSRESET", "mandando reset para a ponte");
+                        c = (HttpURLConnection) new URL("http://127.0.0.1:7510/cmd?acao=reset&x="
+                                + System.currentTimeMillis()).openConnection();
+                        c.setConnectTimeout(800);
+                        c.setReadTimeout(800);
+                        c.setRequestProperty("Cache-Control", "no-store");
+                        android.util.Log.i("EWUSRESET", "ponte respondeu " + c.getResponseCode());
+                    } catch (Exception ignored) {
+                    } finally {
+                        if (c != null) {
+                            c.disconnect();
+                        }
+                    }
+                }
+            }, "ewus-reset");
+            t.setDaemon(true);
+            t.start();
+        } catch (Exception ignored) {
+        }
+    }
     private WebView wv;
 
     /* Saldo e ordens que o app MT5 serve no proprio aparelho (127.0.0.1).
@@ -240,11 +279,27 @@ public class MainActivity extends Activity {
         root.addView(wv, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
 
-        if (state != null) {
+        /* Fechou o app na ultima vez: reabre sem nada guardado. */
+        appCtx = getApplicationContext();
+        boolean limpo = false;
+        try {
+            android.content.SharedPreferences pp2 = getSharedPreferences("ewus", 0);
+            limpo = pp2.getInt("limp", 0) == 1;
+            if (limpo) {
+                pp2.edit().putInt("limp", 0).apply();
+            }
+        } catch (Exception ignored) {
+        }
+        if (state != null && !limpo) {
             wv.restoreState(state);
         } else {
             /* ?t= novo a cada abertura: o WebView não reaproveita HTML velho em cache. */
-            wv.loadUrl(HOME + "&t=" + System.currentTimeMillis());
+            wv.loadUrl(HOME + (limpo ? "&fresh=1" : "") + "&t=" + System.currentTimeMillis());
+        }
+        /* Vigia o "fechar" pela lista de recentes. */
+        try {
+            startService(new Intent(this, Vigia.class));
+        } catch (Exception ignored) {
         }
 
         /* Um Stop interrompido (EWUS fechado no meio) recomeca ao abrir, mas so
@@ -315,6 +370,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        /* Fechar o app (nao minimizar) encerra a sessao e zera o saldo. */
+        if (isFinishing()) {
+            encerrou();
+        }
         if (wv != null) {
             wv.destroy();
             wv = null;

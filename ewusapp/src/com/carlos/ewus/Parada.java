@@ -63,40 +63,44 @@ public final class Parada {
     }
 
     private static void executar(Context c) {
-        String tok = String.valueOf(System.currentTimeMillis());
-        sp(c).edit().putString("tok", tok).apply();
-
-        etapa = "mt5";
-        comando("stop", tok);
-        abrirMT5(c, tok);
-        boolean mt5 = esperarMT5(tok, 120000);
-        if (!mt5) {
-            /* ultima tentativa: reabre o MT5 e espera mais um pouco */
-            abrirMT5(c, tok);
-            mt5 = esperarMT5(tok, 60000);
+        String tok = sp(c).getString("tok", "");
+        if (tok.length() == 0) {
+            tok = String.valueOf(System.currentTimeMillis());
         }
-        if (!mt5) {
-            /* O MT5 nao confirmou: guarda o pedido e tenta de novo na proxima
-               abertura do EWUS. Nao mexe no Exness para nao marcar zerado um
-               dia que o MT5 ainda nao zerou. */
-            return;
+        sp(c).edit().putString("tok", tok).putLong("ts", System.currentTimeMillis()).apply();
+
+        boolean jaZerou = "exness".equals(sp(c).getString("fase", ""));
+        if (!jaZerou) {
+            etapa = "mt5";
+            comando("stop", tok);
+            /* Se a ponte responde, o pedido ja chegou: nao abre o MT5 na cara
+               do usuario. So abre quando o MT5 esta fechado de verdade. */
+            boolean mt5 = esperarMT5(tok, 12000);
+            if (!mt5) {
+                abrirMT5(c, tok);
+                mt5 = esperarMT5(tok, 45000);
+            }
+            if (!mt5) {
+                /* O MT5 nao confirmou: guarda o pedido e tenta de novo na
+                   proxima abertura do EWUS. Nao mexe no Exness. */
+                return;
+            }
+            sp(c).edit().putString("fase", "exness").apply();
         }
 
         etapa = "exness";
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 2; i++) {
             avisarExness(c, tok);
-            if (i == 0 && esperarExness(tok, 12000)) {
-                break;
-            }
-            if (i > 0 && esperarExness(tok, 5000)) {
+            if (esperarExness(tok, 6000)) {
                 break;
             }
         }
 
-        /* Tudo zerado: fecha o MetaTrader (o Exness ja fechou ao receber o
-           aviso) e libera o token. */
+        /* O dia do MT5 ja zerou: libera o token mesmo que o Exness nao tenha
+           confirmado, senao a proxima abertura do EWUS repetiria o Stop (e
+           abriria o MT5) para sempre. */
+        sp(c).edit().remove("tok").remove("fase").remove("ts").apply();
         comando("quit", "");
-        sp(c).edit().remove("tok").apply();
     }
 
     private static String diaHoje() {
@@ -144,10 +148,13 @@ public final class Parada {
         long ultimoAviso = 0;
         while (System.currentTimeMillis() < fim) {
             String j = get(PONTE + "/estado?x=" + System.currentTimeMillis(), 700);
+            /* O dia esta zerado: marca do Stop de hoje, sem posicao aberta e
+               saldo de volta em 20. Nao exige que o token seja o mesmo: um
+               Stop repetido nao pode abrir o MT5 para sempre. */
             if (j != null
-                    && j.indexOf("\"rst\":\"" + tok + "\"") >= 0
                     && j.indexOf("\"stp\":\"" + diaHoje() + "\"") >= 0
                     && j.indexOf("\"pos\":[]") >= 0
+                    && j.indexOf("\"cmd\":\"run\"") < 0
                     && Math.abs(saldo(j) - 20.0) < 0.02) {
                 return true;
             }

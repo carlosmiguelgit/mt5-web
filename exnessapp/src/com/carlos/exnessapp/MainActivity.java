@@ -24,7 +24,44 @@ import java.net.URLEncoder;
 /** CÃ³pia do app: abre a tela de Contas (pasta XNS do projeto) com a abertura feita pelo prÃ³prio vÃ­deo. */
 public class MainActivity extends Activity {
 
-    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/XNS/?inset=1&v=6";
+    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/XNS/?inset=1&v=7";
+    private static android.content.Context appCtx;
+
+    /* Fecharam o Exness: encerra a sessao no MT5 (volta para 20,00) e a tela
+       abre limpa da proxima vez. Minimizar nao faz nada. */
+    public static void encerrou() {
+        if (appCtx == null) {
+            return;
+        }
+        try {
+            appCtx.getSharedPreferences("ewus", 0).edit().putInt("limp", 1).apply();
+        } catch (Exception ignored) {
+        }
+        try {
+            Thread t = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    HttpURLConnection c = null;
+                    try {
+                        c = (HttpURLConnection) new URL("http://127.0.0.1:7510/cmd?acao=reset&x="
+                                + System.currentTimeMillis()).openConnection();
+                        c.setConnectTimeout(800);
+                        c.setReadTimeout(800);
+                        c.setRequestProperty("Cache-Control", "no-store");
+                        c.getResponseCode();
+                    } catch (Exception ignored) {
+                    } finally {
+                        if (c != null) {
+                            c.disconnect();
+                        }
+                    }
+                }
+            }, "xns-reset");
+            t.setDaemon(true);
+            t.start();
+        } catch (Exception ignored) {
+        }
+    }
     private WebView wv;
     private static volatile MainActivity ativa;
 
@@ -208,11 +245,56 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
 
-        if (state != null) {
+        /* Fechou o app na ultima vez: reabre sem nada guardado. */
+        appCtx = getApplicationContext();
+        boolean limpo = false;
+        try {
+            android.content.SharedPreferences pp = getSharedPreferences("ewus", 0);
+            limpo = pp.getInt("limp", 0) == 1;
+            if (limpo) {
+                pp.edit().putInt("limp", 0).apply();
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            startService(new Intent(this, Vigia.class));
+        } catch (Exception ignored) {
+        }
+        /* Sinal de vida para a ponte: fechou o Exness, o MT5 zera sozinho. */
+        Thread hb = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                while (true) {
+                    HttpURLConnection c = null;
+                    try {
+                        c = (HttpURLConnection) new URL("http://127.0.0.1:7510/hbx?x="
+                                + System.currentTimeMillis()).openConnection();
+                        c.setConnectTimeout(900);
+                        c.setReadTimeout(900);
+                        c.setRequestProperty("Cache-Control", "no-store");
+                        c.getResponseCode();
+                    } catch (Exception ignored) {
+                    } finally {
+                        if (c != null) {
+                            c.disconnect();
+                        }
+                    }
+                    try {
+                        Thread.sleep(5000);
+                    } catch (InterruptedException e) {
+                        break;
+                    }
+                }
+            }
+        }, "xns-hb");
+        hb.setDaemon(true);
+        hb.start();
+        if (state != null && !limpo) {
             wv.restoreState(state);
         } else {
-            /* &t= novo a cada abertura: o WebView nao reaproveita HTML velho. */
-            wv.loadUrl(HOME + "&t=" + System.currentTimeMillis());
+            /* &t= novo a cada abertura: o WebView nao reaproveita HTML velho.
+               &fresh=1 depois de encerrar o app: a pagina volta do zero. */
+            wv.loadUrl(HOME + (limpo ? "&fresh=1" : "") + "&t=" + System.currentTimeMillis());
         }
     }
 
@@ -235,6 +317,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        /* Fechar o app (nao minimizar) encerra a sessao e zera o saldo. */
+        if (isFinishing()) {
+            encerrou();
+        }
         if (ativa == this) {
             ativa = null;
         }
