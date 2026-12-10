@@ -2826,6 +2826,21 @@ var DEPT=new Date(Date.now()-(10+Math.floor(Math.random()*6))*60000-(Math.floor(
    calendario consulta em Last week / Last month / Last 3 months.
    O bot roda desde ABERTURA (07/12/2026) sem parar: o historico e CONTINUO,
    todo dia fecha 1.000 de lucro (30 a 50 operacoes, sacadas no fim do dia). */
+/* Lote que a linha do historico mostra. Com a alavancagem ligada o lote sobe
+   0,01 a cada 20 de saldo e para em 0,50 (a meta de 1.000): 0,01 -> 0,25,
+   0,02 -> 0,50, ... 0,50 -> 12,50. A escolha e misturada (mais valores
+   pequenos, alguns grandes) e presa ao id/hora da operacao, entao nao muda a
+   cada abertura. */
+function volHist(id, t){
+  var x=((((id||0)*2654435761)>>>0) ^ Math.floor((t||0)/60000))>>>0;
+  x=(x*1664525+1013904223)>>>0;
+  var r=(x%10000)/10000, vol;
+  if(r<0.55) vol=0.01+((x>>>8)%5)*0.01;
+  else if(r<0.80) vol=0.06+((x>>>12)%10)*0.01;
+  else if(r<0.95) vol=0.16+((x>>>16)%15)*0.01;
+  else vol=0.31+((x>>>20)%20)*0.01;
+  return Math.round(vol*100)/100;
+}
 function semearHistorico(dias){
   var tem={}, i, h, t0, k, soma={}, limpo=[];
   /* O historico antigo tinha 0,25 por operacao e o dia nao fechava 1.000.
@@ -2848,6 +2863,17 @@ function semearHistorico(dias){
     limpo.push(h);
   }
   ACC.hist=limpo;
+  /* Alavancagem ligada: a linha mostra o take do lote dela (0,25 a 12,50), e
+     nao mais o +-0,25 fixo. Recalcula as linhas simuladas ja salvas. */
+  for(i=0;i<ACC.hist.length;i++){ h=ACC.hist[i];
+    if(!h.sd || h.fx) continue;
+    var _vm=volHist(h.id, h.tms||(h.time?new Date(h.time).getTime():0));
+    var _sm=((h.pv!=null?h.pv:h.pl)>=0)?1:-1;
+    h.vol=_vm;
+    h.ev=(h.ev!=null?h.ev:h.entry);
+    h.pv=Math.round(_sm*_vm*25*100)/100;
+    h.cv=Math.round((h.ev+(_sm>0?25:-25))*100)/100;
+  }
   /* Dia com operacoes reais (o app ja rodou nesse dia): guarda o total real
      para completar depois o que falta ate 1.000. */
   var realSoma={};
@@ -2905,12 +2931,14 @@ function semearHistorico(dias){
       var compra=rr()<0.5;
       var e=47000+(rr()-0.5)*14000;
       var pl=pls[i];
-      /* Todo fechamento do robo e take de 0,50 ou stop de -0,50: e isso que a
-         linha mostra (pv/ev/cv). O pl interno continua somando o dia. */
-      var _pv=(pl>=0?0.50:-0.50);
+      /* Take do lote da propria ordem: 0,01 -> 0,25 ... 0,50 -> 12,50. O lote
+         varia de uma ordem para outra (mais pequenos, alguns grandes) e o pl
+         interno continua somando o dia. */
+      var _vol=volHist(100000+novos.length, t.getTime());
+      var _pv=(pl>=0?1:-1)*Math.round(_vol*25*100)/100;
       var _cv=Math.round((e+(_pv>0?25:-25))*100)/100;
       var par=dtParts({time:t});
-      novos.push({id:100000+novos.length,sym:"BTCUSDz",dir:compra?1:-1,vol:0.02,entry:e,close:_cv,
+      novos.push({id:100000+novos.length,sym:"BTCUSDz",dir:compra?1:-1,vol:_vol,entry:e,close:_cv,
         pl:pl,pv:_pv,ev:e,cv:_cv,swap:0,comm:0,bal:0,
         tms:t.getTime(),dk:k,
         dt:par[0].replace(/-/g,".")+" "+par[1],dd:par[0],tt:par[1],time:t,sd:1});
