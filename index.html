@@ -1087,7 +1087,7 @@ function drawChart(){
       g.strokeStyle=cb; g.lineWidth=1; g.setLineDash([5,3]);
       g.beginPath(); g.moveTo(0,Math.round(py)+0.5); g.lineTo(pw,Math.round(py)+0.5); g.stroke();
       g.setLineDash([]);
-      var plv=posPL(pz);
+      var plv=(typeof dispPL==="function")?dispPL(pz):posPL(pz);
       var plvTxt=(plv<0?"":"+")+plv.toFixed(2)+" USD";
       g.font='bold 12px "Arial Narrow",Roboto,Arial,sans-serif'; g.textAlign="left"; g.textBaseline="alphabetic";
       var by=Math.round(py)-4, x0=4, xVal=72;   /* valor sempre numa coluna fixa, nunca por cima do BUY/SELL */
@@ -2007,8 +2007,24 @@ function openCal(){
   HPCAL={y:d.getFullYear(), m:d.getMonth(), a:(HPER.k==="custom"?HPER.a:0), b:(HPER.k==="custom"&&HPER.b?HPER.b-864e5:0)};
   renderTabs();
 }
+var HRENDK="";
+/* Rolagem do History: enquanto o dedo esta na lista, o bot nao recria a lista
+   (senao o gesto morre no meio e a barra volta para o topo). */
+var HTOUCH=0;
+function _hTouch(e){
+  var t=e.target;
+  while(t && t!==document.body){ if(t.id==="hbody"){ HTOUCH=Date.now(); return; } t=t.parentNode; }
+}
+document.addEventListener("touchstart",_hTouch,{passive:true});
+document.addEventListener("touchmove",_hTouch,{passive:true});
 function renderTabs(){
   var sc=document.getElementById("sc-history"); if(!sc) return;
+  /* Guarda a rolagem da lista: o bot atualiza o History sozinho e, sem isso,
+     cada atualizacao recriava a lista e voltava para o topo no meio da rolagem. */
+  var _hb0=document.getElementById("hbody");
+  var _hkey=HTAB+"|"+HPER.k+"|"+(HPER.a||0)+"|"+(HPER.b||0);
+  var _hst=(_hb0 && _hkey===HRENDK)?_hb0.scrollTop:0;
+  if(_hb0 && _hkey===HRENDK && Date.now()-HTOUCH<900) return;
   var lucro=0, i, hh=[], cortes=perCortes(), c0;
   /* Today = o dia de verdade: so as operacoes reais (a historia de exemplo dos
      dias passados nao infla o lucro de hoje). */
@@ -2160,6 +2176,10 @@ for(i=0;i<itens.length;i++){
   }
   sc.innerHTML=h;
   sc.querySelectorAll("[data-i]").forEach(function(el){ var n=el.getAttribute("data-i"); if(MI.indexOf(n)>=0) el.innerHTML='<span class="mi mi_'+n+'"></span>'; });
+  try{ var _hb1=document.getElementById("hbody");
+    if(_hb1 && _hst>0) _hb1.scrollTop=_hst;
+    HRENDK=_hkey;
+  }catch(e){}
   var hce=document.getElementById("h-cal"); if(hce) hce.onclick=function(){ HPOPEN=!HPOPEN; HPCAL=null; renderTabs(); };
   var hsc=document.getElementById("hpscrim"); if(hsc) hsc.onclick=function(){ HPOPEN=false; renderTabs(); };
   var hcb=document.querySelector(".hpcal"); if(hcb) hcb.onclick=function(e){ if(e.target===hcb){ HPCAL=null; renderTabs(); } };
