@@ -2084,7 +2084,7 @@ function renderTabs(){
   var _ckey=_hkey+"|"+ACC.hist.length+"|"+(soReal?1:0);
   var somaDia={}, saqSim=[], wdtotSim=0, temSd={};
   if(HC.k!==_ckey){
-  lucro=0; hh=[]; somaDia={};
+  lucro=0; hh=[]; somaDia={}; temSd={};
   for(i=0;i<ACC.hist.length;i++){
     var hx=ACC.hist[i];
     if(soReal && hx.sd) continue;
@@ -2216,12 +2216,14 @@ else {
     if(!dd3){ window.__d1=(window.__d1||0)+1; return ''; }
     return '<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">'+dd3.sym+' <b class="pdir" style="color:'+(dd3.dir>0?"var(--price)":"var(--red)")+'">'+(dd3.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd3.dir>0?"var(--price)":"var(--red)")+'">'+dd3.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(evDe(dd3),dpOf(dd3.sym))+' &#8594; '+fnum(cvDe(dd3),dpOf(dd3.sym))+'</div></div><div class="posr"><div class="possub">'+dtParts(dd3)[0]+' '+dtParts(dd3)[1]+'</div><div class="pospl" style="color:'+(pvDe(dd3)>=0?"var(--price)":"var(--red)")+'">'+fnum(pvDe(dd3),2)+'</div></div></div>';
   }
-  var _buf=[]; for(var k=0;k<_show;k++) _buf.push(HC.make?HC.make(k):_hrowPos(itens2[k]));
+  /* Monta com a lista DESTE periodo: usar a funcao guardada antes disto
+     pintava no topo as linhas do periodo anterior. */
+  var _buf=[]; for(var k=0;k<_show;k++) _buf.push(_hrowPos(itens2[k]));
   h+=_buf.join("");
   /* A funcao guarda a lista de agora: um indice velho de outra lista pode dar
      linha vazia e sumir com a rolagem. */
-  HC.make=function(k){ return _hrowPos(HC.items2[k]); };
   HC.items2=itens2;
+  HC.make=function(k){ return _hrowPos(HC.items2[k]); };
   HLZ={n:_pn, shown:_show, make:HC.make, pos:1};
   if(_show<_pn) h+='<div id="hsent" style="height:1px"></div>';
 }
