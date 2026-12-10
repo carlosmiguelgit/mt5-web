@@ -23,7 +23,7 @@
       <div class="bleft">
         <div class="bk">Account balance</div>
         <div class="bv" id="bal">0.00 USD</div>
-        <div class="ba"># 75101773 &middot; <span id="mt">MT5 offline</span></div>
+        <div class="ba"><button class="accbtn" id="accBtn" type="button"># <b id="accn">75101773</b><i></i></button></div>
       </div>
       <div class="brig">
         <div class="mini"><span>Activation key</span><b>Activated</b></div>
@@ -43,6 +43,14 @@
 
   <div class="list" id="list"></div>
 
+  <div class="accw" id="accw">
+    <div class="accc">
+      <div class="acch">Choose account</div>
+      <div class="accl" id="accl"></div>
+      <button class="accb" id="accb" type="button">Cancel</button>
+    </div>
+  </div>
+
   <footer class="foot">
     <button id="bStart" class="bt go">Start</button>
     <button id="bPause" class="bt pa" disabled>Pause</button>
@@ -57,7 +65,7 @@
     <ul class="blist" id="bootL"></ul>
   </div>
 </div>
-<script src="ewus.js?v=14"></script>
+<script src="ewus.js?v=15"></script>
 <script>
   /* Zoom global (mesma tecnica do MetaTrader/Exness): em janela curta - tablet
      girado ou dois apps lado a lado - a interface inteira encolhe para caber.

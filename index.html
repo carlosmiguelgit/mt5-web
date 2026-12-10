@@ -3128,6 +3128,11 @@ function botPublicar(){
     flut=Math.round(flut*100)/100;
     /* conta, saldo, flutuante, lucro desde o inicio do bot (o Exness mostra
        esse ultimo no Net Profit / Loss do Performance). */
+    /* Conta escolhida no painel do EWUS: a ponte e a fonte. O numero vale para
+       o MT5, para o painel e para o Exness. */
+    try{ if(window.MT5Native && MT5Native.conta){ var _cn=String(MT5Native.conta()||"");
+      if(/^\d{4,12}$/.test(_cn)) ACC.no=_cn; } }catch(e){}
+    pintaConta();
     MT5Native.saldo(String(ACC.no||"75101773"),
                     String(ACC.bal.toFixed(2)),
                     String(flut.toFixed(2)),
@@ -3154,7 +3159,20 @@ function botPublicar(){
     }
   }catch(e){}
 }
-var _ordFp="";
+var _ordFp="", _contaPinta="";
+/* Pinta a conta (menu hamburguer e cartao da conta) com o numero escolhido. */
+function pintaConta(){
+  var n=String(ACC.no||"75101773"); if(n===_contaPinta) return; _contaPinta=n;
+  try{
+    var a=document.querySelector(".dlogin"); if(a) a.textContent=n+" - Exness-MT5Real12";
+    var ms=document.querySelectorAll(".acmeta");
+    for(var i=0;i<ms.length;i++){ var t=ms[i].textContent||"";
+      if(t.indexOf("Exness-MT5Real12")>=0 && ms[i].childNodes.length && ms[i].childNodes[0].nodeType===3){
+        ms[i].childNodes[0].nodeValue=n+" \u2014 Exness-MT5Real12 ";
+      }
+    }
+  }catch(e){}
+}
 setInterval(function(){ try{ botPublicar(); }catch(e){} },1000);
 try{ botPublicar(); }catch(e){}
 

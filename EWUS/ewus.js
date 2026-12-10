@@ -8,6 +8,51 @@
   var cmdMt5 = "";                   /* ultimo comando visto na ponte do MT5 */
   var aba = "live";
   var bal = 20, flut = 0, pos = [], hist = [], vivo = false, ultimoOk = 0, stp = "", prg = null;
+  var accAtual = "75101773";         /* conta mostrada no painel e mandada ao MT5 */
+
+  /* ---- contas ----
+     Dez numeros aleatorios comecando em 75, como se fossem dez contas. A lista
+     fica guardada no aparelho; a escolhida vale para o MT5, o Exness e o EWUS. */
+  function contas(){
+    var l = null;
+    try { l = JSON.parse(localStorage.getItem("ewus_contas") || "null"); } catch(e){}
+    if (!l || !l.length) {
+      l = ["75101773"];
+      while (l.length < 10) {
+        var n = "75" + String(Math.floor(Math.random() * 900000) + 100000);
+        if (l.indexOf(n) < 0) l.push(n);
+      }
+      try { localStorage.setItem("ewus_contas", JSON.stringify(l)); } catch(e){}
+    }
+    return l;
+  }
+  function pintaConta(){
+    var a = el("accn"); if (a) a.textContent = accAtual;
+  }
+  function abreContas(){
+    var l = contas(), box = el("accl"), i, b;
+    if (l.indexOf(accAtual) < 0) l.unshift(accAtual);
+    box.innerHTML = "";
+    for (i = 0; i < l.length; i++) {
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "accr" + (l[i] === accAtual ? " on" : "");
+      b.innerHTML = "<span>" + l[i] + "</span>" + (l[i] === accAtual ? "<small>CURRENT</small>" : "");
+      b.setAttribute("data-n", l[i]);
+      b.onclick = function(){ escolheConta(this.getAttribute("data-n")); };
+      box.appendChild(b);
+    }
+    el("accw").className = "accw on";
+  }
+  function fechaContas(){ el("accw").className = "accw"; }
+  function escolheConta(n){
+    n = String(n || "");
+    if (!/^\d{4,12}$/.test(n)) return;
+    accAtual = n; pintaConta(); fechaContas();
+    try { localStorage.setItem("ewus_conta", n); } catch(e){}
+    try { if (window.EWUS && window.EWUS.conta) { window.EWUS.conta(n); return; } } catch(e){}
+    try { fetch("http://127.0.0.1:7510/conta?n=" + n + "&x=" + Date.now(), { cache: "no-store" }); } catch(e){}
+  }
 
   /* Toda abertura do painel comeca Idle: o bot so anda quando o Start e
      apertado aqui. Fechar e abrir o MT5 nao liga nada. */
@@ -89,7 +134,7 @@
       f.textContent = sinal(flut); f.className = flut >= 0 ? "up" : "dn";
       q.textContent = usd(bal + flut); q.className = "";
     }
-    el("mt").textContent = vivo ? "MT5 live" : "MT5 offline";
+    pintaConta();
   }
 
   /* ---- listas ---- */
@@ -142,6 +187,9 @@
     stp = (typeof o.stp === "string") ? o.stp : ""; prg = o.prg || null;
     /* O MT5 pausa sozinho quando o dia bate a meta de 1.000: adota a pausa
        aqui tambem, senao o start periodico reabria o bot no mesmo instante. */
+    /* Conta escolhida no painel: o MT5 publica a mesma, entao o numero mostrado
+       aqui acompanha (inclusive quando ela muda pelo MT5). */
+    if (o.conta) { accAtual = String(o.conta); }
     cmdMt5 = (typeof o.cmd === "string") ? o.cmd : "";
     if (cmdMt5 === "pause" && estado === "running") { estado = "paused"; salvar(); pintaEstado(); }
     /* Stop pendente que ja foi aplicado no MT5 (saldo zerado, sem ordens):
@@ -237,6 +285,12 @@
     } catch(e){}
     manda("stop");
   }
+
+  try { var _c0 = localStorage.getItem("ewus_conta"); if (_c0) accAtual = _c0; } catch(e){}
+  contas(); pintaConta();
+  el("accBtn").onclick = abreContas;
+  el("accb").onclick = fechaContas;
+  el("accw").onclick = function(e){ if (e.target === this) fechaContas(); };
 
   el("bStart").onclick = iniciar;
   el("bPause").onclick = pausar;
