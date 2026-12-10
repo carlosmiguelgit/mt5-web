@@ -239,10 +239,12 @@
               function(){ buscando = false; nativo(); });
     } catch(e){ buscando = false; nativo(); }
   }
+  /* A conta pendente e aplicada mesmo com o EWUS em segundo plano: escolher a
+     conta e abrir o MT5 em seguida nao pode deixar os dois em contas diferentes. */
+  setInterval(function(){ aplicaConta(); }, 500);
   setInterval(function(){
     if (document.hidden) return;
     if (vivo && Date.now() - ultimoOk > 6000) { vivo = false; pintaSaldo(); }
-    aplicaConta();
     ler();
   }, 250);
 
