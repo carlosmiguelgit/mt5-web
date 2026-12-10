@@ -1938,17 +1938,12 @@ function cvDe(d){ return (d && d.cv!=null) ? d.cv : (d ? d.close : null); }
 /* Tamanho da lista por periodo (300 semana, 500 mes, 1.000 em 3 meses,
    1.500 em 1 ano). O resumo continua somando o periodo inteiro. */
 function histLim(k){
-  if(k==="hoje") return 200;
-  if(k==="1w") return 300;
-  if(k==="1m") return 500;
-  if(k==="3m") return 1000;
-  if(k==="1y") return 1000;
-  var r=rangeOf("custom"), d=(r[0]&&r[1])?((r[1]-r[0])/864e5):0;
-  if(!d) return 1000;
-  if(d<=7) return 300;
-  if(d<=31) return 500;
-  if(d<=92) return 1000;
-  return 1000;
+  /* A lista carrega aos poucos na rolagem, entao o teto pode ser alto: uma
+     semana tem ~250 entradas, um mes ~1.500, 3 meses ~4.500 e 1 ano ~18.000. */
+  var r=rangeOf(k);
+  var d=(r[0]&&r[1])?Math.max(1,(r[1]-r[0])/864e5):365;
+  if(k==="hoje") return 600;
+  return Math.min(45000, Math.max(300, Math.round(d*95)));
 }
 function noPer(t){
   var r=perRange(); if(!r[0]) return true;
@@ -2013,15 +2008,32 @@ var HRENDK="";
 /* Rolagem em blocos: o History de 1 ano tem milhares de linhas. Montar tudo de
    uma vez trava o app; entao so as primeiras 40 entram na tela e o resto e
    acrescentado conforme a barra desce. */
-var HDEF=40, HSHOW=0, HLZKEY="", HLZ=null;
+var HDEF=60, HSHOW=0, HLZKEY="", HLZ=null;
+/* Cache da lista montada: 1 ano tem 18 mil linhas e nao pode ser refeito a cada
+   atualizacao do bot (senao a rolagem trava). */
+var HC={k:"",hh:null,lucro:0,somaDia:null,dk:"",deal:null,pk:"",pos:null};
 function hMore(){
   var hb=document.getElementById("hbody"), s=document.getElementById("hsent");
+  if(!s && hb) s=document.getElementById("hsent"); /* lista recriada durante a rolagem */
   if(!hb||!s||!HLZ) return;
   if(HLZ.shown>=HLZ.n){ s.parentNode.removeChild(s); return; }
-  var q=Math.min(HLZ.shown+80,HLZ.n), buf=[];
-  for(var i=HLZ.shown;i<q;i++) buf.push(HLZ.make(i));
-  s.insertAdjacentHTML("beforebegin", buf.join(""));
-  HLZ.shown=q; HSHOW=q;
+  var q=Math.min(HLZ.shown+150,HLZ.n), buf=[];
+  /* Linha vazia (indice velho) nao pode entrar no DOM: uns 20 seguidas fazem o
+     Android descartar tudo que veio junto no bloco. */
+  var _seq=0;
+  for(var i=HLZ.shown;i<q;i++){
+    var _row="";
+    try{ _row=HLZ.make(i)||""; }catch(e){ break; }
+    if(!_row){ if(++_seq>2) break; continue; }
+    _seq=0; buf.push(_row);
+  }
+  window.__hm = (window.__hm||0)+1;
+  if(!buf.length){ try{ s.parentNode.removeChild(s); }catch(e2){} return; }
+  /* Insere um por um: bloco grande de uma vez faz o Android descartar tudo. */
+  var _tm=document.createElement("div"), _i2;
+  _tm.innerHTML=buf.join("");
+  while(_tm.firstChild){ s.parentNode.insertBefore(_tm.firstChild, s); }
+  HLZ.shown=Math.min(q,HLZ.shown+150); HSHOW=HLZ.shown;
 }
 document.addEventListener("scroll", function(e){
   var t=e.target;
@@ -2054,6 +2066,10 @@ function renderTabs(){
      continua somando o periodo inteiro; o limite e para a tela de Positions nao
      carregar milhares de linhas e travar o app no Last week/month/3 months. */
   var LIMH=histLim(HPER.k), pr=perRange(), pr0=pr[0], pr1=pr[1], stpDia=(STP?diaK(new Date()):"");
+  var _ckey=_hkey+"|"+ACC.hist.length+"|"+(soReal?1:0);
+  var somaDia={}, saqSim=[], wdtotSim=0, temSd={};
+  if(HC.k!==_ckey){
+  lucro=0; hh=[]; somaDia={};
   for(i=0;i<ACC.hist.length;i++){
     var hx=ACC.hist[i];
     if(soReal && hx.sd) continue;
@@ -2067,8 +2083,41 @@ function renderTabs(){
       if(!dk){ var tdz=(hx.time instanceof Date)?hx.time:new Date(hx.time); dk=diaK(tdz); hx.dk=dk; }
       if(dk===stpDia && !hRec(hx.id)) continue;
     }
-    lucro+=Number(hx.pl)||0;
+    var _plv=Number(hx.pl)||0;
+    if(hx.sd) temSd[hx.dk?hx.dk:dk]=1;
+    lucro+=_plv;
+    if(!hx.dk){ var _dz2=(hx.time instanceof Date)?hx.time:new Date(hx.time); hx.dk=diaK(_dz2); }
+    somaDia[hx.dk]=(somaDia[hx.dk]||0)+_plv;
     if(hh.length<LIMH) hh.push(i);
+  }
+  /* Um saque por dia: o dia fecha +1.000 e saca 1.000 (o saque cai no fim do
+     dia, depois das entradas). Today fica de fora: hoje so o saque real. */
+  if(HPER.k!=="hoje"){
+    var _hojeD=diaK(new Date());
+    for(var _dk in somaDia){
+      if(_dk===_hojeD) continue;
+      var _amt=(temSd[_dk]||HPER.k==="hoje")?1000:Math.round(somaDia[_dk]*100)/100;
+      if(!(_amt>0)) continue;
+      var _p=_dk.split("-"), _lt=new Date(Number(_p[0]),Number(_p[1]),Number(_p[2]),23,55,0).getTime();
+      saqSim.push({t:_lt, w:{amt:_amt, t:_lt,
+        id:"W-ALLINT-USD-INT--C"+("00000000"+(Math.abs(_lt)/1000|0).toString(16)).slice(-8)}});
+      wdtotSim=Math.round((wdtotSim+_amt)*100)/100;
+    }
+  }
+  HC.k=_ckey; HC.hh=hh; HC.lucro=lucro; HC.somaDia=somaDia; HC.temSd=temSd; HC.temSd=temSd;
+  } else { hh=HC.hh; lucro=HC.lucro; somaDia=HC.somaDia;
+    if(HPER.k!=="hoje"){
+      var _hojeD2=diaK(new Date());
+      for(var _dk2 in somaDia){
+        if(_dk2===_hojeD2) continue;
+        var _amt2=(temSd[_dk2])?1000:Math.round(somaDia[_dk2]*100)/100;
+        if(!(_amt2>0)) continue;
+        var _p2=_dk2.split("-"), _lt2=new Date(Number(_p2[0]),Number(_p2[1]),Number(_p2[2]),23,55,0).getTime();
+        saqSim.push({t:_lt2, w:{amt:_amt2, t:_lt2,
+          id:"W-ALLINT-USD-INT--C"+("00000000"+(Math.abs(_lt2)/1000|0).toString(16)).slice(-8)}});
+        wdtotSim=Math.round((wdtotSim+_amt2)*100)/100;
+      }
+    }
   }
   var wdp=wdPeriodo(), wdtot=wdSum(wdp), wwl=wdp;
   /* Stop = reset do dia: hoje fica zerado e a parte do dia nos outros
@@ -2078,6 +2127,8 @@ function renderTabs(){
     depr+=c0.ok?wdParte(c0.a,c0.b):0; wdp=wdSem(c0.a,c0.b); wdtot=wdSum(wdp); wwl=wdp;
   }
   wdtot+=depr;
+  /* Periodo fechado: o total sacado e o dos saques que aparecem na lista. */
+  if(HPER.k!=="hoje" && !cortes.length && wdtotSim>0) wdtot=wdtotSim;
   /* Comissao simulada = a taxa de cada entrada, vezes quantas entradas foram
      precisas. Uma entrada: 0,02 lote de BTCUSD que fecha com take de 0,50.
      Para 1.000: 2.000 entradas (100 % de lucro sobre o notional de cada uma).
@@ -2117,8 +2168,12 @@ function renderTabs(){
      topo e a primeira no fim; "Today" idem. */
 if(HTAB==="pos"){
 var LIM2=histLim(HPER.k), itens2=[], ww2;
+if(HC.pk===_ckey){ itens2=HC.pos; }
+else {
 if(hh.length){ for(var pj=0;pj<hh.length;pj++){ var dd2=ACC.hist[hh[pj]], i2=hh[pj]; var th2=dd2.tms; if(th2===undefined){ th2=(dd2.time instanceof Date)?dd2.time.getTime():new Date(dd2.time).getTime(); dd2.tms=th2; } itens2.push({t:th2,h:i2}); } }
 itens2.sort(function(a,b){ return b.t-a.t; });
+HC.pk=_ckey; HC.pos=itens2;
+}
 /* Balance (saque) misturado na lista. No Today so entra o saque feito de
    verdade no app da Exness (wwl, ja recortado pelo periodo/Stop); sem sacar,
    Today mostra apenas as entradas. Nos outros periodos continua o saque
@@ -2129,15 +2184,9 @@ if(HPER.k==="hoje"){
   for(var kw=0;kw<wwl.length;kw++) withW.push({t:wwl[kw].t,w:wwl[kw]});
   withW.sort(function(a,b){ return b.t-a.t; });
 }else{
-  var _rng2=perRange(), _a2=_rng2[0], _b2=_rng2[1], _step2=(_b2-_a2)/60;
-  for(var ki=0;ki<itens2.length;ki++){
-    withW.push(itens2[ki]);
-    if((ki+1)%75===0){
-      var _t=Math.round(_a2+_step2*((_wi+1)%60));
-      withW.push({t:_t,w:{amt:1000,t:_t,id:"W-ALLINT-USD-INT--C"+Math.random().toString(16).slice(2,18)}});
-      _wi++;
-    }
-  }
+  /* Um saque por dia, ca no fim do dia: 7 dias = 7 saques, 30 = 30... */
+  for(var ki=0;ki<itens2.length;ki++) withW.push(itens2[ki]);
+  for(var ks=0;ks<saqSim.length;ks++) withW.push(saqSim[ks]);
 }
 itens2=withW;
 if(!itens2.length){ h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No positions</p></div>'; }
@@ -2149,11 +2198,16 @@ else {
       return '<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Balance</div><div class="possub">'+(ww3.id||"")+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(ww3.t))[0]+' '+dtParts(new Date(ww3.t))[1]+':'+(new Date(ww3.t).getSeconds()<10?'0':'')+new Date(ww3.t).getSeconds()+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww3.amt,2)+'</div></div></div>';
     }
     var di3=it2.h, dd3=ACC.hist[di3];
+    if(!dd3){ window.__d1=(window.__d1||0)+1; return ''; }
     return '<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">'+dd3.sym+' <b class="pdir" style="color:'+(dd3.dir>0?"var(--price)":"var(--red)")+'">'+(dd3.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd3.dir>0?"var(--price)":"var(--red)")+'">'+dd3.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(evDe(dd3),dpOf(dd3.sym))+' &#8594; '+fnum(cvDe(dd3),dpOf(dd3.sym))+'</div></div><div class="posr"><div class="possub">'+dtParts(dd3)[0]+' '+dtParts(dd3)[1]+'</div><div class="pospl" style="color:'+(pvDe(dd3)>=0?"var(--price)":"var(--red)")+'">'+fnum(pvDe(dd3),2)+'</div></div></div>';
   }
-  var _buf=[]; for(var k=0;k<_show;k++) _buf.push(_hrowPos(itens2[k]));
+  var _buf=[]; for(var k=0;k<_show;k++) _buf.push(HC.make?HC.make(k):_hrowPos(itens2[k]));
   h+=_buf.join("");
-  HLZ={n:_pn, shown:_show, make:_hrowPos};
+  /* A funcao guarda a lista de agora: um indice velho de outra lista pode dar
+     linha vazia e sumir com a rolagem. */
+  HC.make=function(k){ return _hrowPos(HC.items2[k]); };
+  HC.items2=itens2;
+  HLZ={n:_pn, shown:_show, make:HC.make, pos:1};
   if(_show<_pn) h+='<div id="hsent" style="height:1px"></div>';
 }
    } else if(HTAB==="ord"){
@@ -2164,13 +2218,23 @@ else {
        isso nao aparece em Positions) e nao fica tudo no fim da lista. O resumo
        acima separa o total sacado do lucro das operacoes. */
 var LIM=histLim(HPER.k), itens=[], i;
+if(HC.dk===_ckey){ itens=HC.deal; }
+else {
 for(i=0;i<hh.length && i<LIM;i++){ var di=hh[i], dh2=ACC.hist[di], th=dh2.tms;
   if(th===undefined){ th=(dh2.time instanceof Date)?dh2.time.getTime():new Date(dh2.time).getTime(); dh2.tms=th; }
   itens.push({t:th,h:di}); }
+for(i=0;i<saqSim.length;i++) itens.push(saqSim[i]);
 itens.sort(function(a,b){ return b.t-a.t; });
+HC.dk=_ckey; HC.deal=itens;
+}
 if(!itens.length) h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No deals</p></div>';
 function _hrowDeal(idx){
-  var it=itens[idx], di=it.h, dd=ACC.hist[di];
+  var it=itens[idx];
+  if(it.w){ var wq=it.w;
+    return '<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Balance</div><div class="possub">'+(wq.id||"")+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(wq.t))[0]+' '+dtParts(new Date(wq.t))[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(wq.amt,2)+'</div></div></div>';
+  }
+  var di=it.h, dd=ACC.hist[di];
+  if(!dd) return '';
   return '<div class="hrow" data-his="'+di+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(evDe(dd),dpOf(dd.sym))+' &#8594; '+(cvDe(dd)!=null?fnum(cvDe(dd),dpOf(dd.sym)):"&#8211;")+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(pvDe(dd)>=0?"var(--price)":"var(--red)")+'">'+fnum(pvDe(dd),2)+'</div></div></div>';
 }
 if(itens.length){
@@ -2185,7 +2249,7 @@ if(itens.length){
   h+='</div>';
   /* menu do calendario */
   if(HPOPEN){
-    var itens=[["hoje","Today"],["1w","Last week"],["1m","Last month"],["3m","Last 3 months"],["custom","Custom period"]];
+    var itens=[["hoje","Today"],["1w","Last week"],["1m","Last month"],["3m","Last 3 months"],["1y","Last year"],["custom","Custom period"]];
     h+='<div class="hpscrim" id="hpscrim"></div><div class="hpmenu">';
     for(i=0;i<itens.length;i++){
       var kk=itens[i][0], lb=perLabel(kk), on=(HPER.k===kk);
@@ -2218,6 +2282,15 @@ if(itens.length){
       '</div></div>';
   }
   sc.innerHTML=h;
+  /* Depois de cada montagem o sentinela tem que ser o ULTIMO item da lista:
+     so assim o pedaco seguinte entra antes dele e a rolagem continua. */
+  try{
+    var _hb3=document.getElementById("hbody"), _st3=document.getElementById("hsent");
+    if(_hb3 && _st3 && HLZ && HLZ.pos){
+      var _lk=_hb3.querySelectorAll(".hrow");
+      if(_lk.length && _lk[_lk.length-1]!==_st3.previousElementSibling) _hb3.appendChild(_st3);
+    }
+  }catch(e){}
   sc.querySelectorAll("[data-i]").forEach(function(el){ var n=el.getAttribute("data-i"); if(MI.indexOf(n)>=0) el.innerHTML='<span class="mi mi_'+n+'"></span>'; });
   try{ var _hb1=document.getElementById("hbody");
     if(_hb1 && _hst>0) _hb1.scrollTop=_hst;
@@ -2944,6 +3017,10 @@ function volHist(id, t){
   else vol=0.31+((x>>>20)%20)*0.01;
   return Math.round(vol*100)/100;
 }
+/* Operacoes por dia: 45 a 75 (um mes ~1.800, 3 meses ~5.400, 1 ano ~22.000).
+   Cada dia fecha 1.000 e saca 1.000 no fim do dia. */
+function histN(sx){ return 45+(sx%31); }
+function histNdia(d){ return histN(((d.getFullYear()*10000+d.getMonth()*100+d.getDate())>>>0)); }
 function semearHistorico(dias){
   var tem={}, i, h, t0, k, soma={}, limpo=[];
   /* O historico antigo tinha 0,25 por operacao e o dia nao fechava 1.000.
@@ -2987,7 +3064,16 @@ function semearHistorico(dias){
     if(!h.sd) realSoma[k]=(realSoma[k]||0)+(Number(h.pl)||0);
   }
   var hoje0=new Date(), base=new Date(hoje0.getFullYear(),hoje0.getMonth(),hoje0.getDate()), novos=[];
-  var fimRef=base.getTime()-Math.min(dias, diasProjeto())*864e5;
+  /* Cada dia e fixo (mesma semente), entao o dia gerado fica guardado no
+     aparelho e as gravacoes seguintes so descartam o dia que saiu da janela e
+     geram o que entrou: o app nao refaz 22 mil linhas a cada abertura. */
+  var HFIM=base.getTime()-Math.min(dias, diasProjeto())*864e5;
+  var cacheSd=[];
+  try{ var _hj=localStorage.getItem("mt5hist_j"); if(_hj) cacheSd=JSON.parse(_hj)||[]; }catch(e){ cacheSd=[]; }
+  if(!(cacheSd instanceof Array)) cacheSd=[];
+  var _porDia={}, _i0;
+  for(_i0=0;_i0<cacheSd.length;_i0++){ var _q=cacheSd[_i0]; if(_q && _q.dk) _porDia[_q.dk]=_q; }
+  var fimRef=HFIM;
   for(var d=1; base.getTime()-d*864e5>=fimRef; d++){
     var dia=new Date(base.getTime()-d*864e5);
     var k=dia.getFullYear()+"-"+dia.getMonth()+"-"+dia.getDate();
@@ -3009,7 +3095,7 @@ function semearHistorico(dias){
     /* mesma semente por dia: o dia passado e sempre o mesmo em toda abertura */
     var sx=(dia.getFullYear()*10000+dia.getMonth()*100+dia.getDate())>>>0;
     var rr=function(){ sx=(sx*1664525+1013904223)>>>0; return sx/4294967296; };
-    var n=30+Math.floor(rr()*21);
+    var n=histN(sx);
     /* Cada dia fecha 1.000 de lucro: as operacoes do dia somam exatamente
        isso. A 0,01 lote, cada 1 USD de lucro e 100 pontos de deslocamento. */
     var pesos=[], somaP=0;
@@ -3028,9 +3114,18 @@ function semearHistorico(dias){
       _v=Math.round(_v*100)/100;
       pls.push(_v); resta=Math.round((resta-_v)*100)/100;
     }
+    var _cy=novos.length;
+    /* Dia ja guardado e com o numero de antes: reaproveita. */
+    var _old=_porDia[k];
+    var _rviva=[]; rr(); rr();
+    for(i=0;i<n;i++){ _rviva.push(rr()); rr(); rr(); }
+    if(_old && _old.hs && _old.hs.length===n){
+      /* usa o dia guardado */
+    } else {
+    _old=null;
     for(i=0;i<n;i++){
       /* jornada do dia: 01:00 as 23:59 (o bot nao dorme) */
-      var t=new Date(dia.getTime()+(60+Math.floor(rr()*1380))*60000);
+      var t=new Date(dia.getTime()+(60+Math.floor(_rviva[i]*1380))*60000);
       var compra=rr()<0.5;
       var e=47000+(rr()-0.5)*14000;
       var pl=pls[i];
@@ -3046,7 +3141,17 @@ function semearHistorico(dias){
         tms:t.getTime(),dk:k,
         dt:par[0].replace(/-/g,".")+" "+par[1],dd:par[0],tt:par[1],time:t,sd:1});
     }
+    _old={dk:k,ks:k,hs:novos.slice(_cy)};
+    }
+    for(i=0;i<_old.hs.length;i++) novos.push(_old.hs[i]);
   }
+  /* Guarda so os dias que ainda estao na janela. */
+  try{
+    var _guarda=[], _mapa={};
+    for(var _h2=0;_h2<ACC.hist.length;_h2++){ var _e=ACC.hist[_h2]; if(!_e.sd) continue; if(!_e.dk){ var _tz=new Date(_e.time||Date.now()); _e.dk=_tz.getFullYear()+"-"+_tz.getMonth()+"-"+_tz.getDate(); } (_mapa[_e.dk]=_mapa[_e.dk]||[]).push(_e); }
+    for(var _k9 in _mapa){ var _arr=_mapa[_k9]; if(_arr.length>=20) _guarda.push({dk:_k9,hs:_arr}); }
+    localStorage.setItem("mt5hist_j", JSON.stringify(_guarda));
+  }catch(e){}
   if(novos.length){
     ACC.hist=ACC.hist.concat(novos).sort(function(a,b){
       var x=a.time?new Date(a.time).getTime():0, y=b.time?new Date(b.time).getTime():0;
