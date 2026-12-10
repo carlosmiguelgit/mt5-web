@@ -2969,19 +2969,6 @@ try{ var _raw=localStorage.getItem(LSKEY);
 ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=20;
 // Se ainda não houver histórico seeded (versão antiga que zera), roda o seed agora
 if(ACC.hist.length===0||!ACC.hist.some(h=>h.sd)){ semearHistorico(400); }
-/* Historico ja salvo no aparelho: completa o que a linha mostra, sem refazer
-   os dias nem mexer no pl que soma o periodo. O valor por operacao passou de
-   0,25 para 0,50 (lote 0,02): as linhas antigas sao reajustadas junto. */
-for(var _mi=0;_mi<ACC.hist.length;_mi++){
-  var _mh=ACC.hist[_mi];
-  if(!_mh.sd) continue;
-  var _mp;
-  if(_mh.pv==null){ _mp=(Number(_mh.pl)>=0?0.50:-0.50); }
-  else if(Math.abs(Math.abs(Number(_mh.pv))-0.25)<0.001){ _mp=(Number(_mh.pv)>0?0.50:-0.50); }
-  else { continue; }
-  _mh.pv=_mp; _mh.ev=_mh.entry; _mh.cv=Math.round((Number(_mh.entry)+(_mp>0?25:-25))*100)/100;
-  if(_mh.vol) _mh.vol=0.02;
-}
 /* Reabriu o app: o dia segue de onde estava. O saldo iguala o que o EWUS e a
    XNS estao mostrando (a ponte guarda o ultimo valor publicado); se o MT5 nao
    tem esse valor, cai no de abertura (20,00) mais o que ja fechou hoje. A
@@ -3009,6 +2996,20 @@ if(_reset){
 /* Stop ainda pendente no aparelho: o EWUS pode estar esperando a
    confirmacao. Volta a publicar junto do estado. */
 try{ if(window.MT5Native && MT5Native.rst) RST=String(MT5Native.rst()||""); }catch(e){}
+/* Limpeza unica desta versao: o dia que encheu sozinho (robo operando sem
+   Start do app central) sai do History e o saldo volta ao de abertura. */
+try{
+  if(!localStorage.getItem("mt5limpa75")){
+    var _hoje=diaK(new Date()), _sujo=false;
+    for(var _li=0;_li<ACC.hist.length;_li++){ var _lh=ACC.hist[_li];
+      if(_lh.sd) continue;
+      if(_lh.time && diaK(new Date(_lh.time))===_hoje){ _sujo=true; break; }
+    }
+    if(_sujo && typeof botResetDia==="function"){ botResetDia(); }
+    if(_sujo){ try{ if(window.MT5Native && MT5Native.pausar) MT5Native.pausar(); }catch(e){} }
+    localStorage.setItem("mt5limpa75","1");
+  }
+}catch(e){}
 try{ localStorage.removeItem(LSKEY); }catch(e){}
 saveAcc(); renderTrade(); renderTabs(); updPill(); updRows();
 setTimeout(function(){ try{ botTick(); }catch(e){} },600);
