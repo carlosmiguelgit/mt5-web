@@ -62,7 +62,10 @@
   function sincroniza(){
     /* Idle nao liga o MetaTrader. So insiste no Stop se ele foi apertado e o
        MT5 ainda nao confirmou (MT5 fechado na hora do Stop). */
-    if (estado === "idle" || estado === "starting") { if (parou) manda("stop"); return; }
+    /* Parado/abrindo nao reenvia Stop: um Stop antigo guardado no aparelho
+       apagava o dia novo ao abrir o painel. Quem garante o Stop e o fluxo
+       nativo (Parada), que so roda quando o Stop e apertado. */
+    if (estado === "idle" || estado === "starting") { return; }
     /* Meta batida no MT5: nao reenvia start por cima da pausa. */
     if (estado === "running" && cmdMt5 === "pause") { estado = "paused"; salvar(); pintaEstado(); return; }
     manda(estado === "running" ? "start" : "pause");
@@ -71,7 +74,7 @@
   /* Abriu o painel: o bot fica PARADO ate o Start daqui (pausa, sem zerar
      nada). O Start e o unico jeito de o MetaTrader comecar a operar; se um
      Stop ficou pendente, o que se repete e o Stop. */
-  setTimeout(function(){ if (estado === "idle") manda(parou ? "stop" : "pause"); }, 1500);
+  setTimeout(function(){ if (estado === "idle") manda("pause"); }, 1500);
 
   /* ---- saldo ---- */
   function pintaSaldo(){
