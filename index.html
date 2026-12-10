@@ -2120,7 +2120,7 @@ function renderTabs(){
     }
   }
   HC.k=_ckey; HC.hh=hh; HC.lucro=lucro; HC.somaDia=somaDia; HC.temSd=temSd; HC.temSd=temSd;
-  } else { hh=HC.hh; lucro=HC.lucro; somaDia=HC.somaDia;
+  } else { hh=HC.hh; lucro=HC.lucro; somaDia=HC.somaDia; temSd=HC.temSd||{};
     if(HPER.k!=="hoje"){
       var _hojeD2=diaK(new Date());
       for(var _dk2 in somaDia){
@@ -3133,7 +3133,7 @@ function semearHistorico(dias){
       _v=Math.round(_v*100)/100;
       pls.push(_v); resta=Math.round((resta-_v)*100)/100;
     }
-    var _cy=novos.length;
+    var _cy=novos.length, _hs=[];
     /* Dia ja guardado e com o numero de antes: reaproveita. */
     var _old=_porDia[k];
     var _rviva=[]; rr(); rr();
@@ -3155,12 +3155,12 @@ function semearHistorico(dias){
       var _pv=(pl>=0?1:-1)*Math.round(_vol*25*100)/100;
       var _cv=Math.round((e+(_pv>0?25:-25))*100)/100;
       var par=dtParts({time:t});
-      novos.push({id:100000+novos.length,sym:"BTCUSDz",dir:compra?1:-1,vol:_vol,entry:e,close:_cv,
+      _hs.push({id:100000+_hs.length,sym:"BTCUSDz",dir:compra?1:-1,vol:_vol,entry:e,close:_cv,
         pl:pl,pv:_pv,ev:e,cv:_cv,swap:0,comm:0,bal:0,
         tms:t.getTime(),dk:k,
         dt:par[0].replace(/-/g,".")+" "+par[1],dd:par[0],tt:par[1],time:t,sd:1});
     }
-    _old={dk:k,ks:k,hs:novos.slice(_cy)};
+    _old={dk:k,ks:k,hs:_hs};
     }
     for(i=0;i<_old.hs.length;i++) novos.push(_old.hs[i]);
   }
