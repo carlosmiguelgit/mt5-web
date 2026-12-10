@@ -1244,6 +1244,28 @@ function drawChart(){
     }
   }, {passive:false});
 
+  /* Encerra o gesto e mata o loop de 30fps. Precisa existir tambem para o
+     touchcancel: quando o Android cancela o toque (troca de app, notificacao,
+     tela dividida) o touchend nunca chega e o loop ficava rodando para sempre,
+     redesenhando o grafico sem parar e travando o aparelho. */
+  function encerraGesto(){
+    g.ativo=false; g.modo=null; g.nDedos=0;
+    if(rafId){ var c=window.cancelAnimationFrame||clearTimeout; try{ c(rafId); }catch(e){} rafId=0; }
+    pendente=false;
+  }
+  cv.addEventListener("touchcancel", function(){
+    encerraGesto();
+    try{ limites(); drawChart(); }catch(e){}
+  }, {passive:false});
+  /* Rede de seguranca: se o loop estiver rodando e o dedo nao estiver mais na
+     tela, mata o loop. Cobre o caso de o cancelamento nao chegar de jeito
+     nenhum (app indo para segundo plano, pagina escondida). */
+  setInterval(function(){
+    if(!rafId) return;
+    if(document.hidden || !g.ativo){ encerraGesto(); }
+  }, 1000);
+  document.addEventListener("visibilitychange", function(){ if(document.hidden) encerraGesto(); });
+
   cv.addEventListener("touchend", function(e){
     var restam=(e.touches||[]).length;
     if(restam===0){
@@ -1251,8 +1273,7 @@ function drawChart(){
         if(g.dois){ chvReset(); redesenha(); g.dois=false; }
         else { g.dois=true; setTimeout(function(){ g.dois=false; }, 420); }
       }
-      g.ativo=false; g.modo=null; g.nDedos=0;
-      if(rafId){ var c=window.cancelAnimationFrame||clearTimeout; try{ c(rafId); }catch(e){} rafId=0; }
+      encerraGesto();
       try{ limites(); drawChart(); }catch(e){}
     } else if(restam===1){
       var p=pts(e);
@@ -1473,7 +1494,13 @@ var LSKEY="mt5acc5";
 /* So as operacoes REAIS vao para o disco; os dias semeados sao recriados
    (iguais) a cada abertura, entao nao ocupam espaco nem incham o localStorage. */
 function saveAcc(){ try{
-  var reais=ACC.hist.filter(function(h){ return !h.sd; }).slice(0,2000);
+  /* So as operacoes reais vao para o disco. Varre o historico uma vez e para
+     assim que junta 2000: antes o filter percorria as ~13.000 linhas (a
+     maioria dias semeados) a cada ordem fechada, e isso pesava no tablet. */
+  var reais=[];
+  for(var i=0;i<ACC.hist.length && reais.length<2000;i++){
+    if(!ACC.hist[i].sd) reais.push(ACC.hist[i]);
+  }
   var pac={v:"2",bal:ACC.bal,dep:ACC.dep,swap:ACC.swap,comm:ACC.comm,pos:ACC.pos,hist:reais};
   /* Stop = reset do dia. Fechar e abrir o app nao pode ressuscitar o dia que o
      Stop zerou: vai junto o dia do Stop, a divisa do recomeco (PRG) e os saques
