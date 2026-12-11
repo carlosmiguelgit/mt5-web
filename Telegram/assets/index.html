@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#181819">
+<meta name="theme-color" content="#1d2733">
 <title>Telegram</title>
 <style>
-:root{--bg:#181819;--head:#232326;--bar:#1e1e1f;--blue:#5ea0db;--fab:#5ea0db;--out:#366caf;--in:#1f2123;
+:root{--bg:#1d2733;--head:#242d39;--bar:#212d3b;--blue:#5fa3de;--fab:#5fa3de;--out:#3e618a;--in:#232e3b;
 
-  --wall:#0f0f10;--txt:#fafafa;--time-in:#7d7f81;--time-out:#94d3f6;--svc:rgba(55,55,55,.59);
+  --wall:#151e27;--txt:#fafafa;--time-in:#8091a0;--time-out:#8fbcdf;--time-out:#94d3f6;--svc:rgba(53,66,81,.51);
 
-  --gray-name:#f1f1f1;--gray-msg:#828282;--gray-date:#787878;--unread:#399ef3;--unread-muted:#454545;
+  --gray-name:#e9eef4;--gray-msg:#7d8b99;--gray-date:#737f8b;--unread:#64b5ef;--unread-muted:#3e5263;
 
-  --avatar:#2a2a2a;--media:#1a1a1b}
+  --avatar:#2f3c4a;--media:#2f3c4a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:Roboto,Arial,sans-serif;user-select:none}
 button{border:0;background:none;color:inherit;font:inherit;padding:0}
@@ -22,7 +22,7 @@ button{border:0;background:none;color:inherit;font:inherit;padding:0}
 .scr.active{display:flex}
 .home-head{height:56px;flex:none;display:flex;align-items:center;padding:0 12px 0 16px;gap:12px;background:var(--head);box-shadow:0 1px 0 rgba(0,0,0,.25);position:relative;z-index:5}
 .me-av{width:38px;height:38px;border-radius:50%;flex:none;overflow:hidden;background:linear-gradient(135deg,#f857a6,#ff5858 45%,#49b6ff 60%,#52e5e7);padding:2px}
-.me-av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;border:2px solid #181819}
+.me-av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;border:2px solid #1d2733}
 .brand{font-size:20px;font-weight:600;flex:1;color:#fff;margin:0}
 .head-actions{display:flex;align-items:center;gap:18px;color:#c8d4e0}
 .head-actions button{display:grid;place-items:center;width:26px;height:26px}
@@ -50,7 +50,7 @@ button{border:0;background:none;color:inherit;font:inherit;padding:0}
 .fab .fab-chat{width:29px;height:29px;display:block}
 .cam-btn{position:absolute;right:25.5px;bottom:137px;width:38px;height:38px;display:grid;place-items:center;background:transparent;z-index:6}
 .cam-btn svg{width:24px;height:24px;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
-.bottomnav{position:absolute;left:33px;right:33px;bottom:calc(24px + env(safe-area-inset-bottom));height:47px;background:rgba(35,35,38,.97);display:flex;border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:7;overflow:hidden}
+.bottomnav{position:absolute;left:33px;right:33px;bottom:calc(24px + env(safe-area-inset-bottom));height:47px;background:rgba(36,45,57,.97);display:flex;border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:7;overflow:hidden}
 .navitem{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#c8d4e0;font-size:9px;position:relative}
 .navitem svg{width:22px;height:22px;display:block}
 .head-lock{width:24px;height:24px;display:block;opacity:.78}
@@ -61,15 +61,15 @@ button{border:0;background:none;color:inherit;font:inherit;padding:0}
 .navitem.active .profimg{border-color:var(--blue)}
 /* ================= conversa ================= */
 .gr-head{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:7px;padding:0 7px 0 8px;background:transparent;z-index:5}
-.backbtn{width:38px;height:38px;display:grid;place-items:center;color:#fff;background:rgba(35,35,38,.96);border-radius:50%;margin:0;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.24)}
+.backbtn{width:38px;height:38px;display:grid;place-items:center;color:#fff;background:rgba(36,45,57,.96);border-radius:50%;margin:0;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.24)}
 .backbtn svg{width:22px;height:22px;display:block}
-.gr-info{height:48px;display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer;padding:4px 11px 4px 5px;background:rgba(35,35,38,.96);border-radius:26px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.gr-info{height:48px;display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer;padding:4px 11px 4px 5px;background:rgba(36,45,57,.96);border-radius:26px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .gr-av{width:38px;height:38px;border-radius:50%;flex:none;display:block;object-fit:cover;overflow:hidden;background:var(--avatar);border:1px solid rgba(255,255,255,.10);box-shadow:0 1px 5px rgba(0,0,0,.28)}
 .gr-title{display:flex;flex-direction:column;min-width:0}
 .gr-title .t1{font-size:17px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;display:flex;align-items:center;gap:6px}
 
-.gr-title .tag{font-size:13px;color:#a8a8a8;line-height:1.3}
-.gr-ico{width:38px;height:38px;flex:none;display:grid;place-items:center;color:#fff;background:rgba(35,35,38,.96);border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.24)}
+.gr-title .tag{font-size:13px;color:#7d8b99;line-height:1.3}
+.gr-ico{width:38px;height:38px;flex:none;display:grid;place-items:center;color:#fff;background:rgba(36,45,57,.96);border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.24)}
 .gr-ico svg{width:20px;height:20px;display:block}
 .chatbody{flex:1;min-height:0;position:relative;overflow:hidden;
 
@@ -89,7 +89,7 @@ button{border:0;background:none;color:inherit;font:inherit;padding:0}
 /* print do app: foto em pe, do tamanho que o telegram mostra */
 .mmedia-wrap.print{max-width:186px;background:transparent}
 .mreact{display:flex;gap:5px;justify-content:flex-start;flex-wrap:wrap;margin:5px 0 0 -2px}
-.rchip{display:inline-flex;align-items:center;gap:4px;background:#181819;
+.rchip{display:inline-flex;align-items:center;gap:4px;background:#1d2733;
   border-radius:13px;padding:2px 8px 2px 5px;line-height:1}
 .rchip img{width:15px;height:15px;display:block}
 .rchip b{font-weight:400;font-size:11px;color:#fff;letter-spacing:0}
@@ -114,14 +114,14 @@ button{border:0;background:none;color:inherit;font:inherit;padding:0}
 .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#fff;background:var(--svc);border-radius:14px;padding:4px 12px;line-height:1.2;text-align:center}
 .chatinput{flex:none;padding:3px 12px calc(13px + env(safe-area-inset-bottom));background:transparent}
 .composer{height:41px;display:flex;align-items:center;gap:4px;padding:0 4px 0 7px;border-radius:24px;background:var(--bar);box-shadow:0 2px 8px rgba(0,0,0,.26)}
-.ci-input{flex:1;min-width:0;height:100%;display:flex;align-items:center;padding:0 2px;color:#8e8e8f;font-size:14.5px}
-.ci-btn{width:28px;height:32px;flex:none;display:grid;place-items:center;color:#9a9a9b}
+.ci-input{flex:1;min-width:0;height:100%;display:flex;align-items:center;padding:0 2px;color:#7d8b99;font-size:14.5px}
+.ci-btn{width:28px;height:32px;flex:none;display:grid;place-items:center;color:#8d9aa7}
 .ci-btn svg{width:20px;height:20px;display:block}
 .ci-emoji svg{width:19px;height:19px}
 .ci-format{width:28px;height:26px;border:0}
 .ci-format svg{width:19px;height:19px}
 .ci-attach svg{width:21px;height:21px}
-.ci-mic{width:35px;height:35px;flex:none;border-radius:50%;display:grid;place-items:center;background:#448bcc;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.24)}
+.ci-mic{width:35px;height:35px;flex:none;border-radius:50%;display:grid;place-items:center;background:#229af0;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.24)}
 .ci-mic svg{width:20px;height:20px}
 </style>
 </head>

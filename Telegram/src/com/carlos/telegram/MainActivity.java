@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
     @Override
     public void onCreate(Bundle b) {
         super.onCreate(b);
-        int background = Color.rgb(24, 24, 25);
+        int background = Color.rgb(29, 39, 51);
         getWindow().setStatusBarColor(background);
         getWindow().setNavigationBarColor(background);
         getWindow().getDecorView().setSystemUiVisibility(0);
@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
-    private static final int SPLASH_BACKGROUND = 0xFF181819;
+    private static final int SPLASH_BACKGROUND = 0xFF1D2733;
 
     private FrameLayout createStartupSplash(int background) {
         FrameLayout splash = new FrameLayout(this);
@@ -119,8 +119,8 @@ public class MainActivity extends Activity {
                                     root.removeView(startupSplash);
                                     startupSplash = null;
                                 }
-                                getWindow().setStatusBarColor(Color.rgb(24, 24, 25));
-                                getWindow().setNavigationBarColor(Color.rgb(24, 24, 25));
+                                getWindow().setStatusBarColor(Color.rgb(29, 39, 51));
+                                getWindow().setNavigationBarColor(Color.rgb(29, 39, 51));
                             }
                         })
                         .start();
