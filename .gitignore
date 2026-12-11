@@ -3,3 +3,7 @@
 
 ewusapp/build/
 ewusapp/*.apk
+
+Telegram/build/
+Telegram/*.apk.idsig
+Telegram/assets/*.bak*

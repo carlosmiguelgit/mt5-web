@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#212d39">
+<title>Telegram</title>
+<style>
+:root{--bg:#1e2834;--head:#212d39;--bar:#1e2a36;--blue:#49aff1;--fab:#51a7bb;--out:#202b36;--in:#2b5278}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#f5f7fa;font-family:Roboto,Arial,sans-serif;user-select:none}
+button{border:0;background:none;color:inherit;font:inherit;padding:0}
+.app{height:100vh;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top);position:relative;overflow:hidden}
+/* ================= lista de chats ================= */
+.scr{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg);z-index:4}
+.scr.active{display:flex}
+.home-head{height:56px;flex:none;display:flex;align-items:center;padding:0 12px 0 16px;gap:12px;background:var(--head);box-shadow:0 1px 0 rgba(0,0,0,.25);position:relative;z-index:5}
+.me-av{width:38px;height:38px;border-radius:50%;flex:none;overflow:hidden;background:linear-gradient(135deg,#f857a6,#ff5858 45%,#49b6ff 60%,#52e5e7);padding:2px}
+.me-av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;border:2px solid #1e2834}
+.brand{font-size:20px;font-weight:600;flex:1;color:#fff;margin:0}
+.head-actions{display:flex;align-items:center;gap:18px;color:#c8d4e0}
+.head-actions button{display:grid;place-items:center;width:26px;height:26px}
+.listwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.chatlist{overflow-y:auto;height:100%;padding:2px 0 96px}
+.chatrow{display:flex;align-items:center;padding:0 14px;gap:13px;min-height:66px;position:relative;cursor:pointer}
+.av{width:50px;height:50px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:700;overflow:hidden}
+.body{flex:1;min-width:0;display:flex;flex-direction:column;gap:0}
+.line1{display:flex;align-items:center;gap:5px;min-width:0}
+.nm{font-size:15.5px;font-weight:600;color:#fff;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.ts{font-size:11.8px;color:#8492a0;white-space:nowrap;flex:none}
+.line2{display:flex;align-items:center;gap:6px;min-width:0;margin-top:3px}
+.prev{font-size:13.5px;color:#94a2af;flex:1;min-width:0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.prev.you{color:#94a2af}
+.youline{margin-top:1px;margin-bottom:0}
+.youlabel{font-size:13.5px;color:#eaf1f7;line-height:1.3}
+.pav{width:50px;height:50px;border-radius:50%;flex:none;display:block;object-fit:cover;background:#2a3a4a}
+.badge{background:#3a526a;color:#dbe6f0;font-size:13px;font-weight:600;border-radius:11px;min-width:22px;height:21px;line-height:21px;padding:0 7px;text-align:center;flex:none}
+.chatrow.unread .ts{color:var(--blue)}
+.chatrow.unread .prev{color:#e9f1f8}
+.chatrow.unread .prev{padding-right:30px}
+.ubadge{position:absolute;right:14px;bottom:12px;min-width:21px;height:21px;line-height:21px;border-radius:11px;background:var(--blue);color:#fff;font-size:12.5px;font-weight:600;text-align:center;padding:0 6.5px;box-shadow:0 2px 6px rgba(0,0,0,.28)}
+.pin-ic{width:13px;height:13px;flex:none;display:block;color:#8492a0;margin:0 1px 0 0}
+.fab{position:absolute;right:24px;bottom:86px;width:41px;height:41px;border-radius:50%;background:var(--blue);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.38);z-index:6}
+.fab .fab-chat{width:29px;height:29px;display:block}
+.cam-btn{position:absolute;right:25.5px;bottom:137px;width:38px;height:38px;display:grid;place-items:center;background:transparent;z-index:6}
+.cam-btn svg{width:24px;height:24px;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.bottomnav{position:absolute;left:33px;right:33px;bottom:calc(24px + env(safe-area-inset-bottom));height:47px;background:rgba(30,42,54,.98);display:flex;border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:7;overflow:hidden}
+.navitem{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#c8d4e0;font-size:9px;position:relative}
+.navitem svg{width:22px;height:22px;display:block}
+.head-lock{width:24px;height:24px;display:block;opacity:.78}
+.nav-icon{width:22px;height:22px;flex:none;display:block;opacity:.78}
+.navitem.active{color:var(--blue)}
+.navitem .nbadge{position:absolute;top:7px;left:calc(50% + 5px);background:var(--blue);color:#ffffff;font-size:9.5px;font-weight:600;border-radius:7.5px;min-width:15px;height:15px;line-height:15px;padding:0 4px;text-align:center;box-shadow:0 0 0 2px var(--bar)}
+.navitem .profimg{width:22px;height:22px;border-radius:50%;display:block;object-fit:cover;background:#1e2a36;border:1px solid rgba(255,255,255,.25)}
+.navitem.active .profimg{border-color:var(--blue)}
+/* ================= conversa ================= */
+.gr-head{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:7px;padding:0 7px 0 8px;background:transparent;z-index:5}
+.backbtn{width:38px;height:38px;display:grid;place-items:center;color:#e0edf7;background:rgba(22,40,59,.96);border-radius:50%;margin:0;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.24)}
+.backbtn svg{width:22px;height:22px;display:block}
+.gr-info{height:48px;display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer;padding:4px 11px 4px 5px;background:rgba(22,40,59,.96);border-radius:26px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.gr-av{width:38px;height:38px;border-radius:50%;flex:none;display:block;object-fit:cover;overflow:hidden;background:#152a3d;border:1px solid rgba(164,216,248,.24);box-shadow:0 1px 5px rgba(0,0,0,.28)}
+.gr-title{display:flex;flex-direction:column;min-width:0}
+.gr-title .t1{font-size:17px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;display:flex;align-items:center;gap:6px}
+
+.gr-title .tag{font-size:13px;color:#8492a0;line-height:1.3}
+.gr-ico{width:38px;height:38px;flex:none;display:grid;place-items:center;color:#dce9f4;background:rgba(22,40,59,.96);border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.24)}
+.gr-ico svg{width:20px;height:20px;display:block}
+.chatbody{flex:1;min-height:0;position:relative;overflow:hidden;background:#0d2033 url("icons/chat-wallpaper.svg") center/170px 170px repeat}
+.msgs{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:6px 0 14px;-webkit-overflow-scrolling:touch}
+.msgs::-webkit-scrollbar{width:0;height:0}
+.mrow{display:flex;padding:3px 9px 2px;align-items:flex-end;gap:7px}
+.mrow.grouped{padding-top:1px}
+.mrow .mav{margin:0 0 1px}
+.mav-spacer{width:36px;flex:none}
+.mrow.mine{justify-content:flex-end}
+.mav{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700}
+.mavp{display:block;object-fit:cover;background:#152a3d}
+.bwrap{max-width:80%;min-width:0;background:rgba(27,61,94,.96);border-radius:8px;padding:6px 10px 4px;display:flex;flex-direction:column;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.mmedia-wrap{position:relative;max-width:250px;overflow:hidden;margin:2px 0 6px;border-radius:6px}
+.mmedia{display:block;width:100%;height:auto;max-height:220px;object-fit:contain;background:#142b3c}
+/* print do app: foto em pe, do tamanho que o telegram mostra */
+.mmedia-wrap.print{max-width:186px;background:transparent}
+.mmedia-wrap.print .mmedia{max-height:none;border-radius:6px}
+.mrow.mine .bwrap{background:rgba(39,81,119,.97);max-width:82%}
+.mrow.grouped:not(.mine) .bwrap{border-top-left-radius:3px}
+.mrow.continues:not(.mine) .bwrap{border-bottom-left-radius:3px}
+.mrow.grouped.mine .bwrap{border-top-right-radius:3px}
+.mrow.continues.mine .bwrap{border-bottom-right-radius:3px}
+.bname{font-weight:600;font-size:15px;line-height:1.15;margin-bottom:2px;display:flex;align-items:center;gap:6px}
+.bbadge{background:#6a4ecb;color:#fff;font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;line-height:1.25}
+.ms{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-width:0}
+.mtxt{font-size:16.5px;line-height:1.26;color:#fff;white-space:pre-wrap;word-break:break-word;flex:1 1 auto;min-width:0}
+.mtxt a{color:#6ab3f3}
+.mtime{font-size:11.5px;color:#7e97ac;flex:none;letter-spacing:-.2px;padding-top:2px;white-space:nowrap}
+.mrow.mine .mtime{color:#93b7d8}
+/* pílula de data centralizada */
+.svc{display:flex;justify-content:center;padding:8px 12px}
+.svc.sticky{position:absolute;top:64px;left:0;right:0;z-index:3;pointer-events:none;padding:0;display:flex;justify-content:center;background:transparent;opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .16s ease,transform .16s ease,visibility .16s}
+.svc.sticky.visible{opacity:1;visibility:visible;transform:translateY(0)}
+.svc.sticky .st{min-width:100px;height:24px;justify-content:center;padding:3px 20px;font-size:12px;color:#fff;background:rgba(20,41,61,.96);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#d7e0ea;background:rgba(24,35,46,.85);border-radius:14px;padding:4px 12px;line-height:1.2;text-align:center}
+.chatinput{flex:none;padding:3px 12px calc(13px + env(safe-area-inset-bottom));background:transparent}
+.composer{height:41px;display:flex;align-items:center;gap:4px;padding:0 4px 0 7px;border-radius:24px;background:#123957;box-shadow:0 2px 8px rgba(0,0,0,.26),inset 0 0 0 1px rgba(152,204,238,.08)}
+.ci-input{flex:1;min-width:0;height:100%;display:flex;align-items:center;padding:0 2px;color:#79a5c5;font-size:14.5px}
+.ci-btn{width:28px;height:32px;flex:none;display:grid;place-items:center;color:#9bc9e9}
+.ci-btn svg{width:20px;height:20px;display:block}
+.ci-emoji svg{width:19px;height:19px}
+.ci-format{width:28px;height:26px;border:0}
+.ci-format svg{width:19px;height:19px}
+.ci-attach svg{width:21px;height:21px}
+.ci-mic{width:35px;height:35px;flex:none;border-radius:50%;display:grid;place-items:center;background:#27a9e8;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.24)}
+.ci-mic svg{width:20px;height:20px}
+</style>
+</head>
+<body>
+<div class="app">
+<div id="home" class="scr active">
+<header class="home-head">
+<div class="brand">Telegram</div>
+<div class="head-actions">
+<button aria-label="Search"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.7"/><path d="m15.6 15.6 5 5"/></svg></button>
+<button aria-label="Privacy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V8.6a3 3 0 0 1 5.7-1.3"/><rect x="5" y="11.4" width="14" height="9.1" rx="1.8"/><circle cx="12" cy="15.4" r="1.15" fill="currentColor" stroke="none"/></svg></button>
+<button aria-label="More"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.2" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.8" r="1.8"/></svg></button>
+</div>
+</header>
+<div class="listwrap">
+<main class="chatlist" id="chats"></main>
+<button class="fab" id="fabNew" aria-label="New message"><svg class="fab-chat" viewBox="0 0 34 34"><path fill="#ffffff" d="M17 3.5c-7.5 0-13.5 5-13.5 11.2 0 3.7 2.2 7 5.7 9.1L8.1 29l6-3.1c.9.2 1.9.3 2.9.3 7.5 0 13.5-5 13.5-11.2S24.5 3.5 17 3.5Z"/><path d="M17 10.6v8.8M12.6 15h8.8" stroke="#49aff1" stroke-width="3.4" stroke-linecap="round"/></svg></button>
+<button class="cam-btn" aria-label="Camera"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.1a2.1 2.1 0 0 1 2.1-2.1h2.5l1.4-2h6l1.4 2h2.5A2.1 2.1 0 0 1 21 9.1v8.8a2.1 2.1 0 0 1-2.1 2.1H5.1A2.1 2.1 0 0 1 3 17.9z"/><circle cx="12" cy="13.1" r="3.5"/></svg></button>
+</div>
+<nav class="bottomnav">
+<button class="navitem active" id="navChats"><span class="nbadge">8</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20.3 12.4c0 4-3.7 7.2-8.3 7.2S3.7 16.4 3.7 12.4S7.4 5.2 12 5.2c4.6 0 8.3 3.2 8.3 7.2z"/><path d="M8.6 19.2c.5 1.5 1.8 2.6 3.4 2.6 1.6 0 2.9-1.1 3.4-2.6" stroke-dasharray="0"/></svg><span>Chats</span></button>
+<button class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.7" cy="8" r="2.9"/><circle cx="16.6" cy="9.4" r="2.2"/><path d="M3.4 19v-1.4a5.3 5.3 0 0 1 10.6 0V19"/><path d="M14 14.6a4.6 4.6 0 0 1 6.6 3.7V19.6"/></svg><span>Contacts</span></button>
+<button class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg><span>Settings</span></button>
+<button class="navitem"><img class="profimg" id="profimg" src="icons/logo.png" alt="Profile"><span>Profile</span></button>
+</nav>
+</div>
+<div id="group" class="scr">
+<header class="gr-head">
+<button class="backbtn" id="grBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12H4.5"/><path d="m11 5.5-6.5 6.5 6.5 6.5"/></svg></button>
+<div class="gr-info">
+<img class="gr-av" id="grAv" src="icons/logo.png" alt="EWUS">
+<div class="gr-title"><div class="t1">EWUS-EA VIP Group</div><div class="tag" id="grTag">316 members, 211 online</div></div>
+</div>
+<div class="gr-ico" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.2" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.8" r="1.9"/></svg></div>
+</header>
+<div class="chatbody">
+<div class="svc sticky" id="sticky"><span class="st" id="stickyTxt">Today</span></div>
+<div class="msgs" id="msgs"></div>
+</div>
+<div class="chatinput">
+<div class="composer">
+<div class="ci-btn ci-emoji" aria-label="Emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.5"/><path d="M9 9.5v1.2m6-1.2v1.2M8 14c1.1 1.5 2.4 2.2 4 2.2 1.5 0 2.7-.6 3.5-1.7v3.5"/></svg></div>
+<div class="ci-input">Message</div>
+<div class="ci-btn ci-format" aria-label="Format message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M13.7 7.7 10.3 16.3"/></svg></div>
+<div class="ci-btn ci-attach" aria-label="Attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></div>
+<div class="ci-mic" aria-label="Voice message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9.5" y="3" width="5" height="11" rx="2.5" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/></svg></div>
+</div>
+</div>
+</div>
+</div>
+<script>
+const MALE_NAMES=['Aaron','Adam','Alex','Andrew','Austin','Ben','Blake','Brandon','Brian','Caleb','Cameron','Chad','Charles','Chris','Cody','Colin','Connor','Daniel','David','Dean','Derek','Dylan','Ethan','Evan','Frank','Gabriel','Gary','Gavin','George','Grant','Greg','Henry','Ian','Isaac','Jack','Jacob','Jake','James','Jason','Jeff','Jeremy','Jesse','Joe','John','Jonathan','Jordan','Joshua','Justin','Keith','Kenneth','Kevin','Kyle','Lance','Larry','Lee','Leo','Liam','Logan','Lucas','Luke','Mark','Matt','Matthew','Max','Michael','Mike','Nathan','Nicholas','Nick','Noah','Owen','Patrick','Paul','Peter','Philip','Randy','Raymond','Richard','Rick','Robert','Roger','Ronald','Ross','Russell','Ryan','Sam','Samuel','Scott','Sean','Seth','Shane','Shawn','Simon','Spencer','Stephen','Steve','Steven','Thomas','Tim','Timothy','Todd','Tom','Tony','Travis','Trevor','Troy','Tyler','Victor','Vincent','Wade','Walter','Wayne','Wesley','William','Zach','Zachary'];
+const FEMALE_NAMES=['Abigail','Alexis','Alice','Alicia','Allison','Alyssa','Amanda','Amber','Amy','Andrea','Angela','Anna','Ashley','Aubrey','Autumn','Ava','Barbara','Bethany','Brenda','Brianna','Brittany','Brooke','Caitlin','Carly','Carol','Caroline','Cassandra','Catherine','Chelsea','Chloe','Christina','Christine','Cindy','Claire','Courtney','Crystal','Cynthia','Daisy','Dana','Danielle','Dawn','Deborah','Denise','Diana','Donna','Dorothy','Elizabeth','Ella','Emily','Emma','Erica','Erin','Evelyn','Faith','Grace','Hailey','Hannah','Heather','Heidi','Helen','Holly','Hope','Isabel','Jackie','Jade','Jamie','Jane','Janet','Jasmine','Jenna','Jennifer','Jessica','Jill','Joan','Julia','Julie','Karen','Kate','Katherine','Katie','Kayla','Kelly','Kimberly','Kristen','Laura','Lauren','Leah','Leslie','Linda','Lisa','Lori','Lucy','Madison','Mary','Megan','Melanie','Melissa','Mia','Michelle','Molly','Monica','Morgan','Nancy','Natalie','Nicole','Nina','Olivia','Paige','Pamela','Patricia','Paula','Rachel','Rebecca','Robin','Rose','Sabrina','Samantha','Sandra','Sara','Sarah','Savannah','Shannon','Sharon','Shelby','Sierra','Sophia','Stephanie','Susan','Sydney','Tammy','Tara','Taylor','Teresa','Tiffany','Tina','Tracy','Valerie','Vanessa','Veronica','Victoria','Wendy','Whitney','Zoe'];
+const FIRST_NAMES=[];
+for(let gi=0; gi<Math.max(MALE_NAMES.length,FEMALE_NAMES.length); gi++){
+  if(MALE_NAMES[gi]) FIRST_NAMES.push(MALE_NAMES[gi]);
+  if(FEMALE_NAMES[gi]) FIRST_NAMES.push(FEMALE_NAMES[gi]);
+}
+const LAST_NAMES = ['Adams','Allen','Anderson','Bailey','Baker','Barnes','Bell','Bennett','Bishop','Black','Bowman','Boyd','Bradley','Brooks','Brown','Burke','Burns','Butler','Campbell','Carter','Chambers','Chapman','Clark','Coleman','Collins','Cook','Cooper','Cox','Crawford','Cunningham','Curtis','Daniels','Davis','Dean','Dixon','Douglas','Duncan','Dunn','Edwards','Elliott','Ellis','Evans','Ferguson','Fisher','Fleming','Fletcher','Ford','Foster','Fox','Franklin','Freeman','Fuller','Gardner','Gibson','Gilbert','Graham','Grant','Graves','Gray','Green','Griffin','Hall','Hamilton','Harper','Harris','Harrison','Hart','Hayes','Henderson','Henry','Hicks','Hill','Holland','Holmes','Holt','Hopkins','Howard','Hudson','Hughes','Hunt','Hunter','Jackson','James','Jenkins','Johnson','Johnston','Jones','Jordan','Kelly','Kennedy','King','Knight','Lane','Larson','Lawrence','Lawson','Lee','Lewis','Long','Lowe','Lucas','Lynch','Marshall','Martin','Mason','Matthews','Mccarthy','Mcdonald','Meadows','Meyer','Miles','Miller','Mills','Mitchell','Monroe','Montgomery','Moore','Morgan','Morris','Morrison','Murphy','Murray','Myers','Nash','Neal','Nelson','Nichols','Norris','Norton','Oliver','Olson','Owens','Palmer','Parker','Parsons','Patterson','Payne','Pearson','Perkins','Perry','Peters','Peterson','Phillips','Pierce','Porter','Powell','Powers','Price','Quinn','Ramsey','Randall','Ray','Reed','Reynolds','Rhodes','Rice','Richards','Richardson','Riley','Roberts','Robertson','Robinson','Rogers','Rose','Ross','Russell','Ryan','Sanders','Saunders','Sawyer','Scott','Sharp','Shaw','Shelton','Shepherd','Sherman','Simmons','Simpson','Sims','Sinclair','Skinner','Sloan','Smith','Snyder','Sparks','Spencer','Stafford','Stanley','Stark','Steele','Stephens','Stevens','Stewart','Stokes','Stone','Strong','Sullivan','Sutton','Swanson','Tanner','Tate','Taylor','Terry','Thomas','Thompson','Thornton','Todd','Townsend','Travis','Tucker','Turner','Tyler','Vaughn','Wade','Walker','Wallace','Walsh','Walters','Walton','Ward','Warren','Washington','Waters','Watkins','Watson','Watts','Weaver','Webb','Webster','Welch','Wells','West','Wheeler','Whitaker','White','Whitfield','Wilcox','Wiley','Wilkins','Williams','Williamson','Willis','Wilson','Winters','Wise','Wood','Woods','Woodward','Wright','Wyatt','Yates','York','Young'];
+const NICKNAMES = ['Big Mike','Lil Chris','Trey','Tripp','Chip','Jojo','Ricky','Nate','KJ','AJ','JT','DJ','Mac','Bobby','Tommy','Jimmy','Danny','Mikey','Vic','Zeke'];
+const INITIALS = ['A','B','C','D','E','F','G','H','J','K','L','M','N','P','R','S','T','V'];
+function memberName(i){
+  const slot=(i*37)%160;
+  const first=FIRST_NAMES[slot%FIRST_NAMES.length];
+  const last=LAST_NAMES[(slot*11+i*7)%LAST_NAMES.length];
+  const mode=i%7;
+  if(mode===0)return first.toLowerCase();
+  if(mode===1)return first+' '+INITIALS[slot%INITIALS.length]+'.';
+  if(mode===2)return first.toLowerCase()+'_'+String(10+(slot*7)%89);
+  if(mode===3)return NICKNAMES[(slot*3)%NICKNAMES.length];
+  if(mode===4)return first.toLowerCase()+'.'+last.toLowerCase();
+  return first+' '+last;
+}
+const USERS = {};
+const MEMBER_IDS = [];
+const SEEN_NAMES = new Set();
+let NAME_CURSOR = 0;
+function nextName(){
+  for(;;){
+    const nm=memberName(NAME_CURSOR++);
+    if(!SEEN_NAMES.has(nm)){ SEEN_NAMES.add(nm); return nm; }
+  }
+}
+for (let i=0;i<200;i++){
+  const id='member'+String(i+1).padStart(3,'0');
+  USERS[id]={name:nextName()};
+  MEMBER_IDS.push(id);
+}
+
+const G_M=MALE_NAMES.map(function(n){return n.toLowerCase();}).concat(['big','lil','trey','tripp','chip','jojo','ricky','nate','kj','aj','jt','dj','mac','bobby','tommy','jimmy','danny','mikey','vic','zeke']);
+const G_F=FEMALE_NAMES.map(function(n){return n.toLowerCase();});
+function nameGender(n){
+  var t=String(n||'').toLowerCase().split(/[\s._]+/)[0];
+  if(G_M.indexOf(t)>=0)return 'm';
+  if(G_F.indexOf(t)>=0)return 'f';
+  return 'n';
+}
+/* Nome civil exibido no app: sem apelido, com maiuscula e sem repetir. */
+/* Toda palavra do nome começa com maiúscula ("big mike" -> "Big Mike"). */
+function capNome(s){
+  return String(s).split(/\s+/).map(function(w){
+    return w ? w.charAt(0).toUpperCase()+w.slice(1) : w;
+  }).join(' ');
+}
+function nomeLimpo(n){
+  var original=String(n||'').trim();
+  var s=original;
+  /* Nome que veio como apelido fica so com o apelido, no formato de nome civil. */
+  if(NICKNAMES.indexOf(s)>=0 || NICKNAMES.indexOf(s.charAt(0).toUpperCase()+s.slice(1))>=0){
+    var h=0; for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;
+    h=Math.abs(h);
+    var gen=nameGender(s);
+    var pool = gen==='f' ? FIRST_NAMES.filter(function(n){return nameGender(n)==='f';})
+             : gen==='m' ? FIRST_NAMES.filter(function(n){return nameGender(n)==='m';})
+             : FIRST_NAMES;
+    var civil=pool[h%pool.length]+' '+LAST_NAMES[(h>>3)%LAST_NAMES.length];
+    return s.charAt(0).toUpperCase()+s.slice(1);
+  }
+  var temPonto=/\.$/.test(String(n||'').trim());
+  s=s.replace(/[0-9]+/g,'').replace(/[._]+/g,' ').trim();
+  var parts=s.split(/\s+/).map(function(w){
+    return (w.length<=2 && w===w.toUpperCase()) ? w : w.charAt(0).toUpperCase()+w.slice(1);
+  });
+  if(temPonto && parts.length>1 && parts[parts.length-1].length===1) parts[parts.length-1]+='.';
+  return capNome(parts.join(' '));
+}
+const DN_SEEN=new Set();
+MEMBER_IDS.forEach(function(id){
+  var base=nomeLimpo(USERS[id].name), d=base;
+  if(DN_SEEN.has(d)){
+    var h=0; for(var k=0;k<base.length;k++)h=(h*31+base.charCodeAt(k))|0; h=Math.abs(h);
+    for(var t=1;t<LAST_NAMES.length && DN_SEEN.has(d);t++) d=base+' '+LAST_NAMES[(h+t*7)%LAST_NAMES.length];
+  }
+  DN_SEEN.add(d); USERS[id].dn=d;
+});
+/* 121 fotos de pessoas comuns: 51 homens (m001..m051) e 70 mulheres (f001..f070).
+   Cada foto serve uma pessoa so e vai sempre para o mesmo sexo do nome. */
+const PHOTO_M=51, PHOTO_F=70;
+/* Lista real dos arquivos de foto de pessoa (conferida na pasta icons). */
+var PHOTOS=['icons/f001.jpg','icons/f002.jpg','icons/f003.jpg','icons/f004.jpg','icons/f005.jpg','icons/f006.jpg','icons/f007.jpg','icons/f008.jpg','icons/f009.jpg','icons/f010.jpg','icons/f011.jpg','icons/f012.jpg','icons/f013.jpg','icons/f014.jpg','icons/f015.jpg','icons/f016.jpg','icons/f017.jpg','icons/f018.jpg','icons/f019.jpg','icons/f020.jpg','icons/f021.jpg','icons/f022.jpg','icons/f023.jpg','icons/f024.jpg','icons/f025.jpg','icons/f026.jpg','icons/f027.jpg','icons/f028.jpg','icons/f029.jpg','icons/f030.jpg','icons/f031.jpg','icons/f032.jpg','icons/f033.jpg','icons/f034.jpg','icons/f035.jpg','icons/f036.jpg','icons/f037.jpg','icons/f038.jpg','icons/f039.jpg','icons/f040.jpg','icons/f041.jpg','icons/f042.jpg','icons/f043.jpg','icons/f044.jpg','icons/f045.jpg','icons/f046.jpg','icons/f047.jpg','icons/f048.jpg','icons/f049.jpg','icons/f050.jpg','icons/f051.jpg','icons/f052.jpg','icons/f053.jpg','icons/f054.jpg','icons/f055.jpg','icons/f056.jpg','icons/f057.jpg','icons/f058.jpg','icons/f059.jpg','icons/f060.jpg','icons/f061.jpg','icons/f062.jpg','icons/f063.jpg','icons/f064.jpg','icons/f065.jpg','icons/f066.jpg','icons/f067.jpg','icons/f068.jpg','icons/f069.jpg','icons/f070.jpg','icons/m001.jpg','icons/m002.jpg','icons/m003.jpg','icons/m004.jpg','icons/m005.jpg','icons/m006.jpg','icons/m007.jpg','icons/m008.jpg','icons/m009.jpg','icons/m010.jpg','icons/m011.jpg','icons/m012.jpg','icons/m013.jpg','icons/m014.jpg','icons/m015.jpg','icons/m016.jpg','icons/m017.jpg','icons/m018.jpg','icons/m019.jpg','icons/m020.jpg','icons/m021.jpg','icons/m022.jpg','icons/m023.jpg','icons/m024.jpg','icons/m025.jpg','icons/m026.jpg','icons/m027.jpg','icons/m028.jpg','icons/m029.jpg','icons/m036.jpg','icons/m037.jpg','icons/m038.jpg','icons/m040.jpg','icons/m041.jpg','icons/m042.jpg','icons/m044.jpg','icons/m045.jpg','icons/m046.jpg','icons/m048.jpg','icons/m049.jpg','icons/m050.jpg'];
+/* Fotos fixas dos clientes da lista de conversas: elas nunca entram no grupo. */
+const PHOTO_PRIV={m001:1,m004:1,m006:1,m007:1,m009:1,m012:1,m013:1,m015:1,f003:1,f004:1,f005:1,f007:1,f010:1,f011:1,f012:1};
+function sexoDe(u){
+  var g=nameGender(u.name);
+  if(g==='n') g=nameGender(String(u.dn||'').split(/\s+/)[0]);
+  return g==='f' ? 'f' : 'm';
+}
+/* Id de cada foto de pessoa. Toda foto entra uma vez so no app, seja nas conversas
+   da tela inicial, seja no grupo: PHOTO_LEDGER marca quem ja levou qual foto e
+   endorsaFoto recusa foto que nao existe mais ou que ja esta em uso. */
+var PHOTO_LEDGER={};
+function pegaFoto(nome){
+  if(!nome||PHOTO_LEDGER[nome])return null;
+  PHOTO_LEDGER[nome]=1;
+  return 'icons/'+nome+'.jpg';
+}
+function endorsaFoto(url){
+  var nome=String(url||'').replace(/^icons\//,'').replace(/\.jpg$/,'');
+  PHOTO_LEDGER[nome]=1;
+  return url;
+}
+function montaPools(){
+  var P={m:[],f:[],n:[]};
+  function nomeM(i){return 'm'+String(i).padStart(3,'0');}
+  function nomeF(i){return 'f'+String(i).padStart(3,'0');}
+  /* so entram arquivos que existem de verdade na pasta icons */
+  function existe(n){return PHOTOS.indexOf('icons/'+n+'.jpg')>=0;}
+  for(var i=1;i<=PHOTO_M;i++)if(existe(nomeM(i))&&!PHOTO_PRIV[nomeM(i)])P.m.push('icons/'+nomeM(i)+'.jpg');
+  for(var j=1;j<=PHOTO_F;j++)if(existe(nomeF(j))&&!PHOTO_PRIV[nomeF(j)])P.f.push('icons/'+nomeF(j)+'.jpg');
+  return P;
+}
+const PH=montaPools();
+/* 93 pessoas do grupo com foto cada uma (47 mulheres e 46 homens); as outras ficam com a inicial. */
+const QUOTA={m:46,f:47}, Q_USADO={m:0,f:0};
+MEMBER_IDS.forEach(function(id){
+  var g=sexoDe(USERS[id]);
+  if(Q_USADO[g]>=QUOTA[g])return;
+  var pool=PH[g], foto=null;
+  while(pool && pool.length && !foto){ foto=pegaFoto(String(pool.shift()).replace(/^icons\//,'').replace(/\.jpg$/,'')); }
+  if(!foto)return;
+  Q_USADO[g]++;
+  USERS[id].img=foto;
+});
+const COLS = ['#d26c64', '#d27974', '#85a67d', '#c2986d', '#8b97cf', '#968f6e', '#6d7f86', '#79919d', '#8a7f8d', '#a18292', '#96ac82', '#d89284', '#7d9d54', '#7d8ba3', '#cf8ead'];
+</script>
+<script>
+function hm(t){var d=new Date(t*60000);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function ini(n){return String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(function(part){return part.charAt(0).toUpperCase();}).join('');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function colOf(k){var s=0;for(var i=0;i<k.length;i++)s+=k.charCodeAt(i);return COLS[s%COLS.length];}
+
+/* ==================== plano de mensagens ==================== */
+/* Quem fala de dinheiro: os valores normais sao 100, 300, 500 e 1.000.
+   2.000, 3.000, 5.000 e 10.000 aparecem uma vez cada, como fora da curva. */
+var NATURAL_LINES=[
+  'ok bot sent, running here and it already paid today',
+  'just to say thanks, another solid day here',
+  'can i recommend this bot to a friend?',
+  'sent the bot to my cousin, he wants in too',
+  'best thing i found this month honestly',
+  'already told 2 friends about it',
+  'running smooth over here, same as always',
+  'all closed green today, no surprises',
+  'i just sent it to my group chat',
+  'anyone else getting steady results like this?',
+  'third day and still consistent',
+  'works fine on my phone too',
+  'woke up to it already green, love it',
+  'my brother wants the link too',
+  'Good morning everyone, how was it yesterday for you?',
+  'ty for sending it, working great',
+  'closed the day green, thanks guys',
+  'started operating today, no issues at all',
+  'recommended it to everyone at work',
+  'ok it is live now, let us see',
+  'second day, same thing, all good',
+  'bot is trading, all green',
+  'did not expect it to be this quick',
+  'thanks for the help earlier, all good now',
+  'already operating here too',
+  'nice, mine is running since yesterday',
+  'anyone starting today? it is easy',
+  'told my neighbour about it already',
+  'just forwarded the bot to 3 people',
+  'Thank you, it is already working. Running since this morning.',
+  'Already started positive here, first trade came out in profit.',
+  'I would like to buy the bot. How do I proceed?',
+  'ok',
+  'Good morning, mine has been running since last night.',
+  'Good morning, I would like to get one license, how do I go about it?',
+  'I would like to get one license, is it available today?',
+  'thx, already operating here',
+  'second day here, everything working as expected',
+  'this thing is sick, ngl',
+  'ngl i was skeptical, not anymore',
+  'bro it actually works, i am shocked',
+  'no cap, first day and it is already going',
+  'let us go, first one came through',
+  'my guy, this thing just delivers every day',
+  'ngl i thought it was a scam, my bad',
+  'it is doing its thing, i am just here watching',
+  'bro the numbers do not lie',
+  'app is clean, runs smooth all day',
+  'sent it to the group chat, half of them asked for the link',
+  'anyone else up at 3 am watching this lol',
+  'ngl i keep refreshing the app',
+  'sheesh, just opened another one',
+  'bet, i am sending it to my brother tonight',
+  'ok i am sold, second account done',
+  'did not think i would be the guy posting screenshots lol',
+  'my cousin wants the link, can i send it?',
+  'haha ok i get it now, this is easy',
+  'walked away for an hour, came back green',
+  'honestly the best thing i have found this year',
+  'i am on day 3 and it is holding up',
+  'no way, i just got the notification',
+  'lmao my girl thinks i am texting someone',
+  'app has been solid all week',
+  'works the same on my old phone',
+  'still running from this morning, all green',
+  'anyone else here since this morning?',
+  'i left it running while i worked',
+  'the whole thing runs on its own, i just watch',
+  'showed my brother and he could not believe it',
+  'one week in and no issues so far',
+  'i check it once in the morning and that is it',
+  'everything green so far',
+  'it just closed another one',
+  'no complaints here',
+  'my screen time went up since this started',
+  'my notifications do not stop today',
+  'same result here, no surprises',
+  'first day and it is already doing its thing',
+  'my internet dropped for a bit and it kept going',
+  'i want to put a bit more in next week',
+  'still the same rhythm as yesterday',
+  'reading this group every morning is a habit now',
+  'i was going to wait, glad i did not',
+  'everything running here, nothing to report',
+  'i barely look at it anymore, it just runs',
+  'i told two friends and both are in now',
+  'i like that i do not have to babysit it',
+  'still here, still green',
+  'sent the link to my brother in law, he is testing it',
+  'nothing to complain about so far',
+  'i have it on since monday, no issues at all',
+  'good to see people getting results today',
+  'how did it go for you today?',
+  'anyone else green today?',
+  'how was today for you guys?',
+  'today went well for me, same as always',
+  'mine closed green again today',
+  'perfect, exactly like yesterday',
+  'hit what i expected today, no drama',
+  'same here, all green since this morning',
+  'yep, running like always',
+  'smooth day here too',
+  'green again, love this',
+  'today was clean, no bumps',
+  'another day, another green one',
+  'it did exactly what it was supposed to',
+  'mine is still going, all good',
+  'closed in profit again, nice',
+  'what about you guys, good day too?',
+  'easy day here, nothing changed',
+  'consistent as always',
+  'every day the same story, green'
+];
+var FOLLOW_UPS=[
+  'ok that is actually crazy',
+  'nice, congrats',
+  'i am on day 2, so far so good',
+  'same here, yesterday was good and today too',
+  'going to send it to my cousin too',
+  'this is a lot better than what i was using',
+  'anyone else get their first one today?',
+  'ok i will try it tonight',
+  'nice run today, congrats',
+  'that is what i wanted to hear',
+  'i can finally plan the week a bit better',
+  'glad i found it when i did',
+  'let us go',
+  'bro that is crazy, congrats',
+  'sheesh, nice one',
+  'ngl i am kinda jealous',
+  'ok now i believe it',
+  'that is what is up',
+  'gg, nice',
+  'respect, that was fast',
+  'damn, congrats man',
+  'i told you it would work lol',
+  'haha look at us',
+  'lmao that is wild',
+  'no cap, that is nuts',
+  'clean run',
+  'ok ok, i am convinced',
+  'bet, i will do it tonight',
+  'big congrats',
+  'that is a great start',
+  'nice, keep it going',
+  'lucky guy, congrats',
+  'haha yes, that is the way',
+  'solid, congrats',
+  'i am next then',
+  'ok you convinced me',
+  'love to see it',
+  'that is awesome man',
+  'nice one, congrats',
+  'sheesh, respect',
+  'good stuff man',
+  'that is the dream right there',
+  'haha now a new car next',
+  'looking good, congrats',
+  'yeah i would be happy with that too',
+  'what a day, congrats'
+];
+/* Assuntos do dia a dia: entram como frase normal, nunca como resposta a um print. */
+var DAILY_LINES=[
+  'rain finally stopped here',
+  'made coffee and forgot it on the counter again lol',
+  'my dog took the warmest spot on the sofa, again',
+  'just back from the store, place was packed',
+  'new phone still taking me a while to get used to',
+  'traffic was insane today',
+  'finally a quiet evening at home',
+  'my lunch was cold by the time i remembered it',
+  'trying a new recipe tonight, wish me luck',
+  'the cat knocked my water over again',
+  'i need a longer weekend',
+  'caught up with my brother after work',
+  'still unpacking from the move',
+  'these new headphones sound great',
+  'been unusually warm here',
+  'spent way too long looking for my keys',
+  'that playlist has been on repeat all day',
+  'long monday, glad it is over',
+  'left my umbrella at work again'
+];
+var MEDIA_POSTS=[
+  {text:'Finally got the RTX 5090 for my build. I’ve been planning this upgrade for ages, really grateful I could make it happen.',media:'icons/achievement-rtx5090.jpg'},
+  {text:'Picked up the R1 today. Still feels unreal seeing it parked at home. Thanks for the opportunity.',media:'icons/achievement-r1.jpg'},
+  {text:'Got the new iPhone 18 today. I’ve wanted one for a while, honestly thank you for the chance to do this.',media:'icons/achievement-iphone18.jpg'},
+  {text:'Finally brought home the PS5 I’d been saving for. This one feels special, really appreciate the opportunity.',media:'icons/achievement-ps5.jpg'},
+  {text:'Picked up the Boss watch today. I used to just look at these in the shop, grateful I could get one for myself.',media:'icons/achievement-boss-watch.jpg'},
+  {text:'Second payout landed today. That is two in a row, really happy with this one.',media:'icons/achievement-cash.jpg'},
+{text:'I wanted this iPhone so much that I bought two. One for me and one to give to my girlfriend, she had no idea.',media:'icons/achievement-iphone-pair.jpg'},
+{text:'Finally gave my wife the iPhone she kept looking at. Took a few weeks of planning and it is done.',media:'icons/achievement-iphone-gift.jpg'},
+{text:'Put the down payment on the new car today. Big step for me, thank you for the opportunity.',media:'icons/achievement-newcar.jpg'},
+{text:'Swapped my car for a newer one this week. Driving out with the key in my hand still feels unreal.',media:'icons/achievement-audi.jpg'},
+{text:'Taking a few days off at the hotel. First real break in months, needed this.',media:'icons/achievement-hotel.jpg'},
+{text:'Bought everything I had been putting off for months. Today I finally got around to it.',media:'icons/achievement-shopping.jpg'}
+];
+var mediaSlots=[];
+for(var slotIndex=0;slotIndex<40;slotIndex++)mediaSlots.push(slotIndex);
+for(var shuffleIndex=mediaSlots.length-1;shuffleIndex>0;shuffleIndex--){
+  var swapIndex=Math.floor(Math.random()*(shuffleIndex+1));
+  var swapValue=mediaSlots[shuffleIndex];
+  mediaSlots[shuffleIndex]=mediaSlots[swapIndex];
+  mediaSlots[swapIndex]=swapValue;
+}
+var MEDIA_POSTS_BY_SLOT={};
+for(var mediaIndex=0;mediaIndex<MEDIA_POSTS.length;mediaIndex++){
+  MEDIA_POSTS_BY_SLOT[mediaSlots[mediaIndex]]=MEDIA_POSTS[mediaIndex];
+}
+var GAIN_VALORES=[100,300,500,1000], ganPilha=[], ganRecentes=[];
+function ganValor(){
+  if(!ganPilha.length){
+    ganPilha=[];
+    GAIN_VALORES.forEach(function(v){ for(var r=0;r<3;r++) ganPilha.push(v); });
+    for(var j=ganPilha.length-1;j>0;j--){var s=Math.floor(Math.random()*(j+1));var t=ganPilha[j];ganPilha[j]=ganPilha[s];ganPilha[s]=t;}
+  }
+  var v=ganPilha.pop(), t=0;
+  while(ganRecentes.indexOf(v)>=0 && ganPilha.length && t<20){ v=ganPilha.pop(); t++; }
+  ganRecentes.push(v); while(ganRecentes.length>9)ganRecentes.shift();
+  return '$'+String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+var SORTUDOS=[{v:2000,q:3},{v:3000,q:2},{v:5000,q:2},{v:10000,q:1}], sortPilha=[];
+function sortudo(){
+  if(!sortPilha.length){
+    sortPilha=[];
+    SORTUDOS.forEach(function(s){ for(var r=0;r<s.q;r++) sortPilha.push(s.v); });
+    for(var j=sortPilha.length-1;j>0;j--){var s=Math.floor(Math.random()*(j+1));var t=sortPilha[j];sortPilha[j]=sortPilha[s];sortPilha[s]=t;}
+  }
+  return '$'+String(sortPilha.pop()).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+var GAIN_LINES=[
+  'today was {M}, same as always',
+  'closed the day with {M}',
+  'made {M} today, all good',
+  'perfect, {M} and nothing went wrong',
+  'went well, {M} today',
+  '{M} today. no complaints from me',
+  'closed at {M}, clean',
+  '{M} for me today. slept good after that',
+  '{M} and it is not even dinner time',
+  'another {M} day. steady',
+  'pulled {M} today. felt real good',
+  '{M} in the account, i checked twice to be sure',
+  'today was {M}. i will take it',
+  '{M} today, rent is covered',
+  'made {M} and went straight to the gym. solid',
+  '{M}. lowkey unreal',
+  '{M} today. i was not expecting that',
+  'first week and {M}. i am in',
+  '{M} today. thank you to whoever built this',
+  'opened the app: {M}. good good',
+  '{M} and my wife already asked how it works',
+  'ended the day with {M}. smooth',
+  '{M}. now i can breathe a bit',
+  '{M} today. this is the way',
+  'up to {M} today. no stress',
+  '{M}. i am not touching it, just watching',
+  'made {M} and took the family out for dinner',
+  '{M} today, second day in a row',
+  '{M}. still not used to seeing that number',
+  'today hit {M}. keeping this one',
+  '{M} in one day. wild',
+  '{M} and i only checked the app twice',
+  '{M} today. my brother saw it and wants in',
+  'yessir, {M} today',
+  'that is {M} since monday. not bad at all',
+  '{M} and i did not even wake up early',
+  'just hit {M}. coffee tastes better now',
+  '{M} today. i am gonna be honest, did not think it would',
+  '{M} today. nothing else to say',
+  'man this is nice, {M} already',
+  '{M}. my mom thinks i am doing something shady lol',
+  '{M} today. first of many i hope',
+  'took {M} out today. treated myself to a steak',
+  '{M} and i am still at work. multitasking i guess',
+  '{M} today. honestly did not believe the numbers at first',
+  'hit {M} today, same result as yesterday',
+  '{M} today and it is still running',
+  'closed {M}. exactly what i expected',
+  'man, {M} and it is only lunch time',
+  'bing, {M}. i could get used to this'
+];
+/* Quem foi de all in hoje: fala de risco e critica o valor fora da curva. */
+var GAIN_ALTO=[
+  'i did not hold back today, came out with {M}',
+  'went full send this time, {M} and i am still shaking',
+  'took the gamble and it paid, {M}',
+  'said why not, hit {M}',
+  '{M}. i know, i know, i was not careful at all',
+  'risked it all today, {M} and i am still here',
+  'my hands were shaking, {M}',
+  '{M} today. i bet big and it worked',
+  'i put everything on the line, {M} and i am done for the month',
+  '{M}. bold day, i know',
+  'not saying everyone should do what i did, but {M}',
+  'went all in and closed {M}',
+  'i was not going to stop, ended up with {M}',
+  'big risk today, {M} and it paid off',
+  '{M}. someone tell me to stop, i am not stopping lol',
+  'haha {M}. i told myself no more, then i did one more',
+  'woke up and decided to go big, {M}',
+  '{M} and i am not even going to explain how',
+  'i did not hold back again, {M}',
+  '{M}. no fear, no regrets'
+];
+var DECKS={};
+function deckPick(key,arr){
+  var d=DECKS[key];
+  if(!d||!d.length){
+    d=DECKS[key]=arr.slice();
+    for(var j=d.length-1;j>0;j--){var s=Math.floor(Math.random()*(j+1));var t=d[j];d[j]=d[s];d[s]=t;}
+  }
+  return d.pop();
+}
+/* ==================== conversa do grupo ==================== */
+/* Num grupo de 316 pessoas so uma parte fala: uns poucos falam o dia inteiro e
+   a maioria fica calada. Cada um mantem o proprio jeito de escrever, a propria
+   faixa de valor e o proprio horario. As mensagens chegam em rajada e o grupo
+   fica mudo no meio do dia. E isso que tira a cara de robo: nem todo mundo
+   responde, o mesmo valor repete, alguem perde e sempre tem alguem falando de
+   outra coisa no meio. */
+
+/* O bot entrega 100, 300, 500 ou 1,000. Quem esta no plano ilimitado tira
+   acima de 1,000 ate 5,000. Nao existe valor quebrado tipo 137 ou 480. */
+var VALORES_BAIXOS=[100,100,300,300,500,500];
+var VALORES_BASE=[100,300,500,1000];
+var VALORES_ALTOS=[1200,1340,1450,1500,1630,1740,1840,1960,2140,2270,2480,2650,2870,2980,3260,3380,3540,3690,3860,3980,4120,4260,4480,4730,4950,5000];
+function gvValor(plano){
+  if(plano==='alto') return VALORES_ALTOS[Math.floor(Math.random()*VALORES_ALTOS.length)];
+  if(plano==='mil') return Math.random()<0.5 ? 1000 : 500;
+  if(plano==='base') return VALORES_BASE[Math.floor(Math.random()*VALORES_BASE.length)];
+  return VALORES_BAIXOS[Math.floor(Math.random()*VALORES_BAIXOS.length)];
+}
+function gvNum(v){
+  var r=Math.random(), milhar=String(v).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  /* valor redondo vira 1k / 2k; valor quebrado (1.340) aparece inteiro, que e
+     como a pessoa escreve o numero que esta no app */
+  if(v%1000===0 && r<0.75) return (v/1000)+'k';
+  if(v>=1000 && v%100===0 && r<0.5) return (v/1000).toFixed(1).replace('.0','')+'k';
+  if(r<0.4) return '$'+milhar;
+  return milhar;
+}
+/* Cada pessoa escreve sempre do mesmo jeito. Quem digita so o numero nunca
+   escreve frase inteira; quem escreve "good morning sir" continua assim. */
+var VOZES=[
+  {g:['{v}','{v} today','{v} here','{v}, done','{v} and more coming','{v} today, going again'],
+   r:['nice','good',':)','ok']},
+  {g:['made {v} today','closed {v} here','{v} and out','took {v} this morning','ended the day at {v}','{v} before noon'],
+   r:['nice one','good job','solid','well done']},
+  {g:['{v} today 🔥','lets gooo {v}','{v} and i am just warming up 🔥','we are eating today, {v}','{v} 🔥🔥'],
+   r:['🔥🔥','lets go','my guy','{a}? that is what i am talking about']},
+  {g:['sir, today i make {v}','today i make {v} sir, thank you','i am new here, today {v}','very good sir, {v} today','{v} today and i am happy'],
+   r:['very good sir','congratulation','nice sir','thank you sir','god bless you sir','i will try today sir'], max:1200},
+  {g:['closed {v} before lunch, done for the day','started at 8 and closed {v} by 11','{v} before noon, rest of the day free','was going for more but closed at {v}, no regrets','closed {v} and left it there'],
+   r:['nice one, i would have closed earlier','well played','{a}? that is a good day','closed mine in the morning too']},
+  {g:['{v} lol','{v} before lunch, more coming','{v} and i am still at work haha','bro {v} today','my wife thinks i am working lol, {v}'],
+   r:['lol','bro','haha nice','send the print']},
+  {g:['just joined, first day, {v}','day 2, {v} here','first week, {v} today','still learning, {v} so far'],
+   r:['thanks','starting today too','congrats','nice, hope i get there'], max:900},
+  {g:['day 21 green, {v} today','same as always, {v}','{v} today, nothing new','three weeks running, {v} again','routine, {v}'],
+   r:['it is always like this','stay consistent','see, told you it works','that is how it goes']}
+];
+/* quem passa de 1,000 esta no plano ilimitado, o ultimo e o mais caro */
+var GV_PLANO=[
+  '{v} today, the unlimited plan pays for itself',
+  'unlimited plan here, {v} today, no limit',
+  'i took the last unlimited slot and it gave {v}',
+  'this is the unlimited one, {v} today',
+  '{v} and it is still running, unlimited plan',
+  'best thing i bought was the unlimited plan, {v} today'
+];
+/* susto de quem ve valor alto: emoji sozinho, do jeito que se manda no telegram */
+var SUSTO=['😱','😳','🤯','😱😱','😳😳','🤑','🔥'];
+/* reacoes curtas: pool grande porque nenhuma frase pode aparecer duas vezes */
+var GV_REACAO_VAL=['{a}, nice','wow {a}','{a}? respect','good {a}','{a} in one day, nice',
+ '{a}? big day','{a}, congrats','{a} and still going, respect','now that is {a}','{a} on the screen, good',
+ 'nice {a}','{a} here too','i want that {a}','{a}, well done','{a} is my goal','congrats on {a}',
+ '{a}, keep it up','what a {a}','{a}, legend','{a} is crazy','i would take {a} any day','{a}? unreal',
+ '{a} closed already, nice','see, {a} works','{a}, that is the way','{a} before lunch, respect'];
+var RESPOSTAS=['nice','nice one','good one','good stuff','great','awesome','amazing',
+ 'solid','well done','respect','legend','congrats','big day','beautiful','impressive',
+ 'insane','on fire','that is great','good job','very nice','keep going','let us go',
+ 'wow','unreal','that is what i like','great start','fantastic','superb','excellent',
+ 'quality','strong','the best','mad respect','go on','top','brilliant','what a day',
+ 'that is it','finally','happy for you','you deserve it','nice work','great work'];
+var PRINTS=[
+  {v:100,img:'prints/p01.jpg'},
+  {v:100,img:'prints/p02.jpg'},
+  {v:100,img:'prints/p03.jpg'},
+  {v:300,img:'prints/p04.jpg'},
+  {v:300,img:'prints/p05.jpg'},
+  {v:300,img:'prints/p06.jpg'},
+  {v:500,img:'prints/p07.jpg'},
+  {v:500,img:'prints/p08.jpg'},
+  {v:500,img:'prints/p09.jpg'},
+  {v:500,img:'prints/p10.jpg'},
+  {v:500,img:'prints/p11.jpg'},
+  {v:500,img:'prints/p12.jpg'},
+  {v:1000,img:'prints/p13.jpg'},
+  {v:1000,img:'prints/p14.jpg'},
+  {v:1000,img:'prints/p15.jpg'},
+  {v:1000,img:'prints/p16.jpg'},
+  {v:1000,img:'prints/p17.jpg'},
+  {v:1200,img:'prints/p18.jpg'},
+  {v:1340,img:'prints/p19.jpg'},
+  {v:1500,img:'prints/p20.jpg'},
+  {v:1630,img:'prints/p21.jpg'},
+  {v:1840,img:'prints/p22.jpg'},
+  {v:2140,img:'prints/p23.jpg'},
+  {v:2480,img:'prints/p24.jpg'},
+  {v:2870,img:'prints/p25.jpg'},
+  {v:3260,img:'prints/p26.jpg'},
+  {v:3540,img:'prints/p27.jpg'},
+  {v:3980,img:'prints/p28.jpg'},
+  {v:4260,img:'prints/p29.jpg'},
+  {v:4730,img:'prints/p30.jpg'}
+];
+var RESPOSTA_FOTO=['congrats','how long did it take?','nice, well deserved','respect',
+ 'that is the goal right there','how long did it take you?','now that is a view',
+ 'what a screen','goals','well deserved','that is the dream','looking good'];
+/* pergunta de verdade e a resposta que ela costuma receber */
+var TROCAS=[
+  ['anyone withdrew this week?','took 20 min for me, arrived the same day'],
+  ['how long have you been on it?','since the middle of last month, all green'],
+  ['do you leave it on all day?','i leave it running, it does the rest'],
+  ['does it work on saturday too?','works every day, no break'],
+  ['is it one license per phone?','one per account, works fine here'],
+  ['anyone here on the unlimited plan?','i am, it pays for itself'],
+  ['how is it going today?','1,000 so far, still running'],
+  ['anyone got the 5k already?','1.8k was my best so far'],
+  ['my cousin wants in too','send him the link, worth every cent']
+];
+/* assunto que nao e dinheiro: e o que mais humaniza o grupo */
+var FORA=[
+  {t:'rain here all day, perfect to stay home'},
+  {t:'coffee then the app, same routine',h:[5,10]},
+  {t:'lunch then back, good luck everyone',h:[11,15]},
+  {t:'on vacation and still checking here lol'},
+  {t:'slept well, woke up to green',h:[6,12]},
+  {t:'working from home today, even better',h:[6,17]},
+  {t:'my neighbor asked what i am smiling at lol'},
+  {t:'nice weather here today'},
+  {t:'just got back from the gym, checking now',h:[17,23]},
+  {t:'anyone else on night shift?',h:[20,24]},
+  {t:'anyone watching the game later?',h:[15,23]},
+  {t:'still up? good night all',h:[21,24]},
+  {t:'back from work, anything good today?',h:[17,23]},
+  {t:'my wife already sent me the shopping list lol'},
+  {t:'saving for a trip, this is helping',h:[9,22]},
+  {t:'phone on the desk all day, best worker here lol'}
+];
+/* As conquistas entram no meio da conversa: alguem conta a historia do que
+   comprou com o que ja saiu do bot, e a foto vem junto. */
+var GV_MEDIA=[
+  {text:'three weeks running it and the 5090 is here. my old one was dying lol',media:'icons/achievement-rtx5090.jpg'},
+  {text:'picked up the r1 today. i keep going to the garage to look at it',media:'icons/achievement-r1.jpg'},
+  {text:'new phone day. paid in cash, first time in years',media:'icons/achievement-iphone18.jpg'},
+  {text:'finally got the ps5 i kept putting off. today was the day',media:'icons/achievement-ps5.jpg'},
+  {text:'second payout this month. took it out in cash just to feel it',media:'icons/achievement-cash.jpg'},
+  {text:'put the down payment on the car today. took a few months of running it',media:'icons/achievement-newcar.jpg'},
+  {text:'took a few days at the hotel with the family. needed it',media:'icons/achievement-hotel.jpg'},
+  {text:'paid everything i owed this week. feels light',media:'icons/achievement-shopping.jpg'},
+  {text:'my wife kept looking at this phone in the shop. gave it to her today',media:'icons/achievement-iphone-gift.jpg'},
+  {text:'bought two, one for me and one for my girl. she had no idea',media:'icons/achievement-iphone-pair.jpg'},
+  {text:'the watch i used to only look at through the window. got it today',media:'icons/achievement-boss-watch.jpg'},
+  {text:'swapped my old car for this one. still feels unreal to drive out with it',media:'icons/achievement-audi.jpg'}
+];
+function gvSaudacao(h){
+  if(h>=6 && h<12) return ['morning everyone','morning all','good morning guys','morning, good luck today'][Math.floor(Math.random()*4)];
+  if(h>=12 && h<17) return ['afternoon all','good afternoon','afternoon, how is it going'][Math.floor(Math.random()*3)];
+  if(h>=18 && h<23) return ['evening all','good evening','closing here, see you tomorrow'][Math.floor(Math.random()*3)];
+  return ['still up?','late here, closing the day'][Math.floor(Math.random()*2)];
+}
+
+var CHAT_LINES=[];
+(function(){
+  function embaralha(a){
+    for(var j=a.length-1;j>0;j--){var s=Math.floor(Math.random()*(j+1));var t=a[j];a[j]=a[s];a[s]=t;}
+    return a;
+  }
+  function semRepetir(pool,mem,ultimos){
+    var livres=pool.filter(function(x){ return mem.indexOf(x)<0; });
+    if(!livres.length){ mem.length=0; livres=pool; }
+    var escolha=livres[Math.floor(Math.random()*livres.length)];
+    mem.push(escolha); if(mem.length>ultimos) mem.shift();
+    return escolha;
+  }
+  var memTroca=[], memFora=[], memFoto=[], memPlano=[];
+
+  /* 1. elenco: 56 pessoas falam, o resto do grupo fica calado. Quem fala muito
+     fala todo dia; quem fala pouco aparece uma vez. */
+  /* plano de valor: a maioria fica no 100/300/500, alguns no 1,000 e poucos no
+     ilimitado, que tira acima de 1,000 ate 5,000 */
+  var PLANOS=['baixo','baixo','baixo','baixo','base','base','base','mil','mil','alto','alto'];
+  /* o que a pessoa faz no grupo. Uma pessoa nao mistura tudo no mesmo dia. */
+  var PAPEIS=['relator','relator','relator','relator','relator','relator','relator','relator','relator','relator','relator','relator','reacao','reacao','reacao','pergunta','pergunta','fora','fora','foto'];
+  var ids=embaralha(MEMBER_IDS.slice()), n=0, gente=[], PESO=0;
+  [[6,7],[14,4],[20,2],[16,1]].forEach(function(c){
+    for(var i=0;i<c[0];i++,n++){
+      var voz=VOZES[n%VOZES.length], plano=PLANOS[(n*7)%PLANOS.length];
+      if(voz.max && voz.max<=900) plano='baixo';
+      else if(voz.max && plano==='alto') plano='mil';
+      var papel=PAPEIS[(n*13)%PAPEIS.length];
+      if(plano==='alto' && papel!=='relator') papel='relator';
+      gente.push({id:ids[n], voz:voz, plano:plano, papel:papel, peso:c[1], falas:0});
+      PESO+=c[1];
+    }
+  });
+  /* 30 prints do app, cada um de uma conta e de um par diferente. Quem tem
+     valor acima de 1,000 e do plano ilimitado, entao esses prints vao para
+     quem esta no alto. */
+  (function(){
+    var rank={alto:0,mil:1,base:2,baixo:3};
+    var fila=gente.filter(function(g){ return g.papel!=='fora' && g.papel!=='pergunta'; });
+    embaralha(fila);
+    fila.sort(function(a,b){ return rank[a.plano]-rank[b.plano]; });
+    var lista=PRINTS.slice().sort(function(a,b){ return b.v-a.v; });
+    for(var i=0;i<lista.length && i<fila.length;i++){
+      var g=fila[i], pr=lista[i];
+      g.papel='foto'; g.print=pr;
+      g.plano = pr.v>1000 ? 'alto' : pr.v===1000 ? 'mil' : 'base';
+      g.valorDia=pr.v; g.valorDiaDia=new Date().toDateString();
+    }
+  })();
+
+  /* quem conta a historia de uma conquista: a foto entra no meio do dia */
+  (function(){
+    var fila=embaralha(gente.filter(function(g){ return !g.print && g.papel!=='fora' && g.papel!=='pergunta'; }));
+    var lista=GV_MEDIA.slice(); embaralha(lista);
+    for(var i=0;i<lista.length && i<fila.length;i++){ fila[i].foto=lista[i]; }
+  })();
+
+  function escolhe(evitar){
+    var alvo=Math.random()*PESO, acc=0, p=null;
+    for(var i=0;i<gente.length;i++){ acc+=gente[i].peso; if(alvo<=acc){ p=gente[i]; break; } }
+    if(!p) p=gente[gente.length-1];
+    /* ninguem vira locutor: quem ja falou 8 vezes sai da rodada */
+    if((p.falas||0)>=8) return escolhe(evitar);
+    if(evitar && p.id===evitar) return escolhe(evitar);
+    p.falas=(p.falas||0)+1;
+    return p;
+  }
+
+  /* 2. ritmo: rajadas de 2 a 5 mensagens em poucos minutos, depois o grupo fica
+     mudo por meia hora. Nada de uma mensagem a cada 9 minutos certinho. */
+  var TOTAL=110, agora=Math.floor(Date.now()/60000), tempos=[], t=agora-2;
+  while(tempos.length<TOTAL){
+    var rajada=2+Math.floor(Math.random()*4);
+    for(var i=0;i<rajada && tempos.length<TOTAL;i++){ tempos.push(t); t-=1+Math.floor(Math.random()*3); }
+    t-=8+Math.floor(Math.random()*35);
+  }
+  tempos.sort(function(a,b){ return a-b; });
+  /* madrugada quase muda: de 2h a 5h so quem esta em outro fuso aparece */
+  tempos=tempos.filter(function(m,i){
+    var h=new Date(m*60000).getHours();
+    return h>=6 || h<2 || i%6===0;
+  });
+
+  /* os 30 prints entram espalhados pelo dia inteiro, nunca tudo no comeco */
+  var PRINTS_EM={};
+  (function(){
+    var total=tempos.length, n=Math.min(PRINTS.length,30);
+    /* distancia entre um print e outro varia: as vezes 1 mensagem, as vezes 10 */
+    var gaps=[];
+    for(var i=0;i<n-1;i++) gaps.push([1,1,2,2,3,3,4,4,5,6,7,8,9,10][Math.floor(Math.random()*14)]);
+    var soma=gaps.reduce(function(a,b){return a+b;},0);
+    var alvoTotal=Math.max(n+2, total-4), fator=soma?alvoTotal/soma:1;
+    var pos=2+Math.floor(Math.random()*3), usados={};
+    for(var i=0;i<gaps.length;i++){
+      var g=Math.max(1,Math.round(gaps[i]*fator));
+      pos+=g;
+      while(pos<total-1 && usados[pos]) pos++;
+      if(pos<total-1){ usados[pos]=1; PRINTS_EM[pos]=1; }
+    }
+    /* se algum print ficou de fora, entra no primeiro buraco que sobrar */
+    var faltam=n-Object.keys(PRINTS_EM).length;
+    for(var k=2; faltam>0 && k<total-1; k++){
+      if(!PRINTS_EM[k] && !PRINTS_EM[k-1] && !PRINTS_EM[k+1]){ PRINTS_EM[k]=1; faltam--; }
+    }
+  })();
+
+  /* as fotos de conquista entram nos vaos, longe dos prints */
+  var FOTOS_EM={};
+  (function(){
+    var total=tempos.length, livres=[], i, k;
+    for(i=2;i<total-1;i++){ if(!PRINTS_EM[i] && !PRINTS_EM[i-1] && !PRINTS_EM[i+1]) livres.push(i); }
+    var quantas=GV_MEDIA.length;
+    if(!livres.length || quantas<1) return;
+    var passo=livres.length/quantas;
+    for(k=0;k<quantas;k++){ FOTOS_EM[livres[Math.min(livres.length-1,Math.floor(passo*k+passo/2))]]=1; }
+  })();
+
+  /* 3. as mensagens, uma por vez, na ordem do relogio */
+  var ev=[], slot=0, ultimo=null, ultimoTipo=null, ultimoValor=null, ultimoNum=0, fotos=0, ultModelos=[], ultValores=[], reacoesSeguidas=0, numFalado=0, repeteNum=0;
+  /* frase que so faz sentido em certo horario: "before lunch" nao aparece de noite */
+  var HORA_FRASE=[['before lunch',[10,16]],['by 11',[11,17]],['started 8',[6,14]],['good morning',[6,12]],['this morning',[6,14]],['tonight',[17,23]]];
+  function cabeHora(txt,h){
+    for(var i=0;i<HORA_FRASE.length;i++){
+      var f=HORA_FRASE[i];
+      if(txt.indexOf(f[0])>=0 && (h<f[1][0] || h>=f[1][1])) return false;
+    }
+    return true;
+  }
+  /* Cada frase-base tem um contador: o grupo usa primeiro as que ainda nao
+     apareceram, entao "send me that energy" nao volta a cada print. */
+  var usoTpl=Object.create(null);
+  function modelo(deck,h,p){
+    var meus=(p && p.usados) ? p.usados : [];
+    var op=deck.filter(function(x){ return meus.indexOf(x)<0 && cabeHora(x,h); });
+    if(!op.length) op=deck.filter(function(x){ return cabeHora(x,h); });
+    if(!op.length) op=deck;
+    var menor=Infinity;
+    for(var i=0;i<op.length;i++){ var c=usoTpl[op[i]]||0; if(c<menor) menor=c; }
+    var cand=op.filter(function(x){ return (usoTpl[x]||0)===menor; });
+    var m=cand[Math.floor(Math.random()*cand.length)];
+    usoTpl[m]=(usoTpl[m]||0)+1;
+    if(p){ p.usados=p.usados||[]; p.usados.push(m); if(p.usados.length>6) p.usados.shift(); }
+    return m;
+  }
+  function proximo(){ var m=tempos[Math.min(slot,tempos.length-1)]; slot++; return m; }
+  /* frase repetida nao entra: uma vez no grupo, nunca mais */
+  var unicas=Object.create(null);
+  function chave(t){ return String(t).trim().toLowerCase(); }
+  function add(who,texto,min,media){
+    if(!texto && !media) return false;
+    if(texto && unicas[chave(texto)]) return false;
+    if(ev.length && ev[ev.length-1].texto===texto && ev[ev.length-1].who===who) return false;
+    if(texto) unicas[chave(texto)]=1;
+    ev.push({who:who,texto:texto,min:min,media:media||null});
+    ultimo=who;
+    return true;
+  }
+  /* tenta varias frases ate achar uma inedita */
+  function tentarAdd(who,gerar,min,media){
+    for(var t=0;t<8;t++){
+      var tx=gerar();
+      if(tx && add(who,tx,min,media)) return true;
+    }
+    return false;
+  }
+  /* ninguem fala mais de 3 vezes, e quem fala de novo continua no mesmo assunto */
+  function todos(){ return gente.filter(function(g){ return (g.falas||0)<3 && !(g.print && !g.fotou); }); }
+  function pool(papel){ return todos().filter(function(g){ return g.papel===papel; }); }
+  function escolheDe(lista,evitar){
+    var opcoes=lista.filter(function(g){ return g.id!==evitar; });
+    if(!opcoes.length) opcoes=lista;
+    if(!opcoes.length) return null;
+    var total=0; opcoes.forEach(function(g){ total+=g.peso; });
+    var alvo=Math.random()*total, acc=0;
+    for(var i=0;i<opcoes.length;i++){ acc+=opcoes[i].peso; if(alvo<=acc) return opcoes[i]; }
+    return opcoes[opcoes.length-1];
+  }
+  /* o valor do dia e um so: quem falou 1.1k nao aparece depois falando 175 */
+  function valorDe(p){
+    if(!p.valorDia || p.valorDiaDia!==hoje) {
+      var v=gvValor(p.plano), tent=0;
+      while(ultValores.indexOf(v)>=0 && tent<6){ v=gvValor(p.plano); tent++; }
+      ultValores.push(v); if(ultValores.length>2) ultValores.shift();
+      p.valorDia=v; p.valorDiaDia=hoje;
+    }
+    return p.valorDia;
+  }
+  var hoje=new Date().toDateString();
+
+  var saudacoes=0;
+  /* o tipo de mensagem sai do papel da pessoa: quem conta ganho nao vira
+     repórter de configuracao no meio do dia */
+  function tipoDe(p){
+    if(p.papel==='fora') return (p.falas||0)>=2 ? 'reacao' : 'fora';
+    if(p.papel==='pergunta') return p.perguntou ? 'reacao' : 'troca';
+    if(p.papel==='foto') return p.fotou ? 'reacao' : 'foto';
+    if(p.papel==='reacao') return 'reacao';
+    return (p.falas||0)===0 ? 'relato' : (Math.random()<0.5 ? 'relato' : 'reacao');
+  }
+  while(slot<tempos.length){
+    var idxMsg=slot, min=proximo(), h=new Date(min*60000).getHours();
+    var p=escolheDe(todos(),ultimo);
+    var esperando=gente.filter(function(g){ return g.print && !g.fotou; });
+    /* o mesmo numero nao pode aparecer em 3 falas seguidas: troca de pessoa */
+    if(repeteNum>=2){
+      var outros=todos().filter(function(g){ return valorDe(g)!==numFalado; });
+      if(outros.length) p=outros[Math.floor(Math.random()*outros.length)];
+    }
+    var esperandoFoto=gente.filter(function(g){ return g.foto && !g.fotoOk && (g.falas||0)<2; });
+    if(!esperandoFoto.length) esperandoFoto=gente.filter(function(g){ return g.foto && !g.fotoOk; });
+    var forcado=false;
+    if(PRINTS_EM[idxMsg] && esperando.length){ p=esperando[Math.floor(Math.random()*esperando.length)]; forcado='print'; }
+    else if(FOTOS_EM[idxMsg] && esperandoFoto.length){ p=esperandoFoto[Math.floor(Math.random()*esperandoFoto.length)]; forcado='foto'; }
+    if(!p) break;
+    var tipo=forcado ? 'foto' : tipoDe(p);
+    /* duas reacoes seguidas no maximo: depois disso entra assunto fora ou pergunta */
+    if(tipo==='reacao' && ultimoTipo==='reacao' && reacoesSeguidas>=2) tipo=Math.random()<0.6?'fora':'troca';
+    /* e o mesmo numero nao pode ser comentado tres vezes seguidas */
+    if(tipo==='reacao'){
+      var vv=ultimoNum||0, milhar=String(vv).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+      var formas=[String(vv),milhar,(vv/1000)+'k',(vv/1000).toFixed(1).replace('.0','')+'k'];
+      var duas=ev.slice(-2).filter(function(e){
+        var tx=String(e.texto||'');
+        return vv && formas.some(function(f){ return f && tx.indexOf(f)>=0; });
+      }).length;
+      if(duas>=2) tipo=Math.random()<0.65?'fora':'troca';
+    }
+    /* de vez em quando alguem so chega e cumprimenta */
+    if(saudacoes<4 && Math.random()<0.05 && (p.papel==='relator'||p.papel==='reacao')) tipo='saudacao';
+    if(tipo==='reacao' && !ultimoValor) tipo='relato';
+    if(tipo==='foto' && !p.print && !p.foto && fotos>=3) tipo='relato';
+
+    if(tipo==='relato'){
+      var v=valorDe(p), s=gvNum(v), mulher=sexoDe(USERS[p.id])==='f';
+      var op=p.voz.g.filter(function(x){ return !(v>=1500 && /only/i.test(x)) && !(mulher && /my wife/i.test(x)); });
+      /* acima de 1,000 metade das vezes a pessoa fala do plano ilimitado */
+      function gerarRelato(){
+        if(v>1000 && Math.random()<0.5) return semRepetir(GV_PLANO,memPlano,4).split('{v}').join(s);
+        return modelo(op,h,p).split('{v}').join(s);
+      }
+      if(tentarAdd(p.id, gerarRelato, min)){
+        p.falas++; ultimoValor=s; ultimoNum=v; ultimoTipo='relato'; reacoesSeguidas=0;
+        if(v===numFalado) repeteNum++; else { numFalado=v; repeteNum=0; }
+      }
+    } else if(tipo==='reacao'){
+      var mulher2=sexoDe(USERS[p.id])==='f';
+      var reagiu;
+      if(ultimoNum>1000 && Math.random()<0.45){
+        /* quem ve 2k, 3k, 5k reage com a carinha de susto */
+        reagiu=tentarAdd(p.id, function(){ return SUSTO[Math.floor(Math.random()*SUSTO.length)]; }, min);
+      } else {
+        var rs=p.voz.r.concat(GV_REACAO_VAL).filter(function(x){ return !(mulher2 && /my wife/i.test(x)); });
+        if(Math.random()<0.15) rs=rs.concat(RESPOSTAS);
+        reagiu=tentarAdd(p.id, function(){ return modelo(rs,h,p).split('{a}').join(ultimoValor); }, min);
+      }
+      if(reagiu){ p.falas++; ultimoTipo='reacao'; reacoesSeguidas++; }
+      else { ultimoTipo='reacao'; reacoesSeguidas++; }
+    } else if(tipo==='troca'){
+      var tr=semRepetir(TROCAS,memTroca,10);
+      if(tentarAdd(p.id, function(){ return tr[0]; }, min)){ p.perguntou=true; p.falas++; }
+      reacoesSeguidas=0;
+      var quem=escolheDe(todos(),p.id);
+      if(quem){ if(tentarAdd(quem.id, function(){ return tr[1]; }, min+1+Math.floor(Math.random()*3))) quem.falas++; }
+      ultimoTipo='troca';
+    } else if(tipo==='fora'){
+      var foras=FORA.filter(function(x){ return !x.h || (h>=x.h[0] && h<x.h[1]); });
+      if(tentarAdd(p.id, function(){ return semRepetir(foras,memFora,6).t; }, min)){ p.falas++; ultimoTipo='fora'; }
+      reacoesSeguidas=0;
+    } else if(tipo==='foto' && p.print){
+      /* print do app: saldo do dia, conta e entradas fechadas */
+      var pr=p.print, pv=pr.v, pvTxt=gvNum(pv);
+      var legenda=Math.random()<0.5
+        ? ['{v} today','{v} here','{v}, closed','made {v} today','{v} on the app'][Math.floor(Math.random()*5)].split('{v}').join(pvTxt)
+        : '';
+      if(!add(p.id, legenda, min, pr.img)) add(p.id, '', min, pr.img);
+      p.fotou=true; p.falas++; fotos++; reacoesSeguidas=0; numFalado=pv; repeteNum=0;
+      ultimoValor=pvTxt; ultimoNum=pv; ultimoTipo='foto';
+      /* nem todo print vira conversa: 1 em cada 3 e que ganha resposta */
+      if(Math.random()<0.34){
+        var quemP=escolheDe(todos(),p.id);
+        if(quemP){
+          var atraso=1+Math.floor(Math.random()*4);
+          var qual=modelo(GV_REACAO_VAL,h,quemP);
+          var falaP=qual.split('{a}').join(pvTxt);
+          if(tentarAdd(quemP.id, function(){ return falaP; }, min+atraso)) quemP.falas++;
+        }
+      }
+    } else if(tipo==='foto' && p.foto && !p.fotoOk){
+      /* conquista: historia + foto do que a pessoa comprou */
+      add(p.id, p.foto.text, min, p.foto.media);
+      p.fotoOk=true; p.falas++; fotos++; reacoesSeguidas=0; ultimoTipo='foto';
+      if(Math.random()<0.45){
+        var quem2=escolheDe(todos(),p.id);
+        if(quem2){
+          var resp2=RESPOSTA_FOTO[Math.floor(Math.random()*RESPOSTA_FOTO.length)];
+          if(tentarAdd(quem2.id, function(){ return resp2; }, min+1+Math.floor(Math.random()*3))) quem2.falas++;
+        }
+      }
+    } else {
+      if(tentarAdd(p.id, function(){ return gvSaudacao(h); }, min)){ p.falas++; saudacoes++; ultimoTipo='saudacao'; }
+    }
+  }
+  ev.forEach(function(e){ CHAT_LINES.push({who:e.who,ago:e.min,text:e.texto,media:e.media||undefined}); });
+
+  /* mensagem que chega depois do plano pronto: mesma pessoa, mesmo assunto */
+  var vivo=null;
+  window.gvFalaNova=function(){
+    var p=escolheDe(todos(),vivo) || gente[0];
+    var h=new Date().getHours(), mulher=sexoDe(USERS[p.id])==='f', texto=null;
+    if(p.papel==='fora'){
+      var foras=FORA.filter(function(x){ return !x.h || (h>=x.h[0] && h<x.h[1]); });
+      texto=semRepetir(foras,memFora,6).t;
+    } else if(Math.random()<0.78){
+      var vv=valorDe(p), s=gvNum(vv);
+      var op=p.voz.g.filter(function(x){ return !((p.valorDia>=1500) && /only/i.test(x)) && !(mulher && /my wife/i.test(x)); });
+      for(var t=0;t<6 && !texto;t++){
+        var cand=(vv>1000 && Math.random()<0.5) ? GV_PLANO[Math.floor(Math.random()*GV_PLANO.length)].split('{v}').join(s)
+                                                 : modelo(op,h,p).split('{v}').join(s);
+        if(!unicas[chave(cand)]) texto=cand;
+      }
+    } else {
+      for(var t2=0;t2<6 && !texto;t2++){
+        var c2=RESPOSTAS[Math.floor(Math.random()*RESPOSTAS.length)];
+        if(!unicas[chave(c2)]) texto=c2;
+      }
+    }
+    if(!texto) texto='nice';
+    unicas[chave(texto)]=1;
+    vivo=p.id;
+    return {who:p.id, text:texto};
+  };
+})();
+function buildPlan(){
+  if(UA.plan)return UA.plan;
+  /* o horario vem do proprio grupo: rajada fica rajada, buraco fica buraco */
+  var cur=Math.floor(Date.now()/60000), anterior=null;
+  UA.plan=CHAT_LINES.map(function(message,i){
+    var b=typeof message.ago==='number' ? Math.min(message.ago,cur) : cur;
+    if(anterior!==null && b<anterior) b=anterior;
+    anterior=b;
+    return {i:i,b:b,who:message.who,kind:'chat',text:message.text,media:message.media};
+  });
+  return UA.plan;
+}
+
+
+/* ==================== mensagens chegando ao vivo ==================== */
+var LIVE={n:2,pend:[],timer:null,recent:[],lastTexts:[]};
+var LIVE_LINES=[
+  'anyone else starting today?',
+  'first trade just closed, green',
+  'ok that was fast',
+  'my phone buzzed with the first one, nice',
+  'still going good here',
+  'thanks, it worked on the first try',
+  'back again, second day and all good',
+  'just watched it open two in a row',
+  'ngl it is going good here',
+  'lol mine is doing its thing',
+  'bro this is easy',
+  'ok that was quick, nice',
+  'yessir, first one done',
+  'ngl i was not sure at first, now i am sure',
+  'let us go, second one opening',
+  'my brother just asked for the link lol',
+  'how did today go for you?',
+  'green here again today',
+  'closed the day green, nice',
+  'mine is doing its thing, all good',
+  'today was good, same as yesterday',
+  'perfect day here, no bumps',
+  'anyone else green today?',
+  'still running, all green'
+];
+function liveBadge(){
+  var b=document.getElementById('archBadge'); if(!b)return;
+  if(LIVE.n>0){b.textContent=LIVE.n;b.style.display='inline-block';}
+  else b.style.display='none';
+}
+function liveTick(){
+  LIVE.timer=null;
+  if(window.__tgOpen){ LIVE.timer=setTimeout(liveTick, 9000+Math.random()*7000); return; }
+  var many=Math.random()<0.35?2:1, t=Date.now();
+  /* Quem falou nas ultimas 25 mensagens do grupo nao volta agora, e a mesma
+     frase nao se repete. */
+  if(!LIVE.recent.length) LIVE.recent=CHAT_LINES.slice(-25).map(function(m){return m.who;});
+  for(var i=0;i<many;i++){
+    var who=null;
+    for(var tent=0;tent<60;tent++){
+      var cand=MEMBER_IDS[Math.floor(Math.random()*MEMBER_IDS.length)];
+      if(LIVE.recent.indexOf(cand)<0){ who=cand; break; }
+    }
+    if(!who) who=MEMBER_IDS[Math.floor(Math.random()*MEMBER_IDS.length)];
+    LIVE.recent.push(who); if(LIVE.recent.length>25)LIVE.recent.shift();
+    var text=null;
+    for(var tv=0;tv<6;tv++){
+      var fala=(typeof window.gvFalaNova==='function') ? window.gvFalaNova() : null;
+      var candTexto=fala ? fala.text : LIVE_LINES[Math.floor(Math.random()*LIVE_LINES.length)];
+      if(LIVE.lastTexts.indexOf(candTexto)<0){ text=candTexto; if(fala) who=fala.who; break; }
+    }
+    if(!text){ var f2=(typeof window.gvFalaNova==='function') ? window.gvFalaNova() : null; text=f2?f2.text:LIVE_LINES[Math.floor(Math.random()*LIVE_LINES.length)]; if(f2) who=f2.who; }
+    LIVE.lastTexts.push(text); if(LIVE.lastTexts.length>10)LIVE.lastTexts.shift();
+    LIVE.pend.push({who:who,text:text,at:t+i});
+  }
+  LIVE.n+=many;
+  UA.lastText=LIVE.pend[LIVE.pend.length-1].text;
+  liveBadge();
+  var row=document.getElementById('archRow'), ultimo=LIVE.pend[LIVE.pend.length-1];
+  if(row&&ultimo){
+    var quem=row.querySelector('.youlabel');
+    if(quem)quem.textContent=USERS[ultimo.who].dn||nomeLimpo(USERS[ultimo.who].name);
+    var pv=row.querySelector('.prev'); if(pv)pv.textContent=ultimo.text;
+    var ts=row.querySelector('.ts'); if(ts)ts.textContent=hhmm(Math.floor(Date.now()/60000));
+  }
+  LIVE.timer=setTimeout(liveTick, 9000+Math.random()*7000);
+}
+function startLive(){ if(!LIVE.timer) LIVE.timer=setTimeout(liveTick, 8000+Math.random()*5000); }
+function flushLive(){
+  if(!LIVE.pend.length)return false;
+  var nowMin=Math.floor(Date.now()/60000);
+  var plan=buildPlan(), lastB=plan.length?plan[plan.length-1].b:nowMin-1;
+  LIVE.pend.forEach(function(m){
+    var b=Math.floor(m.at/60000);
+    if(b>nowMin)b=nowMin;
+    if(b<lastB)b=lastB;
+    plan.push({i:plan.length,b:b,who:m.who,kind:'chat',text:m.text,media:null});
+    lastB=b;
+  });
+  LIVE.pend=[]; LIVE.n=0; liveBadge();
+  return true;
+}
+
+/* ==================== lista de conversas ==================== */
+
+/* Conversas da tela inicial. priv:1 reserva a foto para a lista, assim ela nunca
+   aparece tambem no grupo. */
+var PRIV=[
+  /* conversa nova = quer comprar / viu no tiktok / pediu o link do pagamento.
+     ordem misturada de proposito, com e sem foto de perfil. */
+  {k:'brooke', name:'Brooke Ellis', img:'icons/f003.jpg', priv:1, un:'@brookeellis', age:'2 min ago', prev:'i saw it on tiktok, how do i buy?', mine:false, unread:2},
+  {k:'mich', name:'Michael', age:'2 min ago', prev:'already operating, set it up this morning', mine:false, unread:0},
+  {k:'paige', name:'Paige Nolan', img:'icons/f004.jpg', priv:1, un:'@paigenolan', age:'2 min ago', prev:'i want one license, how do i pay?', mine:false, unread:2},
+  {k:'tylerb', name:'Tyler Brooks', img:'icons/m015.jpg', priv:1, un:'@tylerbrooks', age:'2 min ago', prev:'i saw the bot on tiktok, i want in', mine:false, unread:1},
+  {k:'lucas', name:'Luke Mercer', age:'2 min ago', prev:'I would like to buy the bot. How do I proceed?', mine:false, unread:2},
+  {k:'rachel', name:'Rachel Adler', img:'icons/f011.jpg', priv:1, un:'@racheladler', age:'2 min ago', prev:'i want the unlimited one, how do i pay?', mine:false, unread:2},
+  {k:'jasonw', name:'Jason Whitaker', img:'icons/m012.jpg', priv:1, un:'@jasonwhit', age:'2 min ago', prev:'i want two, one for my brother', mine:false, unread:1},
+  {k:'ethan', name:'Ethan', age:'2 min ago', prev:'perfect, thank you', mine:false, unread:0},
+  {k:'kevin', name:'Kevin Owens', age:'2 min ago', prev:'already activated, running now', mine:false, unread:0},
+  {k:'marcus', name:'Marcus Reid', img:'icons/m001.jpg', priv:1, un:'@marcusreid', age:'3 min ago', prev:'Thank you, it is already working. I just put it to operate.', mine:false, unread:0},
+  {k:'lauren', name:'Lauren Cole', img:'icons/f005.jpg', priv:1, un:'@laurencole', age:'3 min ago', prev:'how much is the license?', mine:false, unread:1},
+  {k:'natalie', name:'Natalie Brooks', age:'3 min ago', prev:'my friend showed me the bot, i want one too', mine:false, unread:1},
+  {k:'ryan', name:'Ryan Lawson', img:'icons/m009.jpg', priv:1, un:'@ryanlawson', age:'3 min ago', prev:'can i pay in usdt?', mine:false, unread:1},
+  {k:'dennis', name:'Dennis Walker', age:'3 min ago', prev:'got it running here, thanks for the setup guide', mine:false, unread:0},
+  {k:'sam', name:'Sam Whitfield', img:'icons/m007.jpg', priv:1, un:'@samwhitfield', age:'3 min ago', prev:'saw your video on tiktok yesterday, i want in', mine:false, unread:1},
+  {k:'megan', name:'Megan Sinclair', age:'3 min ago', prev:'You: Just sent the login, check your dm', mine:true},
+  {k:'peter', name:'Peter Nash', age:'3 min ago', prev:'came from tiktok, i want to start today', mine:false, unread:3},
+  {k:'daniel', name:'Daniel Hayes', img:'icons/m006.jpg', priv:1, un:'@danielhayes', age:'4 min ago', prev:'is this the right contact for the bot?', mine:false, unread:1},
+  {k:'chloe', name:'Chloe Daniels', img:'icons/f007.jpg', priv:1, un:'@chloedaniels', age:'4 min ago', prev:'i want the unlimited plan, how do i pay?', mine:false, unread:2},
+  {k:'richard', name:'Richard', age:'4 min ago', prev:'Good morning, I need one license, how do I pay?', mine:false, unread:3},
+  {k:'dylan', name:'Dylan Marsh', img:'icons/m013.jpg', priv:1, un:'@dylanmarsh', age:'4 min ago', prev:'send me the payment link please', mine:false, unread:1},
+  {k:'jb', name:'J. Barrett', age:'4 min ago', prev:'i want to buy today, how do i pay?', mine:false, unread:2},
+  {k:'ian', name:'Ian Stone', age:'4 min ago', prev:'paid and activated, all good', mine:false, unread:0},
+  {k:'alyssa', name:'Alyssa Ward', age:'4 min ago', prev:'your video convinced me, i want the unlimited plan', mine:false, unread:2},
+  {k:'andrew', name:'Andrew Blake', img:'icons/m004.jpg', priv:1, un:'@andrewblake', age:'5 min ago', prev:'Good morning! Could you send me the payment link? I want one license.', mine:false, unread:3},
+  {k:'emilyg', name:'Emily Grant', img:'icons/f010.jpg', priv:1, un:'@emilygrant', age:'5 min ago', prev:'looks even better than in the videos, i want one', mine:false, unread:2},
+  {k:'claire', name:'Claire Maddox', age:'5 min ago', prev:'You: Perfect, thank you! Already started positive here', mine:true},
+  {k:'teca', name:'Tess Holloway', age:'5 min ago', prev:'started positive here too, 300 in the first hour', mine:false, unread:0},
+  {k:'bethany', name:'Bethany Norris', img:'icons/f012.jpg', priv:1, un:'@bethanynorris', age:'5 min ago', prev:'one license for me please', mine:false, unread:1},
+  {k:'tara', name:'Tara Monroe', age:'5 min ago', prev:'my account is activated, thank you sir', mine:false, unread:0},
+  {k:'victor', name:'Victor Manning', age:'5 min ago', prev:'i am interested in the bot, send me the payment link', mine:false, unread:1}
+];
+/* Pin da conversa fixada, igual ao do Telegram (alfinete inclinado). */
+var PIN_IC='<svg class="pin-ic" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(45deg)"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/></svg>';
+/* Hora do ultimo recado do grupo (minutos desde 1970 -> HH:MM). */
+function hhmm(min){
+  var d=new Date(min*60000);
+  return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+}
+function grTime(){
+  var p=buildPlan();
+  return hhmm(p.length?p[p.length-1].b:Math.floor(Date.now()/60000));
+}
+function rowChat(p){
+  var mine=p.prev.indexOf('You:')===0;
+  var text=mine?p.prev.slice(4).trim():p.prev;
+  var av=p.img?'<img class="pav" src="'+p.img+'" alt="">':'<div class="av" style="background:'+colOf(p.k)+'">'+esc(ini(p.name))+'</div>';
+  var un=p.unread||0;
+  return '<div class="chatrow'+(un?' unread':'')+'">'+av+'<div class="body"><div class="line1"><div class="nm">'+esc(p.name)+'</div><span class="ts">'+esc(p.age)+'</span></div>'+
+    (mine?'<div class="line2 youline"><span class="youlabel">You</span></div>':'')+
+    '<div class="line2"><div class="prev'+(mine?' you':'')+'">'+esc(text)+'</div></div></div>'+
+    (un?'<span class="ubadge">'+un+'</span>':'')+'</div>';
+}
+/* Previa do grupo no formato do Telegram: o nome de quem falou na linha de
+   cima (no lugar do "You") e a mensagem embaixo. */
+function grupoPrev(nome,cor,texto){
+  return '<div class="line2 youline"><span class="youlabel">'+esc(nomeLimpo(nome))+'</span></div>'+
+         '<div class="line2"><div class="prev">'+esc(texto)+'</div></div>';
+}
+function renderHome(){
+  var el=document.getElementById('chats'); if(!el)return;
+  var nb=document.querySelector('#navChats .nbadge'); if(nb)nb.textContent=PRIV.length;
+  var h='';
+  buildPlan(); PRIV.forEach(function(p){ if(p.priv&&p.img)endorsaFoto(p.img); });
+  var plano=buildPlan(), ult=plano.length?plano[plano.length-1]:null;
+  var quem=ult?USERS[ult.who]:null;
+  /* Primeira da lista: o proprio grupo, fixado, com a mesma logo do perfil. */
+  h+='<div class="chatrow" id="archRow"><img class="pav" src="icons/logo.png" alt="EWUS-EA VIP"><div class="body"><div class="line1"><div class="nm">EWUS-EA VIP</div>'+PIN_IC+'<span class="ts">'+esc(grTime())+'</span></div>'+grupoPrev(quem?quem.name:'',ult?colOf(ult.who):'#94a2af',ult?ult.text:(UA.lastText||''))+'</div><span class="badge" id="archBadge" style="'+(LIVE.n>0?'':'display:none')+'">'+LIVE.n+'</span></div>';
+  PRIV.forEach(function(p){h+=rowChat(p);});
+  el.innerHTML=h;
+  var ar=document.getElementById('archRow');
+  if(ar)ar.addEventListener('click', function(){ openGroup(); });
+}
+
+/* ==================== conversa do grupo ==================== */
+var UA={lastText:''};
+function updateGroupStats(){
+  var tag=document.getElementById('grTag');
+  if(tag)tag.textContent='316 members, '+(188+Math.floor(Math.random()*47))+' online';
+}
+function openGroup(){
+  var g=document.getElementById('group'); if(!g)return;
+  updateGroupStats();
+  g.classList.add('active'); window.__tgOpen=true; syncSticky(false);
+  flushLive();
+  renderGroup();
+}
+function closeGroup(){ goHome(); }
+function renderGroup(){
+  var now=new Date();
+  var plan=buildPlan();
+  var box=document.getElementById('msgs'); if(!box)return;
+  var last=null, lastDate=null, out=[];
+  plan.forEach(function(p,i){
+    var u=USERS[p.who];
+    var date=messageDate(p.b);
+    if(date.key!==lastDate){
+      out.push('<div class="svc" data-d="'+esc(date.label)+'"><span class="st">'+esc(date.label)+'</span></div>');
+      last=null;
+      lastDate=date.key;
+    }
+    var same=last===p.who;
+    var nextDate=i+1<plan.length?messageDate(plan[i+1].b):null;
+    var continues=i+1<plan.length&&plan[i+1].who===p.who&&nextDate.key===date.key;
+    var row='<div class="mrow'+(same?' grouped':'')+(continues?' continues':'')+'">';
+    if(!same){
+      row+=u.img?'<img class="mav mavp" src="'+u.img+'" alt="">':'<div class="mav" style="background:'+colOf(p.who)+'">'+esc(ini(u.dn||u.name))+'</div>';
+    }
+    else row+='<div class="mav-spacer" aria-hidden="true"></div>';
+    row+='<div class="bwrap">';
+    if(!same) row+='<div class="bname" style="color:'+colOf(p.who)+'">'+esc(u.dn||u.name)+'</div>';
+    if(p.media){var ehPrint=/prints\//.test(p.media);row+='<div class="mmedia-wrap'+(ehPrint?' print':'')+'"><img class="mmedia" src="'+esc(p.media)+'" alt="'+(ehPrint?'Screenshot of the app':'Photo shared in the group')+'"></div>';}
+    row+='<div class="ms"><span class="mtxt">'+esc(p.text)+'</span><span class="mtime">'+hm(p.b)+'</span></div></div></div>';
+    out.push(row);
+    last=p.who;
+  });
+  box.innerHTML=out.join('');
+  UA.lastText=plan.length?plan[plan.length-1].text:'';
+  renderHome();
+  setTimeout(scrollBottom,30);
+}
+function messageDate(t){
+  var d=new Date(t*60000);
+  return {key:d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate(),label:d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};
+}
+var stickyTimer=null;
+function syncSticky(show){
+  var s=document.getElementById('sticky'),b=document.getElementById('msgs');
+  if(!s||!b)return;
+  if(stickyTimer){clearTimeout(stickyTimer);stickyTimer=null;}
+  if(show!==true||window.__tgOpen!==true||b.scrollHeight-b.scrollTop-b.clientHeight<=24){s.classList.remove('visible');return;}
+  var seps=b.querySelectorAll('.svc'),box=b.getBoundingClientRect(),label='';
+  for(var i=0;i<seps.length;i++){ if(seps[i].getBoundingClientRect().top-box.top<=8) label=seps[i].getAttribute('data-d')||seps[i].textContent; }
+  document.getElementById('stickyTxt').textContent=label||new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+  s.classList.add('visible');
+  stickyTimer=setTimeout(function(){s.classList.remove('visible');stickyTimer=null;},850);
+}
+function scrollBottom(){var b=document.getElementById('msgs'); if(b){b.scrollTop=b.scrollHeight;syncSticky(false);}}
+
+/* ==================== boot ==================== */
+function boot(){
+  try{
+    var st=document.getElementById('stickyTxt');
+    if(st)st.textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+    var priv=document.querySelector('button[aria-label="Privacy"]');
+    if(priv)priv.innerHTML='<img class="head-lock" src="icons/outline_header_lock_24.svg" alt="">';
+    var navs=document.querySelectorAll('.navitem');
+    navs.forEach(function(b){
+      var lb=b.textContent.trim();
+      var svg=b.querySelector('svg');
+      if(!svg)return;
+      if(lb==='Contacts')svg.outerHTML='<img class="nav-icon" src="icons/outline_contacts.svg" alt="">';
+      if(lb==='Settings')svg.outerHTML='<img class="nav-icon" src="icons/outline_profile_settings.svg" alt="">';
+    });
+    var ci=document.querySelectorAll('.navitem')[0];
+    if(ci){var sv=ci.querySelector('svg'); if(sv)sv.outerHTML="<svg viewBox=\"0 0 512 512\" fill=\"currentColor\"><g transform=\"translate(474.374 445.989) rotate(0) scale(1 1) translate(-107 -127) translate(99.911 124.04) rotate(0) scale(1 1) translate(-97 -122)\" fill=\"currentColor\" fill-opacity=\"1.000\"><path d=\"M 73.302 -135.657 C 103.905 -108.547 122.95 -70.623 122.95 -28.531 C 122.95 3.193 112.066 33.404 92.151 58.465 C 96.477 87.699 114.105 115.632 114.337 123.833 C 114.536 130.857 107.761 136.124 100.666 135.624 C 70.613 134.31 42.749 125.767 19.355 110.412 C 0.272 117.36 -20.194 120.956 -41.196 120.956 C -70.93 120.956 -98.856 113.747 -122.95 101.127 C -10.717 87.222 75.741 0.133 75.741 -105.227 C 75.741 -115.563 74.909 -125.724 73.302 -135.657 Z\"/></g><g transform=\"translate(51 390) rotate(0) scale(1 1) translate(205 -134) translate(-201.473 131.158) rotate(0) scale(1 1) translate(161 -165)\" fill=\"currentColor\" fill-opacity=\"1.000\"><path d=\"M 0 -181.467 C 104.408 -181.467 189.444 -104.315 189.444 -8.598 C 189.444 87.119 104.408 164.27 0 164.27 C -24.548 164.27 -48.458 160.005 -70.717 151.767 C -93.646 167.232 -121.866 178.469 -165.475 181.421 C -173.272 182.164 -183.102 173.723 -178.198 162.819 C -163.966 132.597 -155.728 109.012 -153.5 92.53 C -176.739 63.428 -189.444 28.299 -189.444 -8.598 C -189.444 -104.315 -104.408 -181.467 0 -181.467 Z\"/></g></svg>";}
+  }catch(e){}
+  syncSticky();
+  if(!UA.lastText&&CHAT_LINES.length)UA.lastText=CHAT_LINES[CHAT_LINES.length-1].text;
+  renderHome();
+  var b=document.getElementById('grBack'); if(b)b.addEventListener('click', closeGroup);
+  var msgBox=document.getElementById('msgs'); if(msgBox)msgBox.addEventListener('scroll',function(){syncSticky(true);});
+  updateGroupStats();
+  startLive();
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') goHome(); });
+}
+if(document.readyState!=='loading')boot(); else document.addEventListener('DOMContentLoaded', boot);
+/* goHome() e chamado pelo MainActivity (botao voltar do Android) */
+function goHome(){
+  var g=document.getElementById('group');
+  if(g){g.classList.remove('active');}
+  window.__tgOpen=false; syncSticky(false);
+  renderHome();
+  startLive();
+}
+</script>
+</body>
+</html>
