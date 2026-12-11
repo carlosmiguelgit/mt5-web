@@ -104,6 +104,39 @@ public class MainActivity extends Activity {
                 }
             }
         }
+
+        /* Estado publicado pela ponte do MT5 (saldo, lucro do dia). A pagina
+           usa o saldo no "Est. Total Value" e o lucro no "Today's PNL". */
+        @JavascriptInterface
+        public String estado() {
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL("http://127.0.0.1:7510/estado").openConnection();
+                c.setConnectTimeout(700);
+                c.setReadTimeout(700);
+                c.setRequestProperty("Cache-Control", "no-store");
+                if (c.getResponseCode() != 200) {
+                    return "";
+                }
+                InputStream in = c.getInputStream();
+                try {
+                    byte[] buf = new byte[8192];
+                    int n = 0, r;
+                    while (n < buf.length && (r = in.read(buf, n, buf.length - n)) > 0) {
+                        n += r;
+                    }
+                    return new String(buf, 0, n, "UTF-8");
+                } finally {
+                    in.close();
+                }
+            } catch (Exception e) {
+                return "";
+            } finally {
+                if (c != null) {
+                    c.disconnect();
+                }
+            }
+        }
     }
 
     private FrameLayout createStartupSplash() {
