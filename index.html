@@ -1556,7 +1556,7 @@ function wdBase(){
     sM=(sM ^ (cs*2654435761))>>>0;
     var minutos=1439+Math.floor((sM%1000)/1000*1321);
     d.setHours(Math.floor(minutos/60)%24, minutos%60, Math.floor(((sM>>>10)%60)), 0);
-    out.push({amt:WD_DIA,t:d.getTime(),id:"W-Real-USD-"+("00000000"+k).slice(-8)});
+    out.push({amt:WD_DIA,t:d.getTime(),id:wdCodigo(d.getTime())});
   }
   return out;
 }
@@ -1592,9 +1592,17 @@ function wdSem(a,b){
 function wdSave(){ try{ localStorage.setItem("mt5wd", JSON.stringify({list:ACC.wds})); }catch(e){} }
 function wdLoad(){ try{ localStorage.removeItem("mt5wd"); }catch(e){} ACC.wds=[]; }
 wdLoad();
+function wdCodigo(n){
+  /* Codigo do extrato: W-Real-USD-C + 8 digitos. O mesmo saque recebe
+     sempre o mesmo codigo (vem do horario do saque), entao reabrir o app
+     nao muda o que ja apareceu no History. */
+  var s=Math.floor(Number(n)||0), h=((s>>>0).toString(16)).toUpperCase();
+  while(h.length<8) h="0"+h;
+  return "W-Real-USD-C"+h;
+}
 function addWithdraw(a){
   a=Math.abs(Number(a)||0); if(!(a>0)) return;
-  ACC.wds.push({amt:a,t:Date.now(),id:"W-Real-USD-"+Math.random().toString(16).slice(2,10)});
+  ACC.wds.push({amt:a,t:Date.now(),id:wdCodigo(Date.now())});
   wdSave(); try{ renderTabs(); }catch(e){}
 }
 function fx(sym){var s=ST[sym];return SYMS[s.i].jpy?JPY:1;}
@@ -2122,7 +2130,7 @@ function renderTabs(){
       if(!(_amt>0)) continue;
       var _p=_dk.split("-"), _lt=new Date(Number(_p[0]),Number(_p[1]),Number(_p[2]),23,55,0).getTime();
       saqSim.push({t:_lt, w:{amt:_amt, t:_lt,
-        id:"W-ALLINT-USD-INT--C"+("00000000"+(Math.abs(_lt)/1000|0).toString(16)).slice(-8)}});
+        id:wdCodigo(_lt)}});
       wdtotSim=Math.round((wdtotSim+_amt)*100)/100;
     }
   }
@@ -2136,7 +2144,7 @@ function renderTabs(){
         if(!(_amt2>0)) continue;
         var _p2=_dk2.split("-"), _lt2=new Date(Number(_p2[0]),Number(_p2[1]),Number(_p2[2]),23,55,0).getTime();
         saqSim.push({t:_lt2, w:{amt:_amt2, t:_lt2,
-          id:"W-ALLINT-USD-INT--C"+("00000000"+(Math.abs(_lt2)/1000|0).toString(16)).slice(-8)}});
+          id:wdCodigo(_lt2)}});
         wdtotSim=Math.round((wdtotSim+_amt2)*100)/100;
       }
     }
@@ -3450,7 +3458,7 @@ function aplicarSaquesExternos(){
       var t=s.t?new Date(Number(s.t)):new Date();
       ACC.bal=Math.round((ACC.bal-amt)*100)/100;
       if(ACC.bal<0) ACC.bal=0;
-      ACC.wds.push({amt:amt,t:t.getTime(),id:"W-Real-USD-"+("00000000"+(id>>>0).toString(16)).slice(-8),m:String(s.m||"")});
+      ACC.wds.push({amt:amt,t:t.getTime(),id:wdCodigo(t.getTime()),m:String(s.m||"")});
       mudou=true;
     }
     if(ult>0) localStorage.setItem("mt5saqm", String(ult));
