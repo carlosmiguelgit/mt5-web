@@ -86,46 +86,42 @@ for i, v in enumerate(VALORES):
 
 with sync_playwright() as p:
     nav = p.chromium.launch()
-    pg = nav.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
-    pg.goto("file:///D:/mt5web/EWUS/index.html")
-    pg.wait_for_timeout(600)
-    pg.evaluate("""() => {
-      window.__st = null;
-      window.fetch = () => Promise.resolve({text: () => Promise.resolve(JSON.stringify(window.__st))});
-      window.EWUS = {estado: () => JSON.stringify(window.__st), conta: ()=>{},
-                     comando: ()=>{}, comandoTok: ()=>{}, abrirMT5: ()=>{}, pararTudo: ()=>{}};
-      /* aba Live selecionada (nada aberto: ja fechou tudo), Closed com 150+ */
-      document.querySelector('button[data-t="live"]').click();
-      var nc = document.getElementById('nc');
-      setInterval(function(){ if(nc.textContent !== '150+') nc.textContent = '150+'; }, 60);
-      nc.textContent = '150+';
-    }""")
-    pg.wait_for_timeout(300)
+    # uma pagina nova por print: depois de congelar a leitura o app nao volta a
+    # desenhar, entao reaproveitar a pagina fazia todos os prints sairem com o
+    # saldo do primeiro (era o 100 aparecendo em tudo)
     for t in tarefas:
+        pg = nav.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+        pg.add_init_script("""
+          window.__st = %s;
+          window.fetch = () => Promise.resolve({text: () => Promise.resolve(JSON.stringify(window.__st))});
+          window.EWUS = {estado: () => JSON.stringify(window.__st), conta: ()=>{},
+                         comando: ()=>{}, comandoTok: ()=>{}, abrirMT5: ()=>{}, pararTudo: ()=>{}};
+        """ % json.dumps(t["st"]))
+        pg.goto("file:///D:/mt5web/EWUS/index.html")
+        pg.wait_for_timeout(500)
         pg.evaluate("""(st) => {
-          window.__st = st;
           var m = document.querySelectorAll('.bal .mini b');
           if (m[1]) m[1].textContent = st.hist.length ? st.hist[0].s : 'BTCUSD';
-          var p = document.getElementById('st');
-          p.className = 'pill run'; p.lastChild.textContent = 'Running';
+          var q = document.getElementById('st');
+          q.className = 'pill run'; q.lastChild.textContent = 'Running';
           document.getElementById('bStart').disabled = true;
           document.getElementById('bStop').disabled = false;
           document.getElementById('bPause').disabled = false;
-          document.getElementById('nc').textContent = '150+';
+          document.querySelector('button[data-t="live"]').click();
         }""", t["st"])
-        pg.wait_for_timeout(700)
-        # congela a tela (nada mais redesenha) e só depois escreve o rotulo,
-        # senão a atualizacao de 250ms devolvia o numero real e saia 0 ou 1
+        pg.wait_for_timeout(400)
+        # congela antes de escrever o rotulo: a atualizacao de 250ms devolvia
+        # o numero real e o print saia com 0 ou 1 no Closed
         pg.evaluate("() => { window.fetch = () => new Promise(function(){}); }")
         pg.wait_for_timeout(120)
         pg.evaluate("() => { document.getElementById('nc').textContent='150+'; document.getElementById('nl').textContent='0'; }")
         pg.wait_for_timeout(60)
+        saldo = pg.locator('.bal .bv').inner_text()
+        abas = " | ".join(pg.locator('.tabs').inner_text().split())
         pg.locator(".app").screenshot(path=os.path.join(SAIDA, "p%02d.jpg" % t["idx"]),
                                       type="jpeg", quality=84)
-        if t["idx"] in (1, 7, 29):
-            print("--- p%02d ---" % t["idx"])
-            print(pg.locator(".app").inner_text())
-        print("p%02d.jpg" % t["idx"], t["v"], t["par"], t["st"]["conta"], "soma=%.2f" % sum(h["p"] for h in t["st"]["hist"]))
+        print("p%02d.jpg  valor=%-5d saldo=%-12s abas=%s" % (t["idx"], t["v"], saldo, abas))
+        pg.close()
     nav.close()
 
 meta = [{"v": t["v"], "img": "prints/p%02d.jpg" % t["idx"]} for t in tarefas]
