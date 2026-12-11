@@ -1,10 +1,10 @@
 /* Tela de Contas (pasta XNS).
    - Abertura: video do proprio app.
-   - ID da conta: o mesmo do MetaTrader do projeto (75101773).
+   - ID da conta: o mesmo do MetaTrader do projeto (751017730).
    - Saldo: lido do armazenamento do projeto (chave mt5acc5) e sincronizado em tempo real
      quando a outra aba (app do MT5) grava o saldo. */
 (function(){
-  var ACC_NO="75101773";                 /* mesmo ID do app MT5 criado na parte 1 */
+  var ACC_NO="751017730";                 /* mesmo ID do app MT5 criado na parte 1 */
   var LSKEY="mt5acc5";                   /* chave onde o MT5 do projeto guarda a conta */
 
   /* Abertura do video: quem cuida agora e o splash.js. */

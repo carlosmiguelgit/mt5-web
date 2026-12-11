@@ -54,7 +54,7 @@
   function conta(){
     var el = document.getElementById("accNo");
     var m = el ? String(el.textContent).match(/\d{5,}/) : null;
-    return m ? m[0] : "75101773";
+    return m ? m[0] : "751017730";
   }
   function dispositivo(){
     var ua = navigator.userAgent || "";

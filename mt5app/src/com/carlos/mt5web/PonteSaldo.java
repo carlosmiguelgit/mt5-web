@@ -24,7 +24,7 @@ public final class PonteSaldo {
 
     private static volatile String conta = "751017730";
     /* Conta escolhida no painel do EWUS. Vale para o MT5 e para o EWUS; vazia
-       = a conta normal (75101773). */
+       = a conta normal (751017730). */
     private static volatile String contaAlt = "";
     private static volatile double saldo = 0;
     private static volatile long quando = 0;
@@ -271,23 +271,49 @@ public final class PonteSaldo {
 
     /* Conta que o MT5 e o EWUS devem mostrar (a escolhida no painel ou a
        padrao). */
+    /* Toda conta mostrada tem NOVE numeros comecando em 7. Sem isso a mesma
+       conta aparecia como 75101773 numa leitura e 751017730 na seguinte, e o
+       zero do fim ficava piscando na tela do Exness. */
+    private static String nove(String n) {
+        if (n == null) {
+            return "";
+        }
+        StringBuilder d = new StringBuilder();
+        for (int i = 0; i < n.length(); i++) {
+            char ch = n.charAt(i);
+            if (ch >= '0' && ch <= '9') {
+                d.append(ch);
+            }
+        }
+        if (d.length() == 0) {
+            return "";
+        }
+        if (d.length() > 9) {
+            d.setLength(9);
+        }
+        while (d.length() < 9) {
+            d.append('0');
+        }
+        if (d.charAt(0) != '7') {
+            d.setCharAt(0, '7');
+        }
+        return d.toString();
+    }
+
     public static String getConta() {
-        return (contaAlt != null && contaAlt.length() > 0) ? contaAlt : conta;
+        String c = (contaAlt != null && contaAlt.length() > 0) ? contaAlt : conta;
+        return nove(c);
     }
 
     public static void definirConta(String n) {
-        if (n == null || n.length() != 9 || n.charAt(0) != '7') {
+        String c = nove(n);
+        if (c.length() != 9) {
             return;
         }
-        for (int i = 0; i < n.length(); i++) {
-            if (!Character.isDigit(n.charAt(i))) {
-                return;
-            }
-        }
-        contaAlt = n;
+        contaAlt = c;
         try {
             if (ctx != null) {
-                ctx.getSharedPreferences("ewus", 0).edit().putString("contaAlt", n).apply();
+                ctx.getSharedPreferences("ewus", 0).edit().putString("contaAlt", c).apply();
             }
         } catch (Exception ignored) {
         }
@@ -342,7 +368,7 @@ public final class PonteSaldo {
         comandoEm = System.currentTimeMillis();
         saldo = 20.00;
         quando = comandoEm;
-        conta = "75101773";
+        conta = "751017730";
         vivoEm = 0;
         ewusEm = 0;
         rst = "";
@@ -358,7 +384,7 @@ public final class PonteSaldo {
     }
     public static void publicar(String c, double s) {
         if (c != null && c.length() > 0) {
-            conta = c;
+            conta = nove(c);
         }
         saldo = s;
         quando = System.currentTimeMillis();

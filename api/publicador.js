@@ -7,7 +7,7 @@
    {"conta":"<o que chega>","bal":..,"t":..}); o texto abaixo fecha a aspa e
    abre os campos pos/hist, entao o JSON sai valido para a XNS ler. */
 (function(){
-  var CONTA = "75101773";
+  var CONTA = "751017730";
   var VERSAO = 38;
   var ultimoBal = null, ultimoPac = "", ultimoEnvio = 0;
 
