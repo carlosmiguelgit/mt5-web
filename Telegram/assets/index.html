@@ -692,34 +692,24 @@ var RESPOSTAS=['nice','nice one','good one','good stuff','great','awesome','amaz
 var PRINTS=[
   {v:100,img:'prints/p01.jpg'},
   {v:100,img:'prints/p02.jpg'},
-  {v:100,img:'prints/p03.jpg'},
+  {v:300,img:'prints/p03.jpg'},
   {v:300,img:'prints/p04.jpg'},
   {v:300,img:'prints/p05.jpg'},
-  {v:300,img:'prints/p06.jpg'},
+  {v:500,img:'prints/p06.jpg'},
   {v:500,img:'prints/p07.jpg'},
   {v:500,img:'prints/p08.jpg'},
   {v:500,img:'prints/p09.jpg'},
-  {v:500,img:'prints/p10.jpg'},
-  {v:500,img:'prints/p11.jpg'},
-  {v:500,img:'prints/p12.jpg'},
-  {v:1000,img:'prints/p13.jpg'},
-  {v:1000,img:'prints/p14.jpg'},
-  {v:1000,img:'prints/p15.jpg'},
-  {v:1000,img:'prints/p16.jpg'},
-  {v:1000,img:'prints/p17.jpg'},
-  {v:1200,img:'prints/p18.jpg'},
-  {v:1340,img:'prints/p19.jpg'},
-  {v:1500,img:'prints/p20.jpg'},
-  {v:1630,img:'prints/p21.jpg'},
-  {v:1840,img:'prints/p22.jpg'},
-  {v:2140,img:'prints/p23.jpg'},
-  {v:2480,img:'prints/p24.jpg'},
-  {v:2870,img:'prints/p25.jpg'},
-  {v:3260,img:'prints/p26.jpg'},
-  {v:3540,img:'prints/p27.jpg'},
-  {v:3980,img:'prints/p28.jpg'},
-  {v:4260,img:'prints/p29.jpg'},
-  {v:4730,img:'prints/p30.jpg'}
+  {v:1000,img:'prints/p10.jpg'},
+  {v:1000,img:'prints/p11.jpg'},
+  {v:1000,img:'prints/p12.jpg'},
+  {v:1200,img:'prints/p13.jpg'},
+  {v:1340,img:'prints/p14.jpg'},
+  {v:1500,img:'prints/p15.jpg'},
+  {v:1630,img:'prints/p16.jpg'},
+  {v:2140,img:'prints/p17.jpg'},
+  {v:2870,img:'prints/p18.jpg'},
+  {v:3540,img:'prints/p19.jpg'},
+  {v:4730,img:'prints/p20.jpg'}
 ];
 var RESPOSTA_FOTO=['congrats','how long did it take?','nice, well deserved','respect',
  'that is the goal right there','how long did it take you?','now that is a view',
@@ -801,7 +791,7 @@ var CHAT_LINES=[];
   /* o que a pessoa faz no grupo. Uma pessoa nao mistura tudo no mesmo dia. */
   var PAPEIS=['relator','relator','relator','relator','relator','relator','relator','relator','relator','relator','relator','relator','reacao','reacao','reacao','pergunta','pergunta','fora','fora','foto'];
   var ids=embaralha(MEMBER_IDS.slice()), n=0, gente=[], PESO=0;
-  [[6,7],[14,4],[20,2],[16,1]].forEach(function(c){
+  [[6,7],[18,4],[26,2],[30,1]].forEach(function(c){
     for(var i=0;i<c[0];i++,n++){
       var voz=VOZES[n%VOZES.length], plano=PLANOS[(n*7)%PLANOS.length];
       if(voz.max && voz.max<=900) plano='baixo';
@@ -849,7 +839,7 @@ var CHAT_LINES=[];
 
   /* 2. ritmo: rajadas de 2 a 5 mensagens em poucos minutos, depois o grupo fica
      mudo por meia hora. Nada de uma mensagem a cada 9 minutos certinho. */
-  var TOTAL=110, agora=Math.floor(Date.now()/60000), tempos=[], t=agora-2;
+  var TOTAL=175, agora=Math.floor(Date.now()/60000), tempos=[], t=agora-2;
   while(tempos.length<TOTAL){
     var rajada=2+Math.floor(Math.random()*4);
     for(var i=0;i<rajada && tempos.length<TOTAL;i++){ tempos.push(t); t-=1+Math.floor(Math.random()*3); }

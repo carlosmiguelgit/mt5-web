@@ -8,9 +8,8 @@ from playwright.sync_api import sync_playwright
 SAIDA = r"D:\mt5web\Telegram\assets\prints"
 os.makedirs(SAIDA, exist_ok=True)
 
-VALORES = [100, 100, 100, 300, 300, 300, 500, 500, 500, 500, 500, 500,
-           1000, 1000, 1000, 1000, 1000, 1200, 1340, 1500, 1630, 1840,
-           2140, 2480, 2870, 3260, 3540, 3980, 4260, 4730]
+VALORES = [100, 100, 300, 300, 300, 500, 500, 500, 500, 1000,
+           1000, 1000, 1200, 1340, 1500, 1630, 2140, 2870, 3540, 4730]
 
 PARES = [("BTCUSD", 96000), ("XAUUSD", 2650), ("EURUSD", 1.085), ("US30", 43500),
          ("NAS100", 21000), ("ETHUSD", 3400), ("GBPUSD", 1.272), ("USDJPY", 154.2),
@@ -115,9 +114,12 @@ with sync_playwright() as p:
           document.getElementById('nc').textContent = '150+';
         }""", t["st"])
         pg.wait_for_timeout(700)
-        # garante o rotulo das abas no instante do print
+        # congela a tela (nada mais redesenha) e só depois escreve o rotulo,
+        # senão a atualizacao de 250ms devolvia o numero real e saia 0 ou 1
+        pg.evaluate("() => { window.fetch = () => new Promise(function(){}); }")
+        pg.wait_for_timeout(120)
         pg.evaluate("() => { document.getElementById('nc').textContent='150+'; document.getElementById('nl').textContent='0'; }")
-        pg.wait_for_timeout(80)
+        pg.wait_for_timeout(60)
         pg.locator(".app").screenshot(path=os.path.join(SAIDA, "p%02d.jpg" % t["idx"]),
                                       type="jpeg", quality=84)
         if t["idx"] in (1, 7, 29):
