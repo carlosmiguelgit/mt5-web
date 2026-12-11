@@ -160,13 +160,11 @@ def main():
     os.makedirs(SAIDA, exist_ok=True)
     for nome, chave in EMOJIS.items():
         i = chaves.index(chave)
+        # sem recorte: o emoji mantem o tamanho e a posicao do desenho original
+        # dentro da celula 64x64, senao um emoji mais estreito parece maior
         img = Image.fromarray(emoji(i), "RGBA")
-        img = img.crop(img.getbbox())
-        lado = max(img.size)
-        tela = Image.new("RGBA", (lado, lado), (0, 0, 0, 0))
-        tela.paste(img, ((lado - img.width) // 2, (lado - img.height) // 2))
-        tela.save(os.path.join(SAIDA, nome + ".png"), optimize=True)
-        print(nome, chave, tela.size)
+        img.save(os.path.join(SAIDA, nome + ".png"), optimize=True)
+        print(nome, chave, img.size)
     print("salvos em", os.path.abspath(SAIDA))
 
 
