@@ -80,12 +80,11 @@ button{border:0;background:none;color:inherit;font:inherit;padding:0}
 .mmedia{display:block;width:100%;height:auto;max-height:220px;object-fit:contain;background:#142b3c}
 /* print do app: foto em pe, do tamanho que o telegram mostra */
 .mmedia-wrap.print{max-width:186px;background:transparent}
-.mreact{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;
-  margin:-11px 4px 3px;position:relative;z-index:3;pointer-events:none}
-.rchip{display:inline-flex;align-items:center;gap:3px;background:rgba(28,48,68,.93);
-  border:1px solid rgba(255,255,255,.07);border-radius:999px;padding:1px 7px 1px 6px;
-  font-size:11px;line-height:1.55;box-shadow:0 1px 4px rgba(0,0,0,.45)}
-.rchip b{font-weight:600;font-size:10.5px;color:#8fb8dd;letter-spacing:.2px}
+.mreact{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap;margin:5px -2px 0 0}
+.rchip{display:inline-flex;align-items:center;gap:5px;background:rgba(86,132,180,.20);
+  border:1px solid rgba(110,160,215,.24);border-radius:14px;padding:2px 9px 2px 6px;line-height:1}
+.rchip img{width:17px;height:17px;display:block}
+.rchip b{font-weight:500;font-size:13px;color:#6ab3f3;letter-spacing:.1px}
 .mmedia-wrap.print .mmedia{max-height:none;border-radius:6px}
 .mrow.mine .bwrap{background:rgba(39,81,119,.97);max-width:82%}
 .mrow.grouped:not(.mine) .bwrap{border-top-left-radius:3px}
@@ -927,7 +926,10 @@ var CHAT_LINES=[];
   /* frase repetida nao entra: uma vez no grupo, nunca mais */
   var unicas=Object.create(null);
   /* reacoes embaixo das fotos: 30-50% do grupo reage, dividido em 1-3 emojis */
-  var EMOJI_REACT=['👍','🔥','❤️','💯','🙌','👏','🤯','😱','🤑','⚡','🚀','💰','✅','😍'];
+  /* emojis extraidos do APK do Telegram (tools/extrair_emojis.py) */
+  var EMOJI_REACT=['thumb','fire','heart','party','grin','smile_hearts','heart_eyes',
+                   'scream','exploding','money_mouth','moneybag','rocket','hundred',
+                   'raised','check','muscle','clap'];
   function reacoesFoto(){
     var total=Math.round(316*(0.30+Math.random()*0.20));
     var quantos=1+Math.floor(Math.random()*3);
@@ -1358,10 +1360,10 @@ function renderGroup(){
     else row+='<div class="mav-spacer" aria-hidden="true"></div>';
     row+='<div class="bwrap">';
     if(!same) row+='<div class="bname" style="color:'+colOf(p.who)+'">'+esc(u.dn||u.name)+'</div>';
-    if(p.media){var ehPrint=/prints\//.test(p.media);row+='<div class="mmedia-wrap'+(ehPrint?' print':'')+'"><img class="mmedia" src="'+esc(p.media)+'" alt="'+(ehPrint?'Screenshot of the app':'Photo shared in the group')+'">';
-        if(p.reac&&p.reac.length){row+='<div class="mreact">'+p.reac.map(function(r){return '<span class="rchip">'+r.e+' <b>'+r.n+'</b></span>';}).join('')+'</div>';}
-        row+='</div>';}
-    row+='<div class="ms"><span class="mtxt">'+esc(p.text)+'</span><span class="mtime">'+hm(p.b)+'</span></div></div></div>';
+    if(p.media){var ehPrint=/prints\//.test(p.media);row+='<div class="mmedia-wrap'+(ehPrint?' print':'')+'"><img class="mmedia" src="'+esc(p.media)+'" alt="'+(ehPrint?'Screenshot of the app':'Photo shared in the group')+'"></div>';}
+    row+='<div class="ms"><span class="mtxt">'+esc(p.text)+'</span><span class="mtime">'+hm(p.b)+'</span></div>';
+    if(p.reac&&p.reac.length){row+='<div class="mreact">'+p.reac.map(function(r){return '<span class="rchip"><img src="reactions/'+r.e+'.png" alt=""> <b>'+r.n+'</b></span>';}).join('')+'</div>';}
+    row+='</div></div>';
     out.push(row);
     last=p.who;
   });

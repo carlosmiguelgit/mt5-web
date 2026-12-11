@@ -8,3 +8,4 @@ Telegram/*.apk.idsig
 Telegram/assets/*.bak*
 mt5app/build/
 mt5app/*.apk.idsig
+Telegram/tools/apk/

@@ -10,12 +10,17 @@ $classes=Get-ChildItem "$B\classes" -Recurse -Filter *.class | ForEach-Object {$
 Copy-Item "$P\assets\index.html" "$B\assets\index.html"
 Copy-Item "$P\assets\icons" "$B\assets\icons" -Recurse
 Copy-Item "$P\assets\prints" "$B\assets\prints" -Recurse
+Copy-Item "$P\assets\reactions" "$B\assets\reactions" -Recurse
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip=[System.IO.Compression.ZipFile]::Open("$B\app.apk",'Update')
 [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,"$B\dex\classes.dex",'classes.dex',[System.IO.Compression.CompressionLevel]::Optimal)|Out-Null
 [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,"$B\assets\index.html",'assets/index.html',[System.IO.Compression.CompressionLevel]::Optimal)|Out-Null
 Get-ChildItem "$B\assets\icons" -File -Recurse | ForEach-Object {
   $entry = 'assets/icons/' + $_.Name
+  [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$_.FullName,$entry,[System.IO.Compression.CompressionLevel]::Optimal)|Out-Null
+}
+Get-ChildItem "$B\assets\reactions" -File -Recurse | ForEach-Object {
+  $entry = 'assets/reactions/' + $_.Name
   [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$_.FullName,$entry,[System.IO.Compression.CompressionLevel]::Optimal)|Out-Null
 }
 Get-ChildItem "$B\assets\prints" -File -Recurse | ForEach-Object {
