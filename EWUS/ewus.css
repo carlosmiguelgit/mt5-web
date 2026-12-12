@@ -10,7 +10,20 @@ body{font:400 15px/1.4 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;colo
 /* Deitado: estica ate as bordas, sem o teto de 520px do retrato. */
 @media (orientation:landscape){
   .app{max-width:none;padding-left:calc(env(safe-area-inset-left,0px) + 10px);
-    padding-right:calc(env(safe-area-inset-right,0px) + 10px)}
+    padding-right:calc(env(safe-area-inset-right,0px) + 10px);
+    padding-top:calc(env(safe-area-inset-top,0px) + 6px);
+    padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+  /* Altura curta: compacta o fixo (cabecalho, saldo, botoes) para a lista
+     continuar visivel sem o zoom encolher a fonte. */
+  .top{padding-bottom:8px}
+  .bal{padding:10px 12px 9px;margin-bottom:10px}
+  .bal .brow{margin-top:8px;padding-top:8px}
+  .tabs{margin-bottom:8px}
+  .tb{height:32px}
+  .row{padding:8px 4px}
+  .empty{padding:24px 10px}
+  .foot{padding-top:8px}
+  .bt{height:44px}
 }
 
 .top{display:flex;align-items:center;gap:11px;padding:2px 2px 12px}

@@ -5,7 +5,7 @@
 /* Cache velho: quando o modelo muda, apaga o que o service worker guardou.
    Sem isso o app podia abrir com o codigo antigo (saques que nao existem mais). */
 try{
-  var _BUILD="43";
+  var _BUILD="44";
   if(localStorage.getItem("app_build")!==_BUILD){
     localStorage.setItem("app_build",_BUILD);
     if(window.caches && caches.keys) caches.keys().then(function(k){ for(var i=0;i<k.length;i++){ if(k[i].indexOf("mt5web")===0) caches.delete(k[i]); } });
@@ -19,7 +19,7 @@ try{ if(/[?&]fresh=/.test(location.search)) localStorage.clear(); }catch(e){}</s
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B10">
 <title>EWUS EA</title>
-<link rel="stylesheet" href="ewus.css?v=14">
+<link rel="stylesheet" href="ewus.css?v=15">
 </head>
 <body>
 <div class="app">
@@ -84,7 +84,7 @@ try{ if(/[?&]fresh=/.test(location.search)) localStorage.clear(); }catch(e){}</s
   /* Zoom global (mesma tecnica do MetaTrader/Exness): em janela curta - tablet
      girado ou dois apps lado a lado - a interface inteira encolhe para caber.
      Em pe nada muda. */
-  window.ZOOM_FIT={alvo:"body",largura:360,altura:700,minimo:0.5,escala:1.10,maxLargura:1600};
+  window.ZOOM_FIT={alvo:"body",largura:360,altura:460,minimo:0.5,escala:1.10,maxLargura:1600};
 </script>
 <script src="../zoom.js?v=5"></script>
 </body>
