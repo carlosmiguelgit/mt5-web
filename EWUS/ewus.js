@@ -79,9 +79,20 @@
   }
 
   /* Toda abertura do painel comeca Idle: o bot so anda quando o Start e
-     apertado aqui. Fechar e abrir o MT5 nao liga nada. */
+     apertado aqui. Fechar e abrir o MT5 nao liga nada. Excecao: recarregar
+     por ter girado o celular (o app avisa com ewus_rot na sessionStorage) —
+     ai o estado volta como estava, girar nao pode desligar o painel. */
   estado = "idle";
-  try { localStorage.setItem(KEY, estado); } catch(e){}
+  try {
+    if (sessionStorage.getItem("ewus_rot") === "1") {
+      sessionStorage.removeItem("ewus_rot");
+      var _st = localStorage.getItem(KEY) || "idle";
+      estado = (_st === "starting") ? "running" : _st;
+      if (estado !== "running" && estado !== "paused") estado = "idle";
+    } else {
+      localStorage.setItem(KEY, estado);
+    }
+  } catch(e){}
   /* Stop pendente de uma sessao anterior (o MT5 podia estar fechado): insiste
      ate ele abrir e confirmar o reset - abrir o MT5 depois ja zera o dia. */
   try { parou = localStorage.getItem("ewus_parou") === "1"; } catch(e) { parou = false; }

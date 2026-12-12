@@ -5,7 +5,7 @@
 /* Cache velho: quando o modelo muda, apaga o que o service worker guardou.
    Sem isso o app podia abrir com o codigo antigo (saques que nao existem mais). */
 try{
-  var _BUILD="44";
+  var _BUILD="45";
   if(localStorage.getItem("app_build")!==_BUILD){
     localStorage.setItem("app_build",_BUILD);
     if(window.caches && caches.keys) caches.keys().then(function(k){ for(var i=0;i<k.length;i++){ if(k[i].indexOf("mt5web")===0) caches.delete(k[i]); } });
@@ -79,7 +79,7 @@ try{ if(/[?&]fresh=/.test(location.search)) localStorage.clear(); }catch(e){}</s
     <ul class="blist" id="bootL"></ul>
   </div>
 </div>
-<script src="ewus.js?v=29"></script>
+<script src="ewus.js?v=30"></script>
 <script>
   /* Zoom global (mesma tecnica do MetaTrader/Exness): em janela curta - tablet
      girado ou dois apps lado a lado - a interface inteira encolhe para caber.

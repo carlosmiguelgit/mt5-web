@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,7 +24,7 @@ import java.net.URLEncoder;
 /** EWUS - Earn While You Sleep: painel do bot (pasta EWUS do projeto). */
 public class MainActivity extends Activity {
 
-    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=12";
+    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=13";
     private static android.content.Context appCtx;
 
     /* Fecharam o EWUS: encerra a sessao no MT5 (volta para 20,00) e deixa o
@@ -250,6 +251,29 @@ public class MainActivity extends Activity {
         @android.webkit.JavascriptInterface
         public String parada() {
             return Parada.estado();
+        }
+    }
+
+    /* Girar o celular: o WebView mantem a largura da tela anterior (a
+       atividade nao recria por causa do configChanges), entao o painel
+       voltava miniatura em pe. Recarrega a pagina para ele renascer com a
+       largura certa; o painel restaura o estado (ewus_rot). */
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        if (wv != null) {
+            wv.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    wv.evaluateJavascript("sessionStorage.setItem('ewus_rot','1')",
+                        new android.webkit.ValueCallback<String>() {
+                            @Override
+                            public void onReceiveValue(String v) {
+                                wv.reload();
+                            }
+                        });
+                }
+            }, 80);
         }
     }
 
