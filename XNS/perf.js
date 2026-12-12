@@ -102,9 +102,11 @@
   }
 
   /* ===== Comissao (igual ao MetaTrader) =====
-     O saque do dia e o lucro menos a comissao e tem de ficar abaixo de 1.000:
-     com 7%, o pior dia (1.074) saca 998,82 e o mais fraco saca 951,39. */
-  var COMM_TX = 0.07;
+     1 USD por lote na entrada e 1 na saida; cada entrada de 0,01 lote deixa
+     0,25 de take, entao 1,00 de lucro custa 0,04 de comissao (4%). O saque do
+     dia e o lucro menos isso: dia de 1.074 saca 1.031,04, dia de 1.023 saca
+     982,08 (passar de mil e normal quando o dia rendeu mais que mil). */
+  var COMM_TX = 0.04;
   function commDe(w){ return -Math.round(Math.abs(num(w)) * COMM_TX * 100) / 100; }
   /* Saque do dia = lucro do dia menos a comissao: sai 992,64 de um dia de
      1.034,00, igual ao saque que o MetaTrader mostra no extrato. */
