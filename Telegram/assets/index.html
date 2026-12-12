@@ -662,22 +662,120 @@ function gvNum(v){
 /* Cada pessoa escreve sempre do mesmo jeito. Quem digita so o numero nunca
    escreve frase inteira; quem escreve "good morning sir" continua assim. */
 var VOZES=[
-  {g:['{v}','{v} today','{v} here','{v}, done','{v} and more coming','{v} today, going again'],
-   r:['nice','good',':)','ok']},
-  {g:['made {v} today','closed {v} here','{v} and out','took {v} this morning','ended the day at {v}','{v} before noon'],
-   r:['nice one','good job','solid','well done']},
-  {g:['{v} today 🔥','lets gooo {v}','{v} and i am just warming up 🔥','we are eating today, {v}','{v} 🔥🔥'],
-   r:['🔥🔥','lets go','my guy','{a}? that is what i am talking about']},
-  {g:['sir, today i make {v}','today i make {v} sir, thank you','i am new here, today {v}','very good sir, {v} today','{v} today and i am happy'],
-   r:['very good sir','congratulation','nice sir','thank you sir','god bless you sir','i will try today sir'], max:1200},
-  {g:['closed {v} before lunch, done for the day','started at 8 and closed {v} by 11','{v} before noon, rest of the day free','was going for more but closed at {v}, no regrets','closed {v} and left it there'],
-   r:['nice one, i would have closed earlier','well played','{a}? that is a good day','closed mine in the morning too']},
-  {g:['{v} lol','{v} before lunch, more coming','{v} and i am still at work haha','bro {v} today','my wife thinks i am working lol, {v}'],
-   r:['lol','bro','haha nice','send the print']},
-  {g:['just joined, first day, {v}','day 2, {v} here','first week, {v} today','still learning, {v} so far'],
-   r:['thanks','starting today too','congrats','nice, hope i get there'], max:900},
-  {g:['day 21 green, {v} today','same as always, {v}','{v} today, nothing new','three weeks running, {v} again','routine, {v}'],
-   r:['it is always like this','stay consistent','see, told you it works','that is how it goes']}
+  /* so o numero. Quem digita assim nunca escreve frase inteira. */
+  {g:['{v}','{v} today','{v} here','{v} ✅','{v}, done','{v} and out','{v} again',
+      '{v} today, back tomorrow','{v} closed','{v} here, quick one','{v} this morning',
+      '{v} and i am off','{v} today. good','{v} in one go','{v}, first of the day'],
+   r:['nice','good','👍','ok','nice 👍','good stuff','clean']},
+  /* relatorio calmo */
+  {g:['made {v} today','closed {v} here','took {v} this morning','ended the day at {v}',
+      '{v} before noon','day is closed, {v}','{v} and i stopped there','made {v}, nothing else to add',
+      '{v} after two hours','finished with {v}','{v}, account is green','closed everything at {v}',
+      '{v} and i am done for today','{v} today, calm day','took {v} and left the rest for tomorrow'],
+   r:['nice one','good job','solid','well done','clean','that is a good day','respect']},
+  /* empolgado */
+  {g:['{v} today 🔥','lets gooo {v}','{v} and i am just warming up','we are eating today {v} 🔥',
+      '{v} 🔥🔥','{v}!! still shaking','{v} and i am screaming here','bro {v} 🔥',
+      '{v} before lunch, lets go','{v} baby','{v} and it is not even noon','{v} 🔥 first time this big',
+      '{v}, i love this app','{v} and my hands are still up','{v} let us goooo'],
+   r:['🔥🔥','lets go','my guy','🔥','big one','that is what i am talking about']},
+  /* educado, "sir" */
+  {g:['sir, today i make {v}','today i make {v} sir, thank you','i am new here, today {v}',
+      'very good sir, {v} today','{v} today and i am happy','thank you sir, {v} today',
+      'sir, {v} again today','god is good, {v} today','{v} today sir, first time',
+      'good morning sir, {v} yesterday','{v} sir, i will continue','thank you for the help sir, {v}',
+      '{v} today, god bless','sir {v} today, my family thanks you','{v} sir, small but it is mine'],
+   r:['very good sir','congratulation','nice sir','thank you sir','god bless you sir','well done sir','great sir'], max:1200},
+  /* rotina da manha */
+  {g:['closed {v} before lunch, done for the day','started at 8 and closed {v} by 11',
+      '{v} before noon, rest of the day free','closed {v} and left it there','{v} in the morning, afternoon off',
+      'woke up, coffee, {v}','{v} before the market got boring','closed {v} early, now the day is mine',
+      '{v} and the rest of the day is for the kids','{v} by 10, i am not complaining','{v} in 40 minutes of work',
+      'early bird, {v} done','{v} before work even started','closed at {v} and went to the gym'],
+   r:['nice one, i would have closed earlier','well played','that is a good morning','closed mine in the morning too','early bird','smart move']},
+  /* trabalho e humor (o "still at work" mora so aqui) */
+  {g:['{v} and i am still at work lol','my boss thinks i am focused, {v}','{v} while pretending to read emails',
+      '{v} and nobody at the office knows','meeting on one screen, {v} on the other','{v} during my lunch break',
+      '{v} and the boss thinks i am a genius','{v} between two calls','{v} and i did not even look at it',
+      '{v} from the bathroom lol','{v} while the client was talking','{v} and my desk is a mess'],
+   r:['lol','bro','haha nice','send the print','the bathroom one lol','legend']},
+  /* novato */
+  {g:['just joined, first day, {v}','day 2, {v} here','first week, {v} today','still learning, {v} so far',
+      'my first print, {v}','started with the smallest plan, {v} today','new here, {v} on the second day',
+      'did not know what to expect, got {v}','first withdrawal request today, {v}','joined yesterday, {v} already',
+      'still learning the app but {v}','{v} on day three, i will take it','my first green day, {v}',
+      'nervous when i started, {v} today'],
+   r:['welcome','thanks','starting today too','congrats','good start','keep going','welcome aboard'], max:900},
+  /* veterano */
+  {g:['day 21 green, {v} today','same as always, {v}','{v} today, nothing new','three weeks running, {v} again',
+      'routine, {v}','{v} and i stopped counting the days','{v} like every other day','two months in, {v} today',
+      '{v}, same routine since june','{v} again, boring in the best way','{v} and i barely check anymore',
+      '{v}, the machine does the work','{v} today, so it is friday','{v} and my withdrawals always arrived'],
+   r:['it is always like this','stay consistent','see, told you it works','that is how it goes','boring and profitable','the dream']},
+  /* quem desconfiava e mudou de ideia */
+  {g:['i did not believe it, {v} today','downloaded to test and got {v}','honestly thought it was another scam, {v}',
+      'took me a week to trust it, {v} today','{v} today and i still check twice','was skeptical, now {v}',
+      '{v} today, i owe an apology to whoever sent me this','i almost did not try it, {v} today',
+      '{v} and i am glad i was wrong','spent months doubting, {v} today','{v} today, first time i am not nervous',
+      '{v}, i was the biggest skeptic here'],
+   r:['same here','i was skeptical too','good to know','that is honest','welcome to the green side']},
+  /* familia e contas pagas */
+  {g:['{v} today, school is paid','{v} and the bills are not scary anymore','paid the rent with {v}',
+      '{v} today, groceries without checking the price','{v} and my mom asked where the money came from',
+      '{v} today, first time in years i am not late','{v} and the fridge is full','{v} today, my daughter got her shoes',
+      '{v} and i paid two bills at once','{v} today, no credit card this month','{v} and i am finally saving',
+      '{v}, debt is going down'],
+   r:['that is what matters','respect','happy for you','that is the real win','family first']}
+];
+/* ===== ideias do grupo =====
+   Duas pessoas nao podem falar a MESMA ideia perto uma da outra: se alguem
+   falou do trabalho, a proxima fala puxa outro assunto. Sem isso o grupo
+   repete "i am still at work" com valores diferentes e fica com cara de robo. */
+var GV_TEMAS=[
+  ['golpe',/scam|scammed|lost money|lost before|promised|believed|doubt|skeptic|another scam|losing|i believed/i],
+  ['trabalho',/at work|my job|the office|night shift|working|shift|boss|meeting|client|emails|desk/i],
+  ['esposa',/my wife|my husband|my girl|she keeps|she asked|her/i],
+  ['familia',/my mom|my mother|my brother|my sister|my kids|my son|my daughter|family|my dad|school|kids/i],
+  ['comida',/lunch|dinner|coffee|steak|breakfast|eating|eat|pizza|groceries|fridge/i],
+  ['academia',/gym|training|workout|running/i],
+  ['sono',/sleep|woke|wake|nap|bed|nervous/i],
+  ['carro',/car|cars|moto|r1|garage|drive|ride/i],
+  ['gratidao',/thank|thanks|god|bless|grateful|pray/i],
+  ['plano',/plan|plans|license|unlimited|subscription/i],
+  ['contas',/paid|pay|rent|bills?|debt|credit card|savings?|saving/i]
+];
+var GV_TEMAS_USADOS=[];
+function gvTema(txt){
+  var t=String(txt||"");
+  for(var i=0;i<GV_TEMAS.length;i++){ if(GV_TEMAS[i][1].test(t)) return GV_TEMAS[i][0]; }
+  return "";
+}
+function gvTemaLivre(txt){ var t=gvTema(txt); return !t || GV_TEMAS_USADOS.indexOf(t)<0; }
+function gvMarca(texto){
+  var t=gvTema(texto);
+  if(t){ GV_TEMAS_USADOS.push(t); if(GV_TEMAS_USADOS.length>7) GV_TEMAS_USADOS.shift(); }
+}
+/* Historias de quem se deu mal antes: entra de vez em quando, sem virar
+   propaganda. E o que faz o grupo parecer gente de verdade. */
+var GV_HISTORIA=[
+  'i lost money in three of these before. today {v} and i am not even anxious',
+  'two years jumping group to group. {v} today and it is the first time i feel calm',
+  'every course i bought before was a scam. this one actually pays, {v} today',
+  'i was the guy who lost everything on signal groups. now {v} and i sleep fine',
+  'so many promises before, none delivered. {v} today, delivered',
+  'my brother told me it was a scam. {v} today, i showed him',
+  'i stopped counting how much i lost before. today {v} and i am starting over',
+  'i used to work 12 hours for less than {v}. that is why i am here',
+  'first time in my life money came without me begging for it. {v} today',
+  'i cried the first time i made {v} with this. it is not only money',
+  'was scammed twice, i know the feeling. today {v} again',
+  'i do not trust anyone, but {v} three days in a row is hard to argue with',
+  'my wife said stop wasting money. today {v} and she asked me to teach her',
+  'i only believed when the withdrawal arrived. {v} today, second one',
+  'life was the same every day. now {v} and i have a routine that pays',
+  'i am 52 and retired, today {v}. never too late to start',
+  'i promised myself no more groups. this one i stayed for, {v} today',
+  'after years of losing, {v} today feels like a different life'
 ];
 /* quem passa de 1,000 esta no plano ilimitado, o ultimo e o mais caro */
 var GV_PLANO=[
@@ -686,7 +784,17 @@ var GV_PLANO=[
   'i took the last unlimited slot and it gave {v}',
   'this is the unlimited one, {v} today',
   '{v} and it is still running, unlimited plan',
-  'best thing i bought was the unlimited plan, {v} today'
+  'best thing i bought was the unlimited plan, {v} today',
+  'unlimited plan, {v} this morning, it does not stop',
+  'since i moved to unlimited, {v} a day is normal',
+  'unlimited account, {v} today and still open',
+  '{v} on the unlimited plan, no cap',
+  'i pay for unlimited and it pays me back, {v} today',
+  'unlimited here, {v} and i closed by choice',
+  '{v} today, unlimited plan, i am not touching the settings',
+  'the unlimited one is worth every cent, {v} today',
+  'unlimited plan, day 9, {v} today',
+  'i was on the basic plan, moved to unlimited, {v} today'
 ];
 /* susto de quem ve valor alto: emoji sozinho, do jeito que se manda no telegram */
 var SUSTO=['😱','😳','🤯','😱😱','😳😳','🤑','🔥'];
@@ -695,13 +803,31 @@ var GV_REACAO_VAL=['{a}, nice','wow {a}','{a}? respect','good {a}','{a} in one d
  '{a}? big day','{a}, congrats','{a} and still going, respect','now that is {a}','{a} on the screen, good',
  'nice {a}','{a} here too','i want that {a}','{a}, well done','{a} is my goal','congrats on {a}',
  '{a}, keep it up','what a {a}','{a}, legend','{a} is crazy','i would take {a} any day','{a}? unreal',
- '{a} closed already, nice','see, {a} works','{a}, that is the way','{a} before lunch, respect'];
+ '{a} closed already, nice','see, {a} works','{a}, that is the way','{a} before lunch, respect',
+ '{a}? i am still at 200 here','how did you get {a}','{a} in one print, teach me','that {a} is beautiful',
+ 'i need a day like {a}','{a} and my day is 90','{a}? i closed early today, mistake','with {a} i would sleep well',
+ '{a}, that is rent paid','{a}? now i believe it','my best was {a} too','{a} on the first week? crazy',
+ 'i printed {a} last tuesday, feels good','{a}, and people still say it does not pay',
+ '{a}? show the screen again','the {a} print is my wallpaper','{a} and not even lunch',
+ 'i am chasing {a} today','{a}, goals','{a}? i want to be you when i grow up lol',
+ '{a} is more than my salary','{a}, take the rest of the day off','{a}? you are the man',
+ 'that {a} made my morning','{a} and i am here with 150 lol','{a}, ok now i am motivated',
+ '{a}? i am on the same value','{a} is the reason i started','{a} in one morning, respect',
+ 'i would frame that {a}','{a}, lucky day','{a}? nice, i am close','{a} and my wife would be happy',
+ '{a}? that is a good screen','{a}, keep them coming','{a} while i am at work lol']
 var RESPOSTAS=['nice','nice one','good one','good stuff','great','awesome','amazing',
  'solid','well done','respect','legend','congrats','big day','beautiful','impressive',
  'insane','on fire','that is great','good job','very nice','keep going','let us go',
  'wow','unreal','that is what i like','great start','fantastic','superb','excellent',
  'quality','strong','the best','mad respect','go on','top','brilliant','what a day',
- 'that is it','finally','happy for you','you deserve it','nice work','great work'];
+ 'that is it','finally','happy for you','you deserve it','nice work','great work',
+ 'clean','fair play','goat','king','boss','chef','wow wow','nice nice','well deserved',
+ 'that is the spirit','great to see','more of that','i like that','proper','not bad at all',
+ 'you are on a run','keep that rhythm','that is the way','here we go','beautiful screen',
+ 'good to see','that is what i am talking about','look at that','yes sir','love it',
+ 'sick','that is huge','strong day','proper work','big respect','unbelievable',
+ 'you are cooking','cooking today','what a start','that is money','nice numbers',
+ 'good energy','keep it green','well played','top work','class','smashing it']
 var PRINTS=[
   {v:100,img:'prints/p01.jpg'},
   {v:100,img:'prints/p02.jpg'},
@@ -737,7 +863,22 @@ var TROCAS=[
   ['anyone here on the unlimited plan?','i am, it pays for itself'],
   ['how is it going today?','1,000 so far, still running'],
   ['anyone got the 5k already?','1.8k was my best so far'],
-  ['my cousin wants in too','send him the link, worth every cent']
+  ['my cousin wants in too','send him the link, worth every cent'],
+  ['how much do you start with?','i started with the smallest one, still works'],
+  ['does the withdrawal take long?','mine came in the same day, twice already'],
+  ['how many days have you been running it?','24 days, one red day only'],
+  ['is it worth the unlimited?','if you run it every day, yes, pays back in a week'],
+  ['did anyone lose money here?','small ones, then it recovers. nothing dramatic'],
+  ['i am new, any advice?','let it run, do not keep opening the app'],
+  ['which plan do you recommend?','start small, move up when you see the prints'],
+  ['do you do this on the side?','side? this is my main now'],
+  ['anyone from kenya here?','me, works fine, withdrawal in 2 hours'],
+  ['how do you withdraw?','app, withdraw, pick the wallet, done'],
+  ['does it need internet all day?','yes, but it uses almost nothing'],
+  ['my first day today, nervous','relax, first green day and you will forget it'],
+  ['anyone doing this with two accounts?','i have two, one for bills, one for me'],
+  ['what time do you start?','i start at 8 and close before lunch'],
+  ['is the group full?','no, they keep opening slots, i got mine last week']
 ];
 /* assunto que nao e dinheiro: e o que mais humaniza o grupo */
 var FORA=[
@@ -756,7 +897,18 @@ var FORA=[
   {t:'back from work, anything good today?',h:[17,23]},
   {t:'my wife already sent me the shopping list lol'},
   {t:'saving for a trip, this is helping',h:[9,22]},
-  {t:'phone on the desk all day, best worker here lol'}
+  {t:'phone on the desk all day, best worker here lol'},
+  {t:'traffic was a nightmare this morning',h:[6,11]},
+  {t:'the kids are finally asleep, now i can read the group',h:[20,24]},
+  {t:'my dog does not let me work in peace lol'},
+  {t:'internet went down for 10 minutes, i almost cried'},
+  {t:'someone recommend a good coffee, i am falling asleep',h:[13,18]},
+  {t:'first day of vacation, still opened the app',h:[7,15]},
+  {t:'raining since yesterday, perfect excuse to stay in'},
+  {t:'battery at 3%, see you later'},
+  {t:'my brother just called asking what i am doing for a living lol'},
+  {t:'three hours of meetings today, i deserve a green day',h:[9,18]},
+  {t:'anyone here from brazil?',h:[8,23]}
 ];
 /* As conquistas entram no meio da conversa: alguem conta a historia do que
    comprou com o que ja saiu do bot, e a foto vem junto. */
@@ -794,7 +946,7 @@ var CHAT_LINES=[];
     mem.push(escolha); if(mem.length>ultimos) mem.shift();
     return escolha;
   }
-  var memTroca=[], memFora=[], memFoto=[], memPlano=[];
+  var memTroca=[], memFora=[], memFoto=[], memPlano=[], memHist=[];
 
   /* 1. elenco: 56 pessoas falam, o resto do grupo fica calado. Quem fala muito
      fala todo dia; quem fala pouco aparece uma vez. */
@@ -919,7 +1071,7 @@ var CHAT_LINES=[];
   var usoTpl=Object.create(null);
   function modelo(deck,h,p){
     var meus=(p && p.usados) ? p.usados : [];
-    var op=deck.filter(function(x){ return meus.indexOf(x)<0 && cabeHora(x,h); });
+    var op=deck.filter(function(x){ return meus.indexOf(x)<0 && cabeHora(x,h) && gvTemaLivre(x); });
     if(!op.length) op=deck.filter(function(x){ return cabeHora(x,h); });
     if(!op.length) op=deck;
     var menor=Infinity;
@@ -960,7 +1112,7 @@ var CHAT_LINES=[];
     if(!texto && !media) return false;
     if(texto && unicas[chave(texto)]) return false;
     if(ev.length && ev[ev.length-1].texto===texto && ev[ev.length-1].who===who) return false;
-    if(texto) unicas[chave(texto)]=1;
+    if(texto){ unicas[chave(texto)]=1; gvMarca(texto); }
     ev.push({who:who,texto:texto,min:min,media:media||null});
     ultimo=who;
     return true;
@@ -1048,7 +1200,8 @@ var CHAT_LINES=[];
       var op=p.voz.g.filter(function(x){ return !(v>=1500 && /only/i.test(x)) && !(mulher && /my wife/i.test(x)); });
       /* acima de 1,000 metade das vezes a pessoa fala do plano ilimitado */
       function gerarRelato(){
-        if(v>1000 && Math.random()<0.5) return semRepetir(GV_PLANO,memPlano,4).split('{v}').join(s);
+        if(Math.random()<0.12) return modelo(GV_HISTORIA,h,p).split('{v}').join(s);
+        if(v>1000 && Math.random()<0.5) return modelo(GV_PLANO,h,p).split('{v}').join(s);
         return modelo(op,h,p).split('{v}').join(s);
       }
       if(tentarAdd(p.id, gerarRelato, min)){
@@ -1129,12 +1282,12 @@ var CHAT_LINES=[];
     var h=new Date().getHours(), mulher=sexoDe(USERS[p.id])==='f', texto=null;
     if(p.papel==='fora'){
       var foras=FORA.filter(function(x){ return !x.h || (h>=x.h[0] && h<x.h[1]); });
-      texto=semRepetir(foras,memFora,6).t;
+      texto=semRepetir(foras,memFora,12).t;
     } else if(Math.random()<0.78){
       var vv=valorDe(p), s=gvNum(vv);
       var op=p.voz.g.filter(function(x){ return !((p.valorDia>=1500) && /only/i.test(x)) && !(mulher && /my wife/i.test(x)); });
       for(var t=0;t<6 && !texto;t++){
-        var cand=(vv>1000 && Math.random()<0.5) ? GV_PLANO[Math.floor(Math.random()*GV_PLANO.length)].split('{v}').join(s)
+        var cand=(vv>1000 && Math.random()<0.5) ? modelo(GV_PLANO,h,p).split('{v}').join(s)
                                                  : modelo(op,h,p).split('{v}').join(s);
         if(!unicas[chave(cand)]) texto=cand;
       }
