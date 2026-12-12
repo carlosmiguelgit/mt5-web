@@ -819,18 +819,23 @@ var paintQ={};
 function askPaint(i){
   if(paintQ[i]) return;
   paintQ[i]=1;
-  var raf=window.requestAnimationFrame||function(f){ return setTimeout(f,16); };
-  raf(function(){
-
-    paintQ[i]=0;
+  var feito=false;
+  var roda=function(){
+    if(feito) return; feito=true; paintQ[i]=0;
 
     try{ paint(i); }catch(e){}
 
     try{ if(SYMS[i].s===SYMS[ACT].s){ updPbar(); updTradebar(); liveChart(); } }catch(e){}
 
     try{ if(SYMS[i].s===BOTCFG.sym) botTick(); }catch(e){}
-
-  });
+  };
+  /* Pinta no proximo quadro; se o quadro nao vier (pagina escondida, janela em
+     segundo plano, navegador com o desenho suspenso), pinta pelo relogio. Sem
+     esse resgate o paintQ ficava preso em 1 e a tela congelava de vez: era o
+     "parou de responder" que voltava so ao trocar de aba. */
+  var raf=window.requestAnimationFrame||function(f){ return setTimeout(f,16); };
+  try{ raf(roda); }catch(e){}
+  setTimeout(roda, 150);
 }
 function paint(i){
   var x=SYMS[i], s=ST[x.s], k=s.jpy?JPY:1;
@@ -1012,6 +1017,25 @@ setInterval(function(){
   if(idle>3500) pollPrices();
   if(Date.now()-btcLast>3000){ btcTry++; connectBtc(); }
 },2000);
+/* ACORDAR: voltou para o app, tocou na tela ou a janela ganhou foco -> puxa
+   preco e redesenha na hora. Em tela dividida o Android segura o desenho do
+   app que perdeu o foco; sem isto a tela so voltava quando trocava de aba. */
+var _acordouEm=0;
+function acordar(){
+  var agora=Date.now();
+  if(agora-_acordouEm<1200) return;
+  _acordouEm=agora;
+  try{ pollPrices(); }catch(e){}
+  try{ if(agora-lastMsg>2500){ if(mainWS) mainWS.close(); connectMain(); } }catch(e){}
+  try{ if(agora-btcLast>1500){ btcTry++; connectBtc(); } }catch(e){}
+  try{ liveChart(); }catch(e){}
+  try{ drawChart(); }catch(e){}
+  try{ updRows(); }catch(e){}
+  try{ updPill(); }catch(e){}
+}
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) acordar(); });
+document.addEventListener("focus", acordar, true);
+document.addEventListener("pointerdown", acordar, true);
 function loadStats(){
   var syms=[]; SYMS.forEach(function(x){ if(syms.indexOf(x.bin)<0) syms.push(x.bin); });
   fetch("https://api.binance.com/api/v3/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(syms)))
@@ -3804,5 +3828,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=38").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=39").catch(function(){});});}</script>
 </body></html>
