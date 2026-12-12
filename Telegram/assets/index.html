@@ -732,6 +732,7 @@ var VOZES=[
    falou do trabalho, a proxima fala puxa outro assunto. Sem isso o grupo
    repete "i am still at work" com valores diferentes e fica com cara de robo. */
 var GV_TEMAS=[
+  ['historia',/ewus|bots?/i],
   ['golpe',/scam|scammed|lost money|lost before|promised|believed|doubt|skeptic|another scam|losing|i believed/i],
   ['trabalho',/at work|my job|the office|night shift|working|shift|boss|meeting|client|emails|desk/i],
   ['esposa',/my wife|my husband|my girl|she keeps|she asked|her/i],
@@ -750,7 +751,12 @@ function gvTema(txt){
   for(var i=0;i<GV_TEMAS.length;i++){ if(GV_TEMAS[i][1].test(t)) return GV_TEMAS[i][0]; }
   return "";
 }
-function gvTemaLivre(txt){ var t=gvTema(txt); return !t || GV_TEMAS_USADOS.indexOf(t)<0; }
+function gvTemaLivre(txt){
+  var t=gvTema(txt); if(!t) return true;
+  var n=0; for(var i=0;i<GV_TEMAS_USADOS.length;i++) if(GV_TEMAS_USADOS[i]===t) n++;
+  /* historia pode emendar duas: um conta o prejuizo, o outro responde */
+  return t==='historia' ? n<2 : n<1;
+}
 function gvMarca(texto){
   var t=gvTema(texto);
   if(t){ GV_TEMAS_USADOS.push(t); if(GV_TEMAS_USADOS.length>7) GV_TEMAS_USADOS.shift(); }
@@ -775,7 +781,14 @@ var GV_HISTORIA=[
   'life was the same every day. now {v} and i have a routine that pays',
   'i am 52 and retired, today {v}. never too late to start',
   'i promised myself no more groups. this one i stayed for, {v} today',
-  'after years of losing, {v} today feels like a different life'
+  'after years of losing, {v} today feels like a different life',
+  'if i had found EWUS EA two years ago... i lost more than 10k on bots that never worked. today {v}',
+  'everything i lost i already made back with EWUS. {v} today and i am at peace',
+  'ten thousand dollars on bots that never worked. EWUS gave me {v} this morning',
+  'i cannot believe this one actually works. {v} today, after three bots that only took my money',
+  'four bots before EWUS, none of them paid. today {v} and i am not even surprised',
+  'the bot i bought before EWUS only gave me red days. today {v} and i finally believe it',
+  'i had 10k in losses from other bots. EWUS paid {v} today and keeps going'
 ];
 /* quem passa de 1,000 esta no plano ilimitado, o ultimo e o mais caro */
 var GV_PLANO=[
