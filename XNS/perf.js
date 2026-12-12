@@ -148,7 +148,8 @@
       var o = a[i];
       if(o.tipo !== "saq" || num(o.v) <= 0) continue;
       if(num(o.t) < d.getTime()) continue;
-      if(num(o.t) < ABRIU) continue;               /* saque de antes de abrir o app */
+      /* Todo saque de HOJE aparece, mesmo o feito antes de abrir esta aba:
+         era isso que sumia o saque recem-feito do History > Today. */
       if(!visivel(o.t)) continue;                 /* saque apagado pelo Stop */
       r.push(o);
     }

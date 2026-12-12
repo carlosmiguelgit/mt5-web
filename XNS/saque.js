@@ -468,6 +468,8 @@
     if(efetivado) return;
     efetivado = true;
     if(window.xnsTx) window.xnsTx.add("saq", st.valor, { metodo: st.metodo });
+    /* o saldo/equity deste app ja cai agora (nao espera o MT5 abrir) */
+    try{ if(window.xnsSaqueFeito) window.xnsSaqueFeito(st.valor); }catch(e){}
     try{ if(window.xnsSaqueMT5) window.xnsSaqueMT5(st.valor, st.metodo); }catch(e){}
     if(window.xnsPerfAtualiza) window.xnsPerfAtualiza();
     if(window.xnsPerfPinta) window.xnsPerfPinta();

@@ -10,7 +10,7 @@
   /* Saldo de abertura da conta: os 20 do deposito + as sobras dos dias (cada
      dia fechou entre 1.023 e 1.074 e saiu 1.000 no saque). E a mesma conta do
      app do MetaTrader e do Performance: os tres mostram o mesmo numero. */
-  var BASE = (function(){
+  function calcBase(){
     function dv(a, m, d){
       var s = (a * 10000 + m * 100 + d) >>> 0;
       s = (s + 0x9e3779b9) >>> 0; s = (s ^ (s >>> 16)) >>> 0; s = (Math.imul(s, 0x21f0aaad)) >>> 0;
@@ -25,7 +25,8 @@
       t += dv(d.getFullYear(), d.getMonth() + 1, d.getDate()) - 1000;
     }
     return Math.round(t * 100) / 100;
-  })();
+  }
+  var BASE = calcBase();
   window.XNS_BASE = BASE;
 
   var vivo = false, ultimoOk = 0, chPos = "", chHist = "";
@@ -142,6 +143,17 @@
     saqGravar(a);
     saqTentar();
   };
+  /* Saque aprovado neste app: o saldo/equity cai no mesmo segundo, sem
+     esperar o MT5. A pendencia e zerada quando o saldo publicado chegar
+     ja descontado (pintar) ou na proxima abertura. */
+  window.xnsSaqueFeito = function(valor){
+    var v = Math.round((Number(valor) || 0) * 100) / 100;
+    if(!(v > 0)) return;
+    saqPend = Math.round((saqPend + v) * 100) / 100;
+    try{ pintar(ultimoPuro, ultimoConta, true, ultimoFlut); }catch(e){}
+    try{ if(window.xnsPerfAtualiza) window.xnsPerfAtualiza(); }catch(e){}
+    try{ if(window.xnsPerfPinta) window.xnsPerfPinta(); }catch(e){}
+  };
   setInterval(saqTentar, 4000);
   saqTentar();
   (function(){
@@ -174,6 +186,10 @@
     return (v < 0 ? "-" : "") + i + "." + s[1] + " USD";
   }
   var ultimoBal = null, ultimoFlut = 0, ultimoStp = "", ultimoPrg = null, ultimoLucro = 0, ultimoCmd = "";
+  /* Saques feitos AQUI que o MT5 ainda nao descontou: o saldo/equity tem de
+     cair no mesmo segundo do saque, sem esperar o MT5 abrir. Quando o saldo
+     publicado chega ja descontado, a pendencia zera (nao desconta duas vezes). */
+  var saqPend = 0, ultimoPuro = null, ultimoConta = "";
 
   /* Stop do dia avisado pelo EWUS: fica guardado no lado nativo do app, entao
      a tela abre zerada mesmo com o MetaTrader fechado. */
@@ -193,10 +209,20 @@
   }
 
   function pintar(bal, conta, ativo2, flut){
+    if (typeof conta === "string" && conta) ultimoConta = conta;
+    if (typeof flut === "number") ultimoFlut = flut;
+    if (typeof bal === "number") {
+      /* o que o MT5 publicou e a fonte; o saque feito aqui ainda nao chegou la */
+      if (saqPend > 0) {
+        if (ultimoPuro !== null && bal <= ultimoPuro - saqPend + 0.5) saqPend = 0;
+        else { ultimoPuro = bal; bal = Math.max(0, bal - saqPend); }
+      }
+      if (saqPend === 0) ultimoPuro = bal;
+    }
     /* O app nativo publica 20,00 quando o MT5 fecha (reset de sessao). Com o
        acumulado das sobras esse 20 e falso: so vale quando o saldo de
        abertura tambem e ~20 (senao um saque de verdade seria mascarado). */
-    if (typeof bal === "number" && bal <= 20.5 && BASE > 21) bal = BASE;
+    if (typeof bal === "number" && bal <= 20.5 && calcBase() > 21 && saqPend === 0) bal = calcBase();
     if (typeof bal === "number") ultimoBal = bal;
     if (typeof flut === "number") ultimoFlut = flut;
     if (ultimoBal === null) {
