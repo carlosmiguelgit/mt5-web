@@ -242,6 +242,12 @@
     texto("pfDep", "+" + usd(r0.dep), "up");
     /* nada sacado no periodo e zero, nao "-0,00" */
     texto("pfSaq", (saq > 0 ? "-" : "") + usd(saq), saq > 0 ? "dn" : "");
+    /* Comissao do periodo (4% do lucro), igual ao MetaTrader: e ela que faz o
+       saque sair menor que o lucro. No Today sem operacao fica zero. */
+    var comm = (periodo === "hoje") ? (net > 0 ? commDe(net) : 0) : r0.comm;
+    texto("pfComm", (comm < 0 ? "-" : "") + usd(Math.abs(comm)), comm < 0 ? "dn" : "");
+    /* Saquei tudo: nos periodos fechados o saldo e zero; no Today e a equity. */
+    texto("pfBal", usd(periodo === "hoje" ? eq : 0), "");
     lista();
   }
 
