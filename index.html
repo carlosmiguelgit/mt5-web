@@ -3453,8 +3453,15 @@ try{
     }
   }catch(e){}
   var _base=saldoAbertura();
+  /* Saques do dia: o saldo e "o que eu tinha + lucro - o que saquei". Sem
+     descontar os saques aqui, reabrir o app devolvia o dinheiro sacado (a
+     conta ficava 166 maior que a do Exness). */
+  var _wdsH=0;
+  try{ for(var _wi=0;_wi<(ACC.wds||[]).length;_wi++) _wdsH+=Number(ACC.wds[_wi].amt)||0; }catch(e){}
+  _wdsH=Math.round(_wdsH*100)/100;
+  /* _xg ja e o saldo publicado com os saques dentro: nao desconta de novo. */
   if(_xg>0 && _xd===diaK(new Date())){ ACC.bal=Math.max(Math.round(_xg*100)/100,_base); }
-  else { var _gn=botGanhoHoje(); ACC.bal=Math.round((_base+_gn)*100)/100; }
+  else { var _gn=botGanhoHoje(); ACC.bal=Math.round((_base+_gn-_wdsH)*100)/100; }
   /* Com o dia zerado pelo Stop vale o saldo gravado no pacote (20,00, ou o que
      sobrou de um saque feito depois), nao o ultimo publicado antes do Stop. */
   if(_reset) ACC.bal=(typeof _balSalvo==="number")?Math.round(_balSalvo*100)/100:saldoAbertura();

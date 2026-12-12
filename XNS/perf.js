@@ -66,6 +66,45 @@
 
   function diasDoPeriodo(){ return DIAS[periodo] || 0; }
 
+  /* ===== janelas iguais as do MetaTrader (de calendario) =====
+     Antes daqui era "ultimos N dias" e por isso o Last week/Last month nunca
+     batia com o History do MT5. Agora e o mesmo recorte: semana passada
+     inteira, mes anterior fechado, 90 e 365 dias parando no comeco de hoje. */
+  function seg0(d){
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var w = (x.getDay() + 6) % 7;
+    x.setDate(x.getDate() - w);
+    return x.getTime();
+  }
+  function rangeOf(k){
+    var now = new Date(), a = now.getTime(), b = now.getTime();
+    if(k === "7"){ var ini = seg0(now); a = ini - 7 * DIA; b = ini; }
+    else if(k === "30"){
+      a = new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime();
+      b = new Date(now.getFullYear(), now.getMonth(), 1).getTime() - 1;
+    }
+    else if(k === "90"){
+      var f = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      a = f.getTime() - 90 * DIA; b = f.getTime();
+    }
+    else if(k === "365"){
+      var f2 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      a = f2.getTime() - 365 * DIA; b = f2.getTime();
+    }
+    return [a, b];
+  }
+  /* Dias que entram no periodo. Para no comeco de hoje: o dia corrente ja sai
+     no saque de hoje (Today), entao nao entra de novo nos outros periodos. */
+  function diasJanela(){
+    var r = rangeOf(periodo), out = [], d = new Date(r[0]);
+    var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    var lim = Math.min(r[1], hoje.getTime());
+    while(d.getTime() < lim){ out.push(new Date(d)); d.setDate(d.getDate() + 1); }
+    return out;
+  }
+  function lucroDe(d){ return diaValorDe(d); }
+  function saqueDe(d){ return Math.round(diaValorDe(d) * (1 - COMM_TX) * 100) / 100; }
+
   /* ---- Stop do dia (vem da ponte, campo stp/prg do /estado) ----
      Stop no app zera o dia de hoje no MT5; aqui o Today tem que ficar zerado
      tambem. Depois de uma nova compra a marca (prg) reabre so o que veio
@@ -116,8 +155,8 @@
      volta para os 20 do deposito. O lucro (bruto) e a comissao sao os mesmos
      numeros do MetaTrader no mesmo dia. */
   function resumo(){
-    var n = diasDoPeriodo(), r = { n: n, saq: 0, lucro: 0, comm: 0, dep: periodo === "365" ? DEP_ANO : 0 };
-    for(var i = 1; i <= n; i++){ r.lucro += lucroDia(i); r.saq += saqueDia(i); }
+    var dias = diasJanela(), r = { n: dias.length, saq: 0, lucro: 0, comm: 0, dep: periodo === "365" ? DEP_ANO : 0 };
+    for(var i = 0; i < dias.length; i++){ r.lucro += lucroDe(dias[i]); r.saq += saqueDe(dias[i]); }
     r.lucro = Math.round(r.lucro * 100) / 100;
     r.saq = Math.round(r.saq * 100) / 100;
     r.comm = Math.round((r.saq - r.lucro) * 100) / 100;   /* negativo */
@@ -203,10 +242,12 @@
     } else {
       /* Um saque por dia: o lucro INTEIRO daquele dia (o mesmo numero que o
          MetaTrader mostra no extrato), e a conta fica nos 20. */
-      for(i = 1; i <= r0.n; i++){
-        var t = new Date(agora - i * DIA);
+      var dj = diasJanela();
+      dj.sort(function(x, y){ return y.getTime() - x.getTime(); });
+      for(i = 0; i < dj.length; i++){
+        var t = new Date(dj[i].getTime());
         t.setHours(9 + ((i * 3) % 9), (i * 17 + 41) % 60, (i * 29 + 13) % 60, 0);
-        h += linha(t.getTime(), false, saqueDia(i));
+        h += linha(t.getTime(), false, saqueDe(dj[i]));
       }
       if(r0.dep > 0){
         var td = new Date(agora - 365 * DIA);
