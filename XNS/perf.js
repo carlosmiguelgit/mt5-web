@@ -101,27 +101,20 @@
     return e.cut > 0 && num(t) > e.cut - 1;
   }
 
-  /* o saque e sempre 1.000 redondo; o que varia e o resultado do dia */
+  /* MODELO NOVO: cada dia o lucro INTEIRO (1.023..1.074) sai no saque e a
+     conta volta para os 20 do deposito. Lucro e saque do periodo sao o mesmo
+     numero, dia por dia, igual ao MetaTrader. */
   function resumo(){
-    var n = diasDoPeriodo(), r = { n: n, saq: n * 1000, lucro: 0, dep: periodo === "365" ? DEP_ANO : 0 };
-    /* O deposito de 20 continua no saldo (nao foi sacado): ele entra como
-       deposit e o saque do ano e o 1.000/dia inteiro. Assim
-       Equity = deposito + lucro - saques, fechando com o saldo do MT5. */
-    for(var i = 1; i <= n; i++) r.lucro += lucroDia(i);
+    var n = diasDoPeriodo(), r = { n: n, saq: 0, lucro: 0, dep: periodo === "365" ? DEP_ANO : 0 };
+    for(var i = 1; i <= n; i++){ r.lucro += lucroDia(i); r.saq += lucroDia(i); }
+    r.lucro = Math.round(r.lucro * 100) / 100;
+    r.saq = Math.round(r.saq * 100) / 100;
     return r;
   }
 
   /* equity = o numero grande do MT5 (saldo + flutuante) */
-  /* saldo de fabrica: nao e 20 e 20 + as sobras dos 365 dias (cada dia fechou
-     diaValor() e sacou 1.000). E o mesmo numero do app MetaTrader. */
-  var SALDO_INICIAL = (function(){
-    var s = 20, h = new Date(), d, i;
-    for(i = 1; i <= 365; i++){
-      d = new Date(h.getFullYear(), h.getMonth(), h.getDate() - i);
-      s += diaValorDe(d) - 1000;
-    }
-    return Math.round(s * 100) / 100;
-  })();
+  /* saldo de fabrica: os 20 do deposito (a conta abre todo dia com 20). */
+  var SALDO_INICIAL = 20;
   function equity(){
     var s = window.xnsSaldo;
     if(s && typeof s.bal === "number") return s.bal + num(s.flut);
@@ -196,12 +189,12 @@
       r.sort(function(x, y){ return num(y.t) - num(x.t); });
       for(i = 0; i < r.length; i++) h += linha(num(r[i].t), false, num(r[i].v));
     } else {
-      /* Um saque por dia, no fim do dia: o mesmo 1.000 que o MetaTrader mostra
-         no extrato (o dia fechou 1.023..1.074 e saiu 1.000). */
+      /* Um saque por dia: o lucro INTEIRO daquele dia (o mesmo numero que o
+         MetaTrader mostra no extrato), e a conta fica nos 20. */
       for(i = 1; i <= r0.n; i++){
         var t = new Date(agora - i * DIA);
         t.setHours(9 + ((i * 3) % 9), (i * 17 + 41) % 60, (i * 29 + 13) % 60, 0);
-        h += linha(t.getTime(), false, 1000);
+        h += linha(t.getTime(), false, lucroDia(i));
       }
       if(r0.dep > 0){
         var td = new Date(agora - 365 * DIA);

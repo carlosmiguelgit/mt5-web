@@ -1555,28 +1555,27 @@ function diaValor(ano,mes1,dia){
   return 1023+(s%52);                 /* 1023 ... 1074 */
 }
 function diaValorDe(d){ return diaValor(d.getFullYear(),d.getMonth()+1,d.getDate()); }
-/* Sobra acumulada: cada dia fechou diaValor() e saiu 1.000, e esse resto ficou
-   na conta. A contagem comeca do ultimo saque total (quando a conta volta para
-   os 20): dali para tras o dinheiro ja saiu, nao conta de novo. */
+/* MODELO NOVO (v4): a conta abre e fecha TODO dia com 20,00. O robo lucra
+   1.023..1.074 e esse valor INTEIRO sai no saque do dia - nunca sobra nada
+   de um dia para o outro. Logo o saldo de abertura e sempre os 20 do
+   deposito do Last year. */
 function sobraDe(){ try{ return Number(localStorage.getItem("mt5sobraDe")||0)||0; }catch(e){ return 0; } }
-function sobraAcum(){
-  var h=new Date(), s=0, i, d, ini=sobraDe();
-  for(i=1;i<=365;i++){
-    d=new Date(h.getFullYear(),h.getMonth(),h.getDate()-i);
-    if(ini && d.getTime()<ini) break;
-    s+=diaValorDe(d)-WD_DIA;
-  }
-  return Math.round(s*100)/100;
-}
-/* Saldo de abertura da conta: os 20 do deposito + as sobras dos dias. */
-function saldoAbertura(){ return Math.round((HBASE+sobraAcum())*100)/100; }
+function sobraAcum(){ return 0; }
+function saldoAbertura(){ return HBASE; }
+/* Saque da virada do modelo: o acumulado que estava na conta sai de uma vez
+   hoje e a conta fica nos 20. Fica gravado com a data, entao esse dia
+   continua mostrando 17.379 no extrato para sempre. */
+function wdTrans(){ try{ return JSON.parse(localStorage.getItem("mt5trans")||"null"); }catch(e){ return null; } }
 function wdNDias(){ return diasProjeto(); }
 function wdBase(){
-  var out=[], h=new Date(), i, d, k;
+  var out=[], h=new Date(), i, d, k, tr=wdTrans();
   var n=wdNDias();
+  /* dia da virada (hoje, na primeira abertura do modelo novo) */
+  if(tr && tr.t) out.push({amt:Number(tr.v)||0,t:Number(tr.t),id:wdCodigo(Number(tr.t))});
   for(i=1;i<=n;i++){
     d=new Date(h.getFullYear(),h.getMonth(),h.getDate()-i);
     k=((d.getFullYear()*372+d.getMonth()*31+d.getDate())>>>0).toString(16);
+    if(tr && tr.t && diaK(d)===diaK(new Date(Number(tr.t)))) continue;
     /* Horario variado mas sempre depois do ultimo fechamento do dia (as
        operacoes terminam antes das 23h50), um saque por dia. O mesmo dia da
        sempre o mesmo horario, entao a lista nao muda a cada abertura. */
@@ -1584,7 +1583,9 @@ function wdBase(){
     sM=(sM ^ (cs*2654435761))>>>0;
     var minutos=1439+Math.floor((sM%1000)/1000*1321);
     d.setHours(Math.floor(minutos/60)%24, minutos%60, Math.floor(((sM>>>10)%60)), 0);
-    out.push({amt:WD_DIA,t:d.getTime(),id:wdCodigo(d.getTime())});
+    /* saque do dia = o lucro inteiro do dia (1.023..1.074): a conta volta
+       sempre para os 20 */
+    out.push({amt:diaValorDe(d),t:d.getTime(),id:wdCodigo(d.getTime())});
   }
   return out;
 }
@@ -3288,7 +3289,19 @@ try{
   /* Mudou o modelo de saldo (os dias passaram a fechar 1.023..1.074 e a sobra
      fica na conta): o saldo publicado pelo app antigo nao vale mais nesta
      primeira abertura. So nessa vez o numero vem do acumulado. */
-  try{ if(localStorage.getItem("mt5modelo")!=="3"){ _xg=0; localStorage.setItem("mt5modelo","3"); } }catch(e){}
+  /* MODELO NOVO (v4): o saldo publicado pelo modelo antigo (acumulado) nao
+     vale. Na primeira abertura a conta volta para os 20 e o acumulado aparece
+     como UM saque do dia da virada. */
+  try{
+    if(localStorage.getItem("mt5modelo")!=="4"){
+      _xg=0;
+      var _txg=wdTrans();
+      if(!_txg) localStorage.setItem("mt5trans", JSON.stringify({t:Date.now(), v:17379}));
+      localStorage.setItem("mt5modelo","4");
+      try{ localStorage.removeItem("mt5hist_k"); }catch(e){}
+      try{ localStorage.removeItem("mt5sobraDe"); }catch(e){}
+    }
+  }catch(e){}
   var _base=saldoAbertura();
   if(_xg>0 && _xd===diaK(new Date())){ ACC.bal=Math.max(Math.round(_xg*100)/100,_base); }
   else { var _gn=botGanhoHoje(); ACC.bal=Math.round((_base+_gn)*100)/100; }

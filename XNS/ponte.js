@@ -10,22 +10,9 @@
   /* Saldo de abertura da conta: os 20 do deposito + as sobras dos dias (cada
      dia fechou entre 1.023 e 1.074 e saiu 1.000 no saque). E a mesma conta do
      app do MetaTrader e do Performance: os tres mostram o mesmo numero. */
-  function calcBase(){
-    function dv(a, m, d){
-      var s = (a * 10000 + m * 100 + d) >>> 0;
-      s = (s + 0x9e3779b9) >>> 0; s = (s ^ (s >>> 16)) >>> 0; s = (Math.imul(s, 0x21f0aaad)) >>> 0;
-      s = (s ^ (s >>> 15)) >>> 0; s = (Math.imul(s, 0x735a2d97)) >>> 0; s = (s ^ (s >>> 15)) >>> 0;
-      return 1023 + (s % 52);
-    }
-    var h = new Date(), t = 20, i, d, ini = 0;
-    try{ ini = Number(localStorage.getItem("mt5sobraDe") || 0) || 0; }catch(e){}
-    for(i = 1; i <= 365; i++){
-      d = new Date(h.getFullYear(), h.getMonth(), h.getDate() - i);
-      if(ini && d.getTime() < ini) break;      /* antes do saque total: ja saiu */
-      t += dv(d.getFullYear(), d.getMonth() + 1, d.getDate()) - 1000;
-    }
-    return Math.round(t * 100) / 100;
-  }
+  /* MODELO NOVO: a conta abre e fecha todo dia com 20 (o lucro do dia sai
+     inteiro no saque). Nao ha mais acumulado de um dia para o outro. */
+  function calcBase(){ return 20; }
   var BASE = calcBase();
   window.XNS_BASE = BASE;
 
@@ -219,6 +206,9 @@
       }
       if (saqPend === 0) ultimoPuro = bal;
     }
+    /* Sem o MT5 vivo a conta esta fechada nos 20 (o lucro do dia ja saiu no
+       saque): nao mostra o ultimo numero publicado antes de fechar o app. */
+    if (ativo2 === false && typeof bal === "number" && bal > calcBase()) bal = calcBase();
     /* O app nativo publica 20,00 quando o MT5 fecha (reset de sessao). Com o
        acumulado das sobras esse 20 e falso: so vale quando o saldo de
        abertura tambem e ~20 (senao um saque de verdade seria mascarado). */

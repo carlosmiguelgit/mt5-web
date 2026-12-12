@@ -12,28 +12,10 @@
   var accAtual = "751017730";        /* conta mostrada no painel e mandada ao MT5 */
   try { var _c0 = localStorage.getItem("ewus_conta"); if (_c0) accAtual = nona(_c0); } catch(e){}
 
-  /* ---- saldo de abertura (20 + sobras dos dias) ----
-     Mesma conta do app MT5 e do Exness: cada dia fechou 1.023..1.074 e saiu
-     1.000 no saque, entao o que passou ficou na conta. E o piso do saldo que
-     este painel mostra e o numero que confirma o Stop (o MT5 volta para ele). */
-  function saldoBase(){
-    try{
-      function dv(a, m, d){
-        var s = (a * 10000 + m * 100 + d) >>> 0;
-        s = (s + 0x9e3779b9) >>> 0; s = (s ^ (s >>> 16)) >>> 0; s = (Math.imul(s, 0x21f0aaad)) >>> 0;
-        s = (s ^ (s >>> 15)) >>> 0; s = (Math.imul(s, 0x735a2d97)) >>> 0; s = (s ^ (s >>> 15)) >>> 0;
-        return 1023 + (s % 52);
-      }
-      var ini = Number(localStorage.getItem("mt5sobraDe") || 0) || 0;
-      var h = new Date(), t = 20, i, d;
-      for(i = 1; i <= 365; i++){
-        d = new Date(h.getFullYear(), h.getMonth(), h.getDate() - i);
-        if(ini && d.getTime() < ini) break;
-        t += dv(d.getFullYear(), d.getMonth() + 1, d.getDate()) - 1000;
-      }
-      return Math.round(t * 100) / 100;
-    }catch(e){ return 20; }
-  }
+  /* ---- saldo de abertura ----
+     MODELO NOVO: todo dia a conta abre e fecha com os 20 do deposito (o lucro
+     do dia sai inteiro no saque). E o mesmo numero do MT5 e do Exness. */
+  function saldoBase(){ return 20; }
 
   /* ---- contas ----
      Dez contas de NOVE numeros comecando em 7, como os numeros de conta de
