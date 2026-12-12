@@ -1542,6 +1542,34 @@ function loadAcc(){ try{
    (sacado no Exness pelo app). Sem sacar, Today fica zerado.
    O numero de dias vem de diasProjeto(): 365 em 07/12/2026 e +1 a cada dia. */
 var WD_DIA=1000;
+/* ===== Numero do dia (mesma conta no app da Exness) =====
+   O dia nao fecha 1.000 redondo: fecha entre 1.023 e 1.074. O saque continua
+   1.000 por dia, entao a sobra fica na conta e vira o saldo do Today.
+   A conta usa SO a data, entao o mesmo dia da sempre o mesmo numero - aqui e
+   no Exness (a funcao diaValor() existe igual nos dois: mexer num e mexer no
+   outro). */
+function diaValor(ano,mes1,dia){
+  var s=(ano*10000+mes1*100+dia)>>>0;
+  s=(s+0x9e3779b9)>>>0; s=(s^(s>>>16))>>>0; s=(Math.imul(s,0x21f0aaad))>>>0;
+  s=(s^(s>>>15))>>>0; s=(Math.imul(s,0x735a2d97))>>>0; s=(s^(s>>>15))>>>0;
+  return 1023+(s%52);                 /* 1023 ... 1074 */
+}
+function diaValorDe(d){ return diaValor(d.getFullYear(),d.getMonth()+1,d.getDate()); }
+/* Sobra acumulada: cada dia fechou diaValor() e saiu 1.000, e esse resto ficou
+   na conta. A contagem comeca do ultimo saque total (quando a conta volta para
+   os 20): dali para tras o dinheiro ja saiu, nao conta de novo. */
+function sobraDe(){ try{ return Number(localStorage.getItem("mt5sobraDe")||0)||0; }catch(e){ return 0; } }
+function sobraAcum(){
+  var h=new Date(), s=0, i, d, ini=sobraDe();
+  for(i=1;i<=365;i++){
+    d=new Date(h.getFullYear(),h.getMonth(),h.getDate()-i);
+    if(ini && d.getTime()<ini) break;
+    s+=diaValorDe(d)-WD_DIA;
+  }
+  return Math.round(s*100)/100;
+}
+/* Saldo de abertura da conta: os 20 do deposito + as sobras dos dias. */
+function saldoAbertura(){ return Math.round((HBASE+sobraAcum())*100)/100; }
 function wdNDias(){ return diasProjeto(); }
 function wdBase(){
   var out=[], h=new Date(), i, d, k;
@@ -1720,7 +1748,7 @@ function posPL(p){
 function closePos(p){
   var pl=posPL(p), i=ACC.pos.indexOf(p);
   ACC.pos.splice(i,1); ACC.bal+=pl;
-  ACC.hist.unshift({id:100000+ACC.hist.length,sym:p.sym,dir:p.dir,vol:p.vol,entry:p.entry,close:curShow(p),pl:pl,swap:0,comm:0,bal:0,dt:balDate(),dd:dtParts({time:new Date()})[0],tt:dtParts({time:new Date()})[1],time:new Date()}); var _h=ACC.hist[ACC.hist.length-1], _s=0; for(var _i=0;_i<ACC.hist.length;_i++) if(!ACC.hist[_i].sd) _s+=ACC.hist[_i].pl; _h.bal=HBASE+_s;
+  ACC.hist.unshift({id:100000+ACC.hist.length,sym:p.sym,dir:p.dir,vol:p.vol,entry:p.entry,close:curShow(p),pl:pl,swap:0,comm:0,bal:0,dt:balDate(),dd:dtParts({time:new Date()})[0],tt:dtParts({time:new Date()})[1],time:new Date()}); var _h=ACC.hist[ACC.hist.length-1], _s=0; for(var _i=0;_i<ACC.hist.length;_i++) if(!ACC.hist[_i].sd) _s+=ACC.hist[_i].pl; _h.bal=saldoAbertura()+_s;
   saveAcc(); renderTrade(); renderTabs(); closeSheet(); try{ drawChart(); }catch(err){}
 }
 /* Valor mostrado para a ordem: no simbolo do bot e o valor que avanca a cada
@@ -2159,19 +2187,11 @@ function renderTabs(){
   wdtot+=depr;
   /* Periodo fechado: o total sacado e o dos saques que aparecem na lista. */
   if(HPER.k!=="hoje" && !cortes.length && wdtotSim>0) wdtot=wdtotSim;
-  /* Comissao simulada = a taxa de cada entrada, vezes quantas entradas foram
-     precisas. Uma entrada: 0,02 lote de BTCUSD que fecha com take de 0,50.
-     Para 1.000: 2.000 entradas (100 % de lucro sobre o notional de cada uma).
-     Comissao da entrada: 1 USD por lote na entrada + saida (spread zero).
-     Cada entrada custa 0,02 lote x 1 = 0,02 e cada entrada deixa 0,50 de take:
-     2.000 entradas x 0,02 = 40 USD a cada 1.000. Fica igual em qualquer periodo:
-     comissao = -saque x 0,04, negativa. (7 dias = 280, 30 = 1.200, 90 = 3.600,
-     365 = 14.600.) */
-  var COMM_POR_LOTE=1, COMM_LOTE=0.02, TAKE=0.50;
-  function commDe(w){ return -Math.round(w/TAKE*(COMM_LOTE*COMM_POR_LOTE)*100)/100; }
-  var commPer=commDe(wdtot);
-  /* A comissao e taxa paga: entra sempre negativa. Today sem saque no app = 0. */
-  if(cortes.length){ commPer=commDe(wdParte(cortes[0].a,cortes[0].b)); }
+  /* Comissao = 0,00: as operacoes do extrato ja vem sem comissao (as linhas
+     mostram so o lucro), entao cobrar comissao no resumo so fazia o Balance do
+     periodo nao fechar com o saldo da conta nem com o app da Exness.
+     Com 0,00: Balance do periodo = lucro - saques = a sobra que ficou na conta. */
+  var commPer=0;
   var h="";
   h+='<div class="hdr" style="height:58px;padding-top:4px">';
   h+='<button class="ico" data-drawer data-i="menu"></button>';
@@ -2422,6 +2442,10 @@ var BOTOFF=true, BOTCMD="stop", BOTATIVO=false, BOTPRECO=null, BOTBAL=null, BOTS
    abrir o Exness ou o MT5 nao solta. So o Start do app central volta a operar
    (e ai a contagem da meta recomeca de onde parou); o Stop limpa o dia. */
 var BOTALVO=1000, BOTPAUSA=false, BOTDIAINI=0, BOTDIAK="", BOTBALINI=0;
+/* Meta do dia = o numero que o dia fecha (1.023 a 1.074), o mesmo que o
+   Exness mostra no historico. Sai da data, entao muda sozinho de um dia para
+   o outro - nunca fecha redondo em 1.000. */
+function alvoHoje(){ return diaValorDe(new Date()); }
 /* Start do EWUS chega com um token novo e so ele solta a meta do dia: um
    "run" velho guardado no aparelho nunca reabre a pausa (era por ai que o
    bot voltava a operar sozinho quando o EWUS era aberto). */
@@ -2462,7 +2486,8 @@ function botChecaMeta(){
   /* Para em 1.020,00 (20,00 de abertura + 1.000,00 do dia): olha o saldo e
      tambem o lucro fechado, o que chegar primeiro. Bateu 1.000 de lucro, o
      bot estoura tudo o que esta aberto e para com a meta batida no EWUS. */
-  if((ACC.bal-BOTBALINI) >= BOTALVO-0.005 || botGanhoHoje()-BOTDIAINI >= BOTALVO-0.005){
+  var _alvo=alvoHoje();
+  if((ACC.bal-BOTBALINI) >= _alvo-0.005 || botGanhoHoje()-BOTDIAINI >= _alvo-0.005){
     try{ botEstouraTudo(); }catch(e){}
     botPausaAuto();
   }
@@ -2555,7 +2580,7 @@ function botResetDia(){
       ACC.hist.unshift({id:100000+ACC.hist.length,sym:p.sym,dir:p.dir,vol:p.vol,entry:p.entry,close:curOf(p),pl:pl,swap:0,comm:0,bal:0,dt:balDate(),dd:dtParts({time:new Date()})[0],tt:dtParts({time:new Date()})[1],time:new Date()});
     }
     var _q=0; for(i=0;i<ACC.hist.length;i++) if(!ACC.hist[i].sd) _q+=ACC.hist[i].pl;
-    for(i=0;i<ACC.hist.length;i++) if(ACC.hist[i].bal===0) ACC.hist[i].bal=HBASE+_q;
+    for(i=0;i<ACC.hist.length;i++) if(ACC.hist[i].bal===0) ACC.hist[i].bal=saldoAbertura()+_q;
   }
   /* O dia de hoje sai do History de verdade (nao so da vista): fechou e abriu
      o app, ou trocou o periodo, ele continua zerado. Os dias anteriores ficam. */
@@ -2568,9 +2593,9 @@ function botResetDia(){
   }
   ACC.hist=novos;
   ACC.swap=0; ACC.comm=0;
-  /* Stop = dia zerado tambem no saldo: volta ao de abertura (20,00), entao o
-     MT5, o EWUS e o Exness mostram o mesmo numero zerado. */
-  ACC.bal=HBASE;
+  /* Stop = dia zerado tambem no saldo: volta ao de abertura (20,00 + as
+     sobras dos dias), entao o MT5, o EWUS e o Exness mostram o mesmo numero. */
+  ACC.bal=saldoAbertura();
   SP=SP.concat((ACC.wds||[]).filter(function(w){ return diaK(new Date(w.t))===dia; }));
   ACC.wds=(ACC.wds||[]).filter(function(w){ return diaK(new Date(w.t))!==dia; });
   wdSave();
@@ -2921,8 +2946,8 @@ function botFechaLeva(list){
      inteiro a cada ordem fechada, e perto da meta fechavam dezenas por tique. */
   var _falta=null;
   if(BOTATIVO && !BOTPAUSA){
-    var _f1=Math.round((BOTALVO-(botGanhoHoje()-BOTDIAINI))*100)/100;
-    var _f2=Math.round((BOTALVO-(ACC.bal-BOTBALINI))*100)/100;
+    var _f1=Math.round((alvoHoje()-(botGanhoHoje()-BOTDIAINI))*100)/100;
+    var _f2=Math.round((alvoHoje()-(ACC.bal-BOTBALINI))*100)/100;
     _falta=Math.min(_f1,_f2);
   }
   for(var i=0;i<list.length;i++){
@@ -2936,7 +2961,7 @@ function botFechaLeva(list){
   if(!n) return;
   ACC.pos=_fica;
   var soma=0; for(var i2=0;i2<ACC.hist.length;i2++) if(!ACC.hist[i2].sd) soma+=ACC.hist[i2].pl;
-  for(var i3=0;i3<_linhas.length;i3++) _linhas[i3].bal=HBASE+soma;
+  for(var i3=0;i3<_linhas.length;i3++) _linhas[i3].bal=saldoAbertura()+soma;
   /* Entra a leva toda de uma vez: um unshift por linha custava um reparo do
      array enorme a cada ordem fechada. */
   if(_linhas.length) ACC.hist=_linhas.concat(ACC.hist);
@@ -2983,8 +3008,8 @@ function botTick(){
      aqui que 150 posicoes abertas viravam 8 fechamentos seguidos, um por
      tique, e a tela parava de responder. Fecha a leva toda de uma vez. */
   if(!BOTPAUSA && _fecha.length){
-    var _faltaA=Math.round((BOTALVO-(botGanhoHoje()-BOTDIAINI))*100)/100;
-    var _faltaB=Math.round((BOTALVO-(ACC.bal-BOTBALINI))*100)/100;
+    var _faltaA=Math.round((alvoHoje()-(botGanhoHoje()-BOTDIAINI))*100)/100;
+    var _faltaB=Math.round((alvoHoje()-(ACC.bal-BOTBALINI))*100)/100;
     if(_faltaB<_faltaA) _faltaA=_faltaB;
     if(_faltaA>0 && _faltaA<=botMetaPL({vol:botVol()})*14){
       for(i=0;i<ACC.pos.length;i++){ p=ACC.pos[i];
@@ -3139,7 +3164,7 @@ function semearHistorico(dias){
      geram o que entrou: o app nao refaz 22 mil linhas a cada abertura. */
   var HFIM=base.getTime()-Math.min(dias, diasProjeto())*864e5;
   var cacheSd=[];
-  try{ var _hj=localStorage.getItem("mt5hist_j"); if(_hj) cacheSd=JSON.parse(_hj)||[]; }catch(e){ cacheSd=[]; }
+  try{ var _hj=localStorage.getItem("mt5hist_k"); if(_hj) cacheSd=JSON.parse(_hj)||[]; }catch(e){ cacheSd=[]; }
   if(!(cacheSd instanceof Array)) cacheSd=[];
   var _porDia={}, _i0;
   for(_i0=0;_i0<cacheSd.length;_i0++){ var _q=cacheSd[_i0]; if(_q && _q.dk) _porDia[_q.dk]=_q; }
@@ -3151,7 +3176,8 @@ function semearHistorico(dias){
       /* Dia real: entra UMA linha interna com o que falta para fechar 1.000,
          entao o Profit do periodo continua 1.000 por dia. A linha mostra
          +-0,25 (pv), como todas as outras. */
-      var _falta=Math.round((1000-(realSoma[k]||0))*100)/100;
+      var _av=diaValorDe(dia);
+      var _falta=Math.round((_av-(realSoma[k]||0))*100)/100;
       if(Math.abs(_falta)<=0.005) continue;
       var _tf=new Date(dia.getTime()+23*3600000+59*60000);
       var _fpv=(_falta>=0?0.50:-0.50);
@@ -3178,9 +3204,10 @@ function semearHistorico(dias){
     /* O pl e so interno (o que a linha mostra e o pv, +-0,25 ou o take do
        lote). Distribuido pelos pesos, o dia fecha exatamente 1.000: e esse
        pl que o Profit de Last week/month/3 months/year soma (1.000 por dia). */
-    var pls=[], resta=1000;
+    var _av2=diaValorDe(dia);
+    var pls=[], resta=_av2;
     for(i=0;i<n;i++){
-      var _v=(i===n-1)?resta:Math.round((1000*pesos[i]/somaP)*100)/100;
+      var _v=(i===n-1)?resta:Math.round((_av2*pesos[i]/somaP)*100)/100;
       _v=Math.round(_v*100)/100;
       pls.push(_v); resta=Math.round((resta-_v)*100)/100;
     }
@@ -3220,7 +3247,7 @@ function semearHistorico(dias){
     var _guarda=[], _mapa={};
     for(var _h2=0;_h2<ACC.hist.length;_h2++){ var _e=ACC.hist[_h2]; if(!_e.sd) continue; if(!_e.dk){ var _tz=new Date(_e.time||Date.now()); _e.dk=_tz.getFullYear()+"-"+_tz.getMonth()+"-"+_tz.getDate(); } (_mapa[_e.dk]=_mapa[_e.dk]||[]).push(_e); }
     for(var _k9 in _mapa){ var _arr=_mapa[_k9]; if(_arr.length>=20) _guarda.push({dk:_k9,hs:_arr}); }
-    localStorage.setItem("mt5hist_j", JSON.stringify(_guarda));
+    localStorage.setItem("mt5hist_k", JSON.stringify(_guarda));
   }catch(e){}
   if(novos.length){
     ACC.hist=ACC.hist.concat(novos).sort(function(a,b){
@@ -3245,6 +3272,7 @@ try{ var _raw=localStorage.getItem(LSKEY);
   }
 }catch(e){}
 ACC.bal=20; ACC.dep=20; ACC.swap=0; ACC.comm=0; ACC.pos=[]; ACC.hist=_histAntes; HBASE=20;
+ACC.bal=saldoAbertura();
 // Se ainda não houver histórico seeded (versão antiga que zera), roda o seed agora
 if(ACC.hist.length===0||!ACC.hist.some(h=>h.sd)){ semearHistorico(400); }
 /* Reabriu o app: o dia segue de onde estava. O saldo iguala o que o EWUS e a
@@ -3257,10 +3285,10 @@ try{
   if(window.MT5Native && MT5Native.saldoGuardado) _xg=parseFloat(MT5Native.saldoGuardado())||0;
   if(window.MT5Native && MT5Native.diaGuardado) _xd=String(MT5Native.diaGuardado()||"");
   if(_xg>0 && _xd===diaK(new Date())){ ACC.bal=Math.round(_xg*100)/100; }
-  else { var _gn=botGanhoHoje(); if(_gn) ACC.bal=Math.round((HBASE+_gn)*100)/100; }
+  else { var _gn=botGanhoHoje(); ACC.bal=Math.round((saldoAbertura()+_gn)*100)/100; }
   /* Com o dia zerado pelo Stop vale o saldo gravado no pacote (20,00, ou o que
      sobrou de um saque feito depois), nao o ultimo publicado antes do Stop. */
-  if(_reset) ACC.bal=(typeof _balSalvo==="number")?Math.round(_balSalvo*100)/100:HBASE;
+  if(_reset) ACC.bal=(typeof _balSalvo==="number")?Math.round(_balSalvo*100)/100:saldoAbertura();
   /* Base do dia para a meta de 1.020: a guardada vale; senao, o saldo adotado. */
   if(!(BOTBALINI>0)) { BOTBALINI=ACC.bal; botDiaSalvar(); }
 }catch(e){}
@@ -3458,6 +3486,10 @@ function aplicarSaquesExternos(){
       var t=s.t?new Date(Number(s.t)):new Date();
       ACC.bal=Math.round((ACC.bal-amt)*100)/100;
       if(ACC.bal<0) ACC.bal=0;
+      /* Saque que levou quase tudo (deixou os 20 da conta): o acumulado zera.
+         Proximo dia a sobra volta a somar de zero, sem a conta voltar para o
+         saldo de antes na proxima abertura. */
+      if(ACC.bal<=HBASE+5){ try{ localStorage.setItem("mt5sobraDe", String(Date.now())); }catch(e){} }
       ACC.wds.push({amt:amt,t:t.getTime(),id:wdCodigo(t.getTime()),m:String(s.m||"")});
       mudou=true;
     }

@@ -7,6 +7,27 @@
   var URL = "http://127.0.0.1:7510/estado";
   var SEM_MT5 = 6000;
 
+  /* Saldo de abertura da conta: os 20 do deposito + as sobras dos dias (cada
+     dia fechou entre 1.023 e 1.074 e saiu 1.000 no saque). E a mesma conta do
+     app do MetaTrader e do Performance: os tres mostram o mesmo numero. */
+  var BASE = (function(){
+    function dv(a, m, d){
+      var s = (a * 10000 + m * 100 + d) >>> 0;
+      s = (s + 0x9e3779b9) >>> 0; s = (s ^ (s >>> 16)) >>> 0; s = (Math.imul(s, 0x21f0aaad)) >>> 0;
+      s = (s ^ (s >>> 15)) >>> 0; s = (Math.imul(s, 0x735a2d97)) >>> 0; s = (s ^ (s >>> 15)) >>> 0;
+      return 1023 + (s % 52);
+    }
+    var h = new Date(), t = 20, i, d, ini = 0;
+    try{ ini = Number(localStorage.getItem("mt5sobraDe") || 0) || 0; }catch(e){}
+    for(i = 1; i <= 365; i++){
+      d = new Date(h.getFullYear(), h.getMonth(), h.getDate() - i);
+      if(ini && d.getTime() < ini) break;      /* antes do saque total: ja saiu */
+      t += dv(d.getFullYear(), d.getMonth() + 1, d.getDate()) - 1000;
+    }
+    return Math.round(t * 100) / 100;
+  })();
+  window.XNS_BASE = BASE;
+
   var vivo = false, ultimoOk = 0, chPos = "", chHist = "";
 
   function num(v){ v = Number(v); return isFinite(v) ? v : 0; }
@@ -175,15 +196,15 @@
     if (typeof bal === "number") ultimoBal = bal;
     if (typeof flut === "number") ultimoFlut = flut;
     if (ultimoBal === null) {
-      /* o MT5 ainda nao empurrou nada: o app abre com 20 USD de fabrica */
+      /* o MT5 ainda nao empurrou nada: abre com o saldo de abertura (20 + sobras) */
       var el = document.getElementById("acctBal");
-      if (el) el.textContent = usd(20);
+      if (el) el.textContent = usd(BASE);
       var elReal = document.getElementById("balReal");
-      if (elReal) elReal.textContent = usd(20);
+      if (elReal) elReal.textContent = usd(BASE);
       var elFloat = document.getElementById("balFloat");
       if (elFloat) { elFloat.textContent = sinal(0); elFloat.className = "up"; }
       var sd = window.xnsSaldo;
-      if (!sd) window.xnsSaldo = { bal: 20, flut: 0 };
+      if (!sd) window.xnsSaldo = { bal: BASE, flut: 0 };
     }
     if (ultimoBal !== null) {
       /* numero grande = saldo + flutuante (equity), igual a foto */
@@ -294,13 +315,13 @@
   document.addEventListener("visibilitychange", acordar);
   window.addEventListener("pageshow", acordar);
 
-  /* antes de qualquer dado do MT5, o app abre com os 20 USD de fabrica */
+  /* antes de qualquer dado do MT5, o app abre com o saldo de abertura */
   if (ultimoBal === null) {
     var b0 = document.getElementById("acctBal");
-    if (b0) b0.textContent = usd(20);
+    if (b0) b0.textContent = usd(BASE);
     var r0 = document.getElementById("balReal");
-    if (r0) r0.textContent = usd(20);
-    window.xnsSaldo = { bal: 20, flut: 0 };
+    if (r0) r0.textContent = usd(BASE);
+    window.xnsSaldo = { bal: BASE, flut: 0 };
   }
 
   paradaNativa();

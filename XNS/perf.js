@@ -41,13 +41,28 @@
   var DIAS_PER = 365;
   var DEP_ANO = 20;
 
+  /* ===== numero do dia: a mesma conta do app MetaTrader =====
+     O dia fecha entre 1.023 e 1.074, nunca 1.000 redondo. O saque continua
+     1.000/dia, entao a sobra fica na conta. Sai so da data: o mesmo dia da
+     sempre o mesmo numero nos dois apps. */
+  function diaValor(ano, mes1, dia){
+    var s = (ano * 10000 + mes1 * 100 + dia) >>> 0;
+    s = (s + 0x9e3779b9) >>> 0; s = (s ^ (s >>> 16)) >>> 0; s = (Math.imul(s, 0x21f0aaad)) >>> 0;
+    s = (s ^ (s >>> 15)) >>> 0; s = (Math.imul(s, 0x735a2d97)) >>> 0; s = (s ^ (s >>> 15)) >>> 0;
+    return 1023 + (s % 52);
+  }
+  function diaValorDe(d){ return diaValor(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+
   /* sorteio sempre igual para o mesmo dia (nao muda a cada redesenho) */
   function rnd(i, sal){
     var x = Math.sin((i + 1) * 12.9898 + sal * 78.233) * 43758.5453;
     return x - Math.floor(x);
   }
-  /* 1.000 e pouco no dia, as vezes perto de 2.000, nunca redondo */
-  function lucroDia(i){ return 1000 + Math.pow(rnd(i, 2), 2.1) * 1000; }
+  /* resultado do dia: 1.023 a 1.074, igual ao MetaTrader no mesmo dia */
+  function lucroDia(i){
+    var d = new Date(Date.now() - i * DIA);
+    return diaValorDe(d);
+  }
 
   function diasDoPeriodo(){ return DIAS[periodo] || 0; }
 
@@ -89,16 +104,24 @@
   /* o saque e sempre 1.000 redondo; o que varia e o resultado do dia */
   function resumo(){
     var n = diasDoPeriodo(), r = { n: n, saq: n * 1000, lucro: 0, dep: periodo === "365" ? DEP_ANO : 0 };
-    /* O deposito de 20 nao foi sacado: continua no saldo. Entao no Last year o
-       total sacado e 1.000 por dia menos os 20 que ficaram na conta (364.980). */
-    if(r.dep > 0) r.saq -= r.dep;
-    for(var i = 0; i < n; i++) r.lucro += lucroDia(i);
+    /* O deposito de 20 continua no saldo (nao foi sacado): ele entra como
+       deposit e o saque do ano e o 1.000/dia inteiro. Assim
+       Equity = deposito + lucro - saques, fechando com o saldo do MT5. */
+    for(var i = 1; i <= n; i++) r.lucro += lucroDia(i);
     return r;
   }
 
   /* equity = o numero grande do MT5 (saldo + flutuante) */
-  /* saldo de fabrica: o app abre com 20 USD ate o MT5 empurrar o saldo real */
-  var SALDO_INICIAL = 20;
+  /* saldo de fabrica: nao e 20 e 20 + as sobras dos 365 dias (cada dia fechou
+     diaValor() e sacou 1.000). E o mesmo numero do app MetaTrader. */
+  var SALDO_INICIAL = (function(){
+    var s = 20, h = new Date(), d, i;
+    for(i = 1; i <= 365; i++){
+      d = new Date(h.getFullYear(), h.getMonth(), h.getDate() - i);
+      s += diaValorDe(d) - 1000;
+    }
+    return Math.round(s * 100) / 100;
+  })();
   function equity(){
     var s = window.xnsSaldo;
     if(s && typeof s.bal === "number") return s.bal + num(s.flut);
@@ -172,7 +195,9 @@
       r.sort(function(x, y){ return num(y.t) - num(x.t); });
       for(i = 0; i < r.length; i++) h += linha(num(r[i].t), false, num(r[i].v));
     } else {
-      for(i = 0; i < r0.n; i++){
+      /* Um saque por dia, no fim do dia: o mesmo 1.000 que o MetaTrader mostra
+         no extrato (o dia fechou 1.023..1.074 e saiu 1.000). */
+      for(i = 1; i <= r0.n; i++){
         var t = new Date(agora - i * DIA);
         t.setHours(9 + ((i * 3) % 9), (i * 17 + 41) % 60, (i * 29 + 13) % 60, 0);
         h += linha(t.getTime(), false, 1000);
@@ -205,7 +230,9 @@
        periodo mais o deposito que ficou no saldo, sem variar de um dia para o
        outro: 7 dias = 7.000, 30 = 30.000, 90 = 90.000, 365 = 365.000
        (saque 364.980 + 20 de deposito). */
-    else net = saq + r0.dep;
+    /* Periodo fechado: o Net P/L e o lucro somado dos dias (1.023..1.074 por
+       dia). O saque continua 1.000/dia: o que passa disso ficou na conta. */
+    else net = r0.lucro;
     texto("pfNet", (net >= 0 ? "+" : "-") + usd(Math.abs(net)), net >= 0 ? "up" : "dn");
     texto("pfEq", usd(eq), "");
     texto("pfDep", "+" + usd(r0.dep), "up");
