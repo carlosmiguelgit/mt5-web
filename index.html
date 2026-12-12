@@ -3301,12 +3301,17 @@ try{
      vale. Na primeira abertura a conta volta para os 20 e o acumulado aparece
      como UM saque do dia da virada. */
   try{
-    if(localStorage.getItem("mt5modelo")!=="4"){
+    if(localStorage.getItem("mt5modelo")!=="5"){
       _xg=0;
       /* Modelo novo nao tem mais o acumulado: hoje comeca zerado (20,00, sem
          operacao nenhuma e sem saque), entao nada de linha de virada. */
       localStorage.removeItem("mt5trans");
-      localStorage.setItem("mt5modelo","4");
+      /* saques de 1.000 do modelo antigo: no modelo novo cada dia saca o lucro
+         inteiro, entao a lista velha sai (senao o periodo mostra -7.000
+         redondo e o saldo fecha errado) */
+      ACC.wds=[];
+      try{ wdSave(); }catch(e){}
+      localStorage.setItem("mt5modelo","5");
       try{ localStorage.removeItem("mt5hist_k"); }catch(e){}
       try{ localStorage.removeItem("mt5sobraDe"); }catch(e){}
     }
