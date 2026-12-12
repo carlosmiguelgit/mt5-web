@@ -2170,7 +2170,8 @@ function renderTabs(){
     var _hojeD=diaK(new Date());
     for(var _dk in somaDia){
       if(_dk===_hojeD) continue;
-      var _amt=(temSd[_dk]||HPER.k==="hoje")?1000:Math.round(somaDia[_dk]*100)/100;
+      /* saque do dia = lucro do dia menos a comissao (nao 1.000 redondo) */
+      var _amt=Math.round((temSd[_dk]?diaValorDe(new Date(Number(_dk.split("-")[0]),Number(_dk.split("-")[1]),Number(_dk.split("-")[2]))):somaDia[_dk])*(1-COMM_TX)*100)/100;
       if(!(_amt>0)) continue;
       var _p=_dk.split("-"), _lt=new Date(Number(_p[0]),Number(_p[1]),Number(_p[2]),23,55,0).getTime();
       saqSim.push({t:_lt, w:{amt:_amt, t:_lt,
@@ -2184,7 +2185,8 @@ function renderTabs(){
       var _hojeD2=diaK(new Date());
       for(var _dk2 in somaDia){
         if(_dk2===_hojeD2) continue;
-        var _amt2=(temSd[_dk2])?1000:Math.round(somaDia[_dk2]*100)/100;
+        var _p2b=_dk2.split("-"), _dv2=diaValorDe(new Date(Number(_p2b[0]),Number(_p2b[1]),Number(_p2b[2])));
+        var _amt2=Math.round((temSd[_dk2]?_dv2:somaDia[_dk2])*(1-COMM_TX)*100)/100;
         if(!(_amt2>0)) continue;
         var _p2=_dk2.split("-"), _lt2=new Date(Number(_p2[0]),Number(_p2[1]),Number(_p2[2]),23,55,0).getTime();
         saqSim.push({t:_lt2, w:{amt:_amt2, t:_lt2,
@@ -2203,10 +2205,16 @@ function renderTabs(){
   wdtot+=depr;
   /* Periodo fechado: o total sacado e o dos saques que aparecem na lista. */
   if(HPER.k!=="hoje" && !cortes.length && wdtotSim>0) wdtot=wdtotSim;
+  /* Periodo fechado e sempre LUCRO - COMISSAO. Sai da conta, nao da lista:
+     se um dia saiu 992,64 e outro 1.010,88, o total do periodo tem de fechar
+     exatamente com o profit menos a comissao (antes vinha 7.000 redondo da
+     lista velha e ficava 20,00 acima do que devia). */
   /* Comissao do periodo: 4% do lucro que o periodo deu (o mesmo calculo do
      extrato de cada dia, so somado). Some do saque: o saque e o lucro menos
      a comissao. */
   var commPer=commDe(lucro);
+  /* fechado: saque = lucro - comissao, sempre */
+  if(HPER.k!=="hoje" && !cortes.length) wdtot=Math.round((lucro+commPer)*100)/100;
   var h="";
   h+='<div class="hdr" style="height:58px;padding-top:4px">';
   h+='<button class="ico" data-drawer data-i="menu"></button>';
@@ -2220,6 +2228,9 @@ function renderTabs(){
      so o resultado das operacoes dele. Aqui o Deposit do periodo e o saque
      (-wdtot). No Today o Balance e o saldo da conta (20,00). */
   var saldoPer=HBASE+lucro-wdtot+ACC.swap+commPer;
+  /* Saquei tudo: nos periodos fechados o Balance e ZERO (nao sobrou nada na
+     conta). Só o Today mostra o saldo da conta (20,00). */
+  if(HPER.k!=="hoje") saldoPer=0;
   if(HPER.k==="hoje") saldoPer=ACC.bal;
   var rows=[["Profit:",lucro],["Withdraw",-wdtot],["Swap:",ACC.swap],["Commission:",commPer],["Balance:",saldoPer]];
   for(i=0;i<rows.length;i++){ var r=rows[i];
