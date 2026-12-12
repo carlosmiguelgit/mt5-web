@@ -30,7 +30,7 @@ import android.widget.ImageView;
 
 public class MainActivity extends Activity {
 
-    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/?app=1&v=88";
+    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/?app=1&v=90";
     private WebView wv;
     private FrameLayout root;
     private FrameLayout splashLayer;

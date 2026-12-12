@@ -20,7 +20,13 @@ public final class PonteSaldo {
     private static final long EWUS_VIVO = 120000;   /* 2 min sem sinal */
     /* Fecharam o app central (EWUS/Exness): 25 s sem sinal de vida = encerrou.
        Minimizar mantem o sinal, porque o app continua rodando. */
-    private static final long EWUS_FECHOU = 25000;
+    /* Tempo sem sinal de vida para considerar o app FECHADO. Era 25 s, e com
+       isso trocar de app (abrir o Exness, o EWUS ir para segundo plano e o
+       Android estrangular os timers da pagina) ja disparava o reset: o Meta
+       Trader voltava zerado, como se nunca tivesse ligado. App em segundo
+       plano continua sendo app aberto, entao a folga e grande; fechar de
+       verdade continua zerando na hora (onTaskRemoved/onDestroy). */
+    private static final long EWUS_FECHOU = 900000;
 
     private static volatile String conta = "751017730";
     /* Conta escolhida no painel do EWUS. Vale para o MT5 e para o EWUS; vazia
@@ -140,6 +146,11 @@ public final class PonteSaldo {
         rst = "";
         startTok = "";
         dia = diaDeHoje();
+        /* Ordens tambem saem: sem isso o Exness abria com uma ordem "Open" da
+           sessao passada pendurada na tela (o processo do MT5 ficava com a
+           ultima lista publicada). */
+        posJson = "[]";
+        histJson = "[]";
         /* Saques do dia tambem saem: sem isso o MT5 reaplicava os saques
            antigos e o saldo caia para zero na reabertura. */
         saques.clear();
