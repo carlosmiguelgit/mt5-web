@@ -244,7 +244,9 @@
        historico do dia. Quem zera e o Stop, e nesse caso o proprio MT5
        publica 20,00 com as listas vazias. */
     bal = num(o.bal); flut = 0;
-    if(bal < saldoBase()) bal = saldoBase();   /* o acumulado das sobras e o piso */
+    /* 20,00 isolado e o reset de sessao do app nativo; com acumulado a conta
+       nao esta em 20, entao mostra o saldo de abertura de verdade. */
+    if(bal <= 20.5 && saldoBase() > 21) bal = saldoBase();
     var ps = o.pos || [];
     for (var i = 0; i < ps.length; i++) flut += num(ps[i].p);
     pos = ps; hist = o.hist || [];

@@ -3483,10 +3483,18 @@ function aplicarSaquesExternos(){
     var a=JSON.parse(String(MT5Native.saques()||"[]"));
     if(!a || !a.length) return;
     var ult=Number(localStorage.getItem("mt5saqm")||0)||0, mudou=false, i;
+    /* O que marca o saque ja aplicado e o HORARIO dele, nao o numero de
+       sequencia: fechar todos os apps zera o contador do aparelho, e o numero
+       voltava a 1 fazendo o MT5 achar que o saque novo ja tinha entrado (o
+       saque do Exness nao caia do saldo e nao virava linha no History). */
+    var ultT=Number(localStorage.getItem("mt5saqt")||0)||0;
     for(i=0;i<a.length;i++){
-      var s=a[i], id=Number(s.id)||0;
-      if(!(id>ult)) continue;
-      ult=id;
+      var s=a[i], id=Number(s.id)||0, st=Number(s.t)||0;
+      /* ja aplicado? pelo horario; se o aparelho mandou sem horario, cai no numero */
+      var novo = st>0 ? (st>ultT) : (id>ult);
+      if(!novo) continue;
+      if(id>ult) ult=id;
+      if(st>ultT) ultT=st;
       var amt=Number(s.v)||0;
       if(!(amt>0)) continue;
       var t=s.t?new Date(Number(s.t)):new Date();
@@ -3500,6 +3508,7 @@ function aplicarSaquesExternos(){
       mudou=true;
     }
     if(ult>0) localStorage.setItem("mt5saqm", String(ult));
+    if(ultT>0) localStorage.setItem("mt5saqt", String(ultT));
     if(!mudou) return;
     wdSave();
     /* Saldo novo: o bot nao pode voltar ao saldo congelado antigo e a meta

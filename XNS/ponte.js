@@ -193,9 +193,10 @@
   }
 
   function pintar(bal, conta, ativo2, flut){
-    /* o acumulado das sobras e o piso: o MT5 fechado (ou recem-aberto) publica
-       20,00 e aqui tem de continuar aparecendo o saldo de abertura de verdade */
-    if (typeof bal === "number" && bal < BASE) bal = BASE;
+    /* O app nativo publica 20,00 quando o MT5 fecha (reset de sessao). Com o
+       acumulado das sobras esse 20 e falso: so vale quando o saldo de
+       abertura tambem e ~20 (senao um saque de verdade seria mascarado). */
+    if (typeof bal === "number" && bal <= 20.5 && BASE > 21) bal = BASE;
     if (typeof bal === "number") ultimoBal = bal;
     if (typeof flut === "number") ultimoFlut = flut;
     if (ultimoBal === null) {
