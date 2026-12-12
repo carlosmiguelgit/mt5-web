@@ -7,6 +7,11 @@ body{font:400 15px/1.4 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;colo
   padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px)}
 /* zoom global aplicado no body: o .app segue a caixa ja escalada */
 .app{height:100%!important}
+/* Deitado: estica ate as bordas, sem o teto de 520px do retrato. */
+@media (orientation:landscape){
+  .app{max-width:none;padding-left:calc(env(safe-area-inset-left,0px) + 10px);
+    padding-right:calc(env(safe-area-inset-right,0px) + 10px)}
+}
 
 .top{display:flex;align-items:center;gap:11px;padding:2px 2px 12px}
 .mark{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:block;
