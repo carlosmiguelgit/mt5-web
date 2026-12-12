@@ -2385,8 +2385,8 @@ if(HPER.k==="hoje"){
   withW.sort(function(a,b){ return b.t-a.t; });
 }
 itens2=withW;
-if(!itens2.length){ h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No positions</p></div>'; }
-else {
+/* Lista vazia = tela limpa: o MetaTrader nao mostra icone nem "No positions". */
+if(itens2.length){
   var _pn=itens2.length, _show=(HLZKEY===_hkey)?Math.min(HSHOW,_pn):HDEF;
   HSHOW=_show; HLZKEY=_hkey;
   function _hrowPos(it2){
@@ -2407,9 +2407,15 @@ else {
   HC.make=function(k){ return _hrowPos(HC.items2[k]); };
   HLZ={n:_pn, shown:_show, make:HC.make, pos:1};
   if(_show<_pn) h+='<div id="hsent" style="height:1px"></div>';
+} else {
+  /* Lista vazia de verdade: zera o "carregar mais". Sem isso o HLZ ficava
+     apontando para a lista do periodo anterior e a rolagem pintava centenas de
+     entradas velhas embaixo do Today, como se tivesse operado. */
+  HSHOW=0; HLZKEY=_hkey;
+  HLZ={n:0, shown:0, make:function(){ return ""; }, pos:1};
 }
    } else if(HTAB==="ord"){
-    h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No pending orders</p></div>';
+    /* Pedidos pendentes: lista vazia nao escreve nada. */
   } else {
     /* Deposito/saque e operacao de saldo: no MT5 entra na lista de Deals na hora
        em que aconteceu, no meio das operacoes daquele dia. Nao e posicao (por
@@ -2425,7 +2431,7 @@ for(i=0;i<saqSim.length;i++) itens.push(saqSim[i]);
 itens.sort(function(a,b){ return b.t-a.t; });
 HC.dk=_ckey; HC.deal=itens;
 }
-if(!itens.length) h+='<div class="empty"><div class="empty-ic" data-i="brief_big"></div><p>No deals</p></div>';
+/* vazio: nada na tela, igual ao MetaTrader */
 function _hrowDeal(idx){
   var it=itens[idx];
   if(it.w){ var wq=it.w;
@@ -2442,6 +2448,9 @@ if(itens.length){
   h+=_dbuf.join("");
   HLZ={n:_dn, shown:_dshow, make:_hrowDeal};
   if(_dshow<_dn) h+='<div id="hsent" style="height:1px"></div>';
+} else {
+  HSHOW=0; HLZKEY=_hkey;
+  HLZ={n:0, shown:0, make:function(){ return ""; }, pos:1};
 }
   }
   h+='</div>';
@@ -3780,5 +3789,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=35").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=36").catch(function(){});});}</script>
 </body></html>
