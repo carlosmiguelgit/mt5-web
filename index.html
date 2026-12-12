@@ -2593,9 +2593,11 @@ function botResetDia(){
   }
   ACC.hist=novos;
   ACC.swap=0; ACC.comm=0;
-  /* Stop = dia zerado tambem no saldo: volta ao de abertura (20,00 + as
-     sobras dos dias), entao o MT5, o EWUS e o Exness mostram o mesmo numero. */
-  ACC.bal=saldoAbertura();
+  /* Stop = dia zerado tambem no saldo: volta ao de abertura (20,00), que e o
+     numero que o EWUS espera ver para confirmar o Stop, e o dia recomeca dali.
+     O acumulado das sobras volta na proxima abertura (ou some de vez quando o
+     saque levou tudo e deixou os 20). */
+  ACC.bal=HBASE;
   SP=SP.concat((ACC.wds||[]).filter(function(w){ return diaK(new Date(w.t))===dia; }));
   ACC.wds=(ACC.wds||[]).filter(function(w){ return diaK(new Date(w.t))!==dia; });
   wdSave();
