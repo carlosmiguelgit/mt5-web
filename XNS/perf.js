@@ -240,7 +240,8 @@
     texto("pfNet", (net >= 0 ? "+" : "-") + usd(Math.abs(net)), net >= 0 ? "up" : "dn");
     texto("pfEq", usd(eq), "");
     texto("pfDep", "+" + usd(r0.dep), "up");
-    texto("pfSaq", "-" + usd(saq), "dn");
+    /* nada sacado no periodo e zero, nao "-0,00" */
+    texto("pfSaq", (saq > 0 ? "-" : "") + usd(saq), saq > 0 ? "dn" : "");
     lista();
   }
 
