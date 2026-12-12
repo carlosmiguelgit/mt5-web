@@ -47,7 +47,7 @@ body{display:flex;align-items:center;justify-content:center;overflow:hidden}
 .device.full.wide{max-width:820px;margin:0 auto;border-left:1px solid #17181a;border-right:1px solid #17181a}
 .device.full.wide .qrow{padding-left:26px;padding-right:26px}
 .device.full.wide .hdr{padding-left:10px;padding-right:10px}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:2;padding-bottom:114px}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:2;padding-bottom:86px}
 .screen.hidden{display:none}
 .hdr{flex:none;height:53px;display:flex;align-items:center;padding:0 4px 0 4px}
 .ico{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#fff;cursor:pointer}
@@ -85,7 +85,7 @@ body{display:flex;align-items:center;justify-content:center;overflow:hidden}
 .qcol b.pblue{color:var(--price)}
 .qcol b.dn{color:var(--red)}
 .qcol b.pgray{color:#979EA5}
-.tabbar{position:absolute;left:0;right:0;bottom:34px;height:80px;display:flex;align-items:center;background:#000;z-index:9;padding-bottom:6px}
+.tabbar{position:absolute;left:0;right:0;bottom:6px;height:80px;display:flex;align-items:flex-end;background:#000;z-index:9;padding-bottom:6px}
 .tab{flex:1;background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-family:RobotoM,Roboto,sans-serif;font-size:12px;font-weight:700;padding:0}
 .tab svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--price)}
@@ -550,7 +550,7 @@ document.addEventListener("click",function(e){
 .acq svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.7}
 .acbal{flex:1;font-size:27px;font-weight:400;font-variant-numeric:tabular-nums}
 .acbal em{font-style:normal;font-size:13px;color:#c7c7cc;margin-left:4px}
-.screen{padding-bottom:114px}
+.screen{padding-bottom:86px}
 .drawer{visibility:hidden}
 .drawer.on{visibility:visible}
 /* Janela curta (tablet deitado ou dois apps lado a lado): sobra pouco espaco,
