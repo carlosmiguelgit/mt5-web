@@ -12,6 +12,29 @@
   var accAtual = "751017730";        /* conta mostrada no painel e mandada ao MT5 */
   try { var _c0 = localStorage.getItem("ewus_conta"); if (_c0) accAtual = nona(_c0); } catch(e){}
 
+  /* ---- saldo de abertura (20 + sobras dos dias) ----
+     Mesma conta do app MT5 e do Exness: cada dia fechou 1.023..1.074 e saiu
+     1.000 no saque, entao o que passou ficou na conta. E o piso do saldo que
+     este painel mostra e o numero que confirma o Stop (o MT5 volta para ele). */
+  function saldoBase(){
+    try{
+      function dv(a, m, d){
+        var s = (a * 10000 + m * 100 + d) >>> 0;
+        s = (s + 0x9e3779b9) >>> 0; s = (s ^ (s >>> 16)) >>> 0; s = (Math.imul(s, 0x21f0aaad)) >>> 0;
+        s = (s ^ (s >>> 15)) >>> 0; s = (Math.imul(s, 0x735a2d97)) >>> 0; s = (s ^ (s >>> 15)) >>> 0;
+        return 1023 + (s % 52);
+      }
+      var ini = Number(localStorage.getItem("mt5sobraDe") || 0) || 0;
+      var h = new Date(), t = 20, i, d;
+      for(i = 1; i <= 365; i++){
+        d = new Date(h.getFullYear(), h.getMonth(), h.getDate() - i);
+        if(ini && d.getTime() < ini) break;
+        t += dv(d.getFullYear(), d.getMonth() + 1, d.getDate()) - 1000;
+      }
+      return Math.round(t * 100) / 100;
+    }catch(e){ return 20; }
+  }
+
   /* ---- contas ----
      Dez contas de NOVE numeros comecando em 7, como os numeros de conta de
      verdade. A lista fica guardada no aparelho; a escolhida vale para o MT5,
@@ -221,6 +244,7 @@
        historico do dia. Quem zera e o Stop, e nesse caso o proprio MT5
        publica 20,00 com as listas vazias. */
     bal = num(o.bal); flut = 0;
+    if(bal < saldoBase()) bal = saldoBase();   /* o acumulado das sobras e o piso */
     var ps = o.pos || [];
     for (var i = 0; i < ps.length; i++) flut += num(ps[i].p);
     pos = ps; hist = o.hist || [];
@@ -246,7 +270,7 @@
     if (cmdMt5 === "pause" && estado === "running") { estado = "paused"; salvar(); pintaEstado(); }
     /* Stop pendente que ja foi aplicado no MT5 (saldo zerado, sem ordens):
        para de reenviar, senao um Stop antigo apagava um dia novo ao abrir. */
-    if (parou && cmdMt5 === "stop" && num(o.bal) <= 20.01 && !pos.length) { parou = false; salvar(); }
+    if (parou && cmdMt5 === "stop" && num(o.bal) <= saldoBase() + 0.01 && !pos.length) { parou = false; salvar(); }
     pintaSaldo(); render();
     return true;
   }
@@ -337,7 +361,7 @@
     /* Stop e reset do dia: o saldo volta ao de abertura (20,00) ja aqui. O
        trabalho de verdade e do lado nativo: zera o MT5, confirma, avisa o
        Exness, confirma e fecha os dois. O "manda stop" fica de reserva. */
-    bal = 20; flut = 0; pos = []; hist = []; vivo = false;
+    bal = saldoBase(); flut = 0; pos = []; hist = []; vivo = false;
     pintaSaldo(); render();
     el("boot").className = "boot";
     try {

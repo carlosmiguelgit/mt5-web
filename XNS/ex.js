@@ -27,6 +27,9 @@
       if(!j) return false;
       var o=JSON.parse(j);
       if(!o||typeof o.bal!=="number") return false;
+      /* Modelo de saldo novo (sobras acumuladas): o valor gravado pelo app
+         antigo nao vale mais ate o MT5 rodar uma vez e regravar. */
+      try{ if(localStorage.getItem("mt5modelo")!=="3" && window.XNS_BASE){ pinta(window.XNS_BASE); return true; } }catch(e){}
       pinta(o.bal);
       return true;
     }catch(e){ return false; }

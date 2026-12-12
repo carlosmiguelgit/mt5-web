@@ -2593,11 +2593,10 @@ function botResetDia(){
   }
   ACC.hist=novos;
   ACC.swap=0; ACC.comm=0;
-  /* Stop = dia zerado tambem no saldo: volta ao de abertura (20,00), que e o
-     numero que o EWUS espera ver para confirmar o Stop, e o dia recomeca dali.
-     O acumulado das sobras volta na proxima abertura (ou some de vez quando o
-     saque levou tudo e deixou os 20). */
-  ACC.bal=HBASE;
+  /* Stop = dia zerado tambem no saldo: volta ao saldo de abertura (20,00 +
+     sobras dos dias), que e o que o EWUS e o Exness tambem mostram. Se o saque
+     levou tudo e deixou os 20, o acumulado ja zerou: a base e 20. */
+  ACC.bal=saldoAbertura();
   SP=SP.concat((ACC.wds||[]).filter(function(w){ return diaK(new Date(w.t))===dia; }));
   ACC.wds=(ACC.wds||[]).filter(function(w){ return diaK(new Date(w.t))!==dia; });
   wdSave();
@@ -3286,8 +3285,13 @@ try{
   var _xg=0, _xd="";
   if(window.MT5Native && MT5Native.saldoGuardado) _xg=parseFloat(MT5Native.saldoGuardado())||0;
   if(window.MT5Native && MT5Native.diaGuardado) _xd=String(MT5Native.diaGuardado()||"");
-  if(_xg>0 && _xd===diaK(new Date())){ ACC.bal=Math.round(_xg*100)/100; }
-  else { var _gn=botGanhoHoje(); ACC.bal=Math.round((saldoAbertura()+_gn)*100)/100; }
+  /* Mudou o modelo de saldo (os dias passaram a fechar 1.023..1.074 e a sobra
+     fica na conta): o saldo publicado pelo app antigo nao vale mais nesta
+     primeira abertura. So nessa vez o numero vem do acumulado. */
+  try{ if(localStorage.getItem("mt5modelo")!=="3"){ _xg=0; localStorage.setItem("mt5modelo","3"); } }catch(e){}
+  var _base=saldoAbertura();
+  if(_xg>0 && _xd===diaK(new Date())){ ACC.bal=Math.max(Math.round(_xg*100)/100,_base); }
+  else { var _gn=botGanhoHoje(); ACC.bal=Math.round((_base+_gn)*100)/100; }
   /* Com o dia zerado pelo Stop vale o saldo gravado no pacote (20,00, ou o que
      sobrou de um saque feito depois), nao o ultimo publicado antes do Stop. */
   if(_reset) ACC.bal=(typeof _balSalvo==="number")?Math.round(_balSalvo*100)/100:saldoAbertura();

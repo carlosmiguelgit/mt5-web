@@ -193,6 +193,9 @@
   }
 
   function pintar(bal, conta, ativo2, flut){
+    /* o acumulado das sobras e o piso: o MT5 fechado (ou recem-aberto) publica
+       20,00 e aqui tem de continuar aparecendo o saldo de abertura de verdade */
+    if (typeof bal === "number" && bal < BASE) bal = BASE;
     if (typeof bal === "number") ultimoBal = bal;
     if (typeof flut === "number") ultimoFlut = flut;
     if (ultimoBal === null) {
