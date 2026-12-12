@@ -21,7 +21,7 @@ Write-Host '[2/6] aapt2 link'
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 link falhou' }
 
 Write-Host '[3/6] javac'
-& (Join-Path $JAVA 'javac.exe') -J-Xmx96m -J-XX:+UseSerialGC -source 8 -target 8 -nowarn -bootclasspath $PLATFORM -classpath $PLATFORM -d (Join-Path $B 'classes') (Join-Path $P 'src\com\carlos\mt5web\MainActivity.java') (Join-Path $P 'src\com\carlos\mt5web\PonteSaldo.java') (Join-Path $P 'src\com\carlos\mt5web\PonteService.java') (Join-Path $B 'gen\com\carlos\mt5web\R.java') 2>&1
+& (Join-Path $JAVA 'javac.exe') -J-Xmx96m -J-XX:+UseSerialGC -source 8 -target 8 -nowarn -bootclasspath $PLATFORM -classpath $PLATFORM -d (Join-Path $B 'classes') (Join-Path $P 'src\com\carlos\mt5web\MainActivity.java') (Join-Path $P 'src\com\carlos\mt5web\PonteSaldo.java') (Join-Path $B 'gen\com\carlos\mt5web\R.java') 2>&1
 if ($LASTEXITCODE -ne 0) { throw 'javac falhou' }
 
 Write-Host '[4/6] d8'

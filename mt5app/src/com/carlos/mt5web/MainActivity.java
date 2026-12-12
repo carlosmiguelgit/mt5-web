@@ -30,7 +30,7 @@ import android.widget.ImageView;
 
 public class MainActivity extends Activity {
 
-    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/?app=1&v=91";
+    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/?app=1&v=92";
     private WebView wv;
     private FrameLayout root;
     private FrameLayout splashLayer;
@@ -243,12 +243,11 @@ public class MainActivity extends Activity {
         if (tratar(getIntent())) {
             return;
         }
-        Intent svc = new Intent(this, PonteService.class);
-        if (Build.VERSION.SDK_INT >= 26) {
-            startForegroundService(svc);
-        } else {
-            startService(svc);
-        }
+        /* Ponte local direto na thread do processo (sem servico em primeiro
+           plano): nada de notificacao "Saldo sincronizado com a XNS" na tela.
+           A janela invisivel sobreposta mantem o processo vivo com o bot
+           rodando por baixo. */
+        PonteSaldo.iniciar();
 
         if (state != null && !limpo) {
             wv.restoreState(state);
@@ -507,7 +506,7 @@ public class MainActivity extends Activity {
             PonteSaldo.pedirLimpeza();
         }
         PonteSaldo.setActivity(null);
-        stopService(new Intent(this, PonteService.class));
+        PonteSaldo.parar();
         if (naSobreposicao && janela != null && wv != null) {
             try {
                 janela.removeViewImmediate(wv);

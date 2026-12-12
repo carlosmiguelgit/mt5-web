@@ -144,7 +144,6 @@ try{ if(localStorage.getItem("mt5theme")==="light"){ document.documentElement.cl
 .acmeta .mi{width:15px;height:15px}
 .acq .mi{width:22px;height:22px}
 
-.gesture{position:absolute;left:50%;bottom:10px;width:107px;height:4px;margin-left:-53.5px;background:#fff;border-radius:2px;opacity:.95;z-index:30}
 
 .theme-light{--dots:#d0d0d0;--bg:#fff;--fg:#000;--sec:#808080;--price:#0b71f3;--red:#d80000;--pill:#e2f4fb;--line:#e8e8e8;--mif:invert(1)}
 html.theme-light{background:#e3e3e8}
@@ -183,7 +182,6 @@ html.theme-light{background:#e3e3e8}
 .theme-light .dlink{color:#0b71f3}
 .theme-light .dsep{background:#e3e3e8}
 .theme-light .dmenu a:active{background:#f2f2f6}
-.theme-light .gesture{background:#c7c7cc}
 .theme-light .empty p{color:#b8b8b8}
 .theme-light .shc{background:#f7f7fa;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
 .theme-light .empty-ic,.theme-light .empty-ic svg{color:#e8e8e8;fill:#e8e8e8}
@@ -560,7 +558,6 @@ document.addEventListener("click",function(e){
    (indicador de gesto) vai junto. Em pe nada muda. */
 @media (max-height:660px){
   .device.full .tabbar{bottom:10px;align-items:flex-end;padding-bottom:1px}
-  .device.full .gesture{bottom:2px}
   .device.full .screen{padding-bottom:90px}
 }
 </style>
@@ -3565,7 +3562,6 @@ if(!document.getElementById("sc-chart").classList.contains("hidden")){
 }
 var dev=document.querySelector('.device');
 ['ticket','sh'].forEach(function(id){ var el=document.getElementById(id); if(el&&dev) dev.appendChild(el); });
-if(dev && !dev.querySelector('.gesture')){ var gs=document.createElement('div'); gs.className='gesture'; dev.appendChild(gs); }
 function updPill(){
   var pill=document.querySelector('.tab .pill'); if(!pill) return;
   if(ACC.pos.length){
