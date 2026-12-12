@@ -1867,7 +1867,10 @@ function renderTrade(){
   var sc=document.getElementById("sc-trade");
   var fl=ACC.pos.reduce(function(s,p){return s+dispPL(p);},0);
   var marg=0;
-  for(var mi=0;mi<ACC.pos.length;mi++){ var mp=ACC.pos[mi]; marg+=mp.vol*csOf(mp.sym)*mp.entry*0.0025; }
+  /* Alavancagem 1:2000 (0,0005). Com 0,06 x 5 ordens em BTC: ~6,75 de margem
+     para 20 de saldo, margem livre alta e nivel de margem acima de 200%. */
+  var _mpct=(typeof BOTCFG!=="undefined"&&BOTCFG.margPct)?BOTCFG.margPct:0.0005;
+  for(var mi=0;mi<ACC.pos.length;mi++){ var mp=ACC.pos[mi]; marg+=mp.vol*csOf(mp.sym)*mp.entry*_mpct; }
   var cap=ACC.bal+fl, mfree=cap-marg, niv=marg>0?(cap/marg*100):0;
   var h="";
   /* Sem ordem aberta: nada embaixo do Trade e o titulo desce, ficando na
@@ -2575,7 +2578,7 @@ var TTICK={};
                            sozinho com a meta batida.
    Unico ponto de controle: a linha abaixo. */
 var ALAVANCAGEM=true;
-var BOTCFG={sym:"BTCUSDz",vol:0.02,minPts:25,slPts:25,maxSell:5,margPct:0.0025,maxPos:5};
+var BOTCFG={sym:"BTCUSDz",vol:0.02,minPts:25,slPts:9,maxSell:5,margPct:0.0005,maxPos:5};
 try{ var _bs=localStorage.getItem("mt5bot2"); if(_bs){ var _bo=JSON.parse(_bs); for(var _bk in BOTCFG) if(_bo[_bk]!==undefined) BOTCFG[_bk]=_bo[_bk]; } }catch(e){}
 if(!(BOTCFG.minPts>0)) BOTCFG.minPts=25;
 try{ localStorage.setItem("mt5bot2",JSON.stringify(BOTCFG)); }catch(e){}
@@ -2930,11 +2933,16 @@ function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
    Ou seja: n = floor((saldo - 10) / 10), e o lote e n/100.
    Antes subia a cada 20 (so em 40 virava 0,02) e o bot andava devagar. */
 function botVolAlavancagem(){
+  /* Lote = 0,3% do saldo por entrada (5 entradas = 1,5% do saldo em lote).
+     Com 20 de saldo: 0,06 por entrada (0,30 nas 5). Sobe junto com o saldo,
+     entao a conta cresce sempre no mesmo ritmo: ~12 levas ate os 1.000.
+     Margem: 0,06 x 22,50 (BTC na 1:2000) = 1,35 por ordem, 6,75 nas 5 =
+     34% do saldo - cabe folgado e a margem livre fica alta na tela. */
   var bal=Math.round(ACC.bal*100)/100;
-  var n=Math.floor((bal-10)/10);
-  if(!(n>=1)) n=1;
-  if(n>50) n=50;              /* teto: 0,50 (a 1.000 o bot ja para) */
-  return n/100;
+  var v=Math.round(bal*0.003*100)/100;
+  if(!(v>=0.01)) v=0.01;
+  if(v>5) v=5;                /* teto: 5,00 (a 1.000 o bot ja para) */
+  return v;
 }
 /* Lote usado nas ordens: fixo 0,02 quando a alavancagem esta desligada. */
 function botVol(){
@@ -3003,6 +3011,9 @@ function botPlan(q,cap){
   q.v2=0.8+botRnd(q)*0.6;
   q.dips=(botRnd(q)<0.72);
   q.dipLow=-Math.round(cap*(0.05+0.15*botRnd(q))*100)/100;
+  /* Uma em cada ~14 ordens afunda alem do stop: vira um loss pequeno (~36% do
+     ganho) e entra na historia como "deu loss mas recuperou na proxima". */
+  if(botRnd(q)<0.07) q.dipLow=-Math.round(cap*(0.55+0.25*botRnd(q))*100)/100;
   q.pullAt=0.70+0.22*botRnd(q);
   q.pullSz=0.20+0.12*botRnd(q);
   q.stage=q.dips?0:1;
@@ -3789,5 +3800,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=36").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=37").catch(function(){});});}</script>
 </body></html>
