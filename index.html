@@ -1603,6 +1603,9 @@ function loadAcc(){ try{
     var d0=new Date();
     if(o.stp.dia===(d0.getFullYear()+"-"+d0.getMonth()+"-"+d0.getDate())) STP=o.stp.st;
   }
+  /* Sessao nova (app fechado e aberto): os saques do dia que tinham virado
+     Stop tambem saem, senao o Today reabria mostrando saque da sessao passada. */
+  if(typeof NOVA_SESSAO!=="undefined" && NOVA_SESSAO){ SP=[]; STP=""; PRG=null; }
   return true;
 }catch(e){ return false; } }
 /* Saques: base de 1.000 por dia do projeto + os saques feitos pelo app. O total
@@ -3460,6 +3463,9 @@ try{
 }catch(e){}
 /* Stop do dia: reabrir o app nao ressuscita o dia zerado. Volta a marca do
    Stop, a divisa do recomeco e os saques que o Stop tirou do dia. */
+/* Sessao nova (fechou tudo e abriu): nada de saque da sessao passada, nem os
+   que o Stop tinha tirado do dia. */
+if(typeof NOVA_SESSAO!=="undefined" && NOVA_SESSAO){ _reset=null; }
 if(_reset){
   if(typeof _reset.st==="string" && _reset.st) STP=_reset.st;
   if(_reset.prg && Number(_reset.prg.end)>Date.now()) PRG={cut:Number(_reset.prg.cut)||0,end:Number(_reset.prg.end)};
