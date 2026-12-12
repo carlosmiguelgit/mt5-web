@@ -2182,7 +2182,7 @@ var HRENDK="";
 /* Rolagem em blocos: o History de 1 ano tem milhares de linhas. Montar tudo de
    uma vez trava o app; entao so as primeiras 40 entram na tela e o resto e
    acrescentado conforme a barra desce. */
-var HDEF=60, HSHOW=0, HLZKEY="", HLZ=null;
+var HDEF=60, HSHOW=0, HLZKEY="", HLZ=null, HTABS_DIRTY=0;
 /* Cache da lista montada: 1 ano tem 18 mil linhas e nao pode ser refeito a cada
    atualizacao do bot (senao a rolagem trava). */
 var HC={k:"",hh:null,lucro:0,somaDia:null,dk:"",deal:null,pk:"",pos:null};
@@ -2256,6 +2256,12 @@ function saqHoje(){
 }
 function renderTabs(){
   var sc=document.getElementById("sc-history"); if(!sc) return;
+  /* Tela do History escondida: nao gasta tempo montando lista. O bot fecha
+     varias ordens por segundo e cada montagem varre o historico inteiro (22
+     mil linhas) - era isso que deixava o History lento pra carregar. Ao abrir
+     a tela (show("history")) a lista e montada de uma vez. */
+  if(sc.classList.contains("hidden")){ HTABS_DIRTY=1; return; }
+  HTABS_DIRTY=0;
   /* Guarda a rolagem da lista: o bot atualiza o History sozinho e, sem isso,
      cada atualizacao recriava a lista e voltava para o topo no meio da rolagem. */
   var _hb0=document.getElementById("hbody");
@@ -2271,7 +2277,7 @@ function renderTabs(){
      carregar milhares de linhas e travar o app no Last week/month/3 months. */
   var LIMH=histLim(HPER.k), pr=perRange(), pr0=pr[0], pr1=pr[1], stpDia=(STP?diaK(new Date()):"");
   var _ckey=_hkey+"|"+ACC.hist.length+"|"+(soReal?1:0);
-  var somaDia={}, saqSim=[], wdtotSim=0, temSd={};
+  var somaDia={}, saqSim=[], wdtotSim=0, temSd={}, _fora=0;
   if(HC.k!==_ckey){
   lucro=0; hh=[]; somaDia={}; temSd={};
   for(i=0;i<ACC.hist.length;i++){
@@ -2280,7 +2286,13 @@ function renderTabs(){
     if(pr0){
       var tt=hx.tms;
       if(tt===undefined){ tt=(hx.time instanceof Date)?hx.time.getTime():new Date(hx.time).getTime(); hx.tms=tt; }
-      if(!(tt>=pr0 && tt<pr1)) continue;
+      if(!(tt>=pr0 && tt<pr1)){
+        /* historico e do mais novo pro mais antigo: passou do inicio do
+           periodo, pode parar (evita varrer 22 mil linhas no Today). */
+        if(tt<pr0){ _fora++; if(_fora>200) break; } 
+        continue;
+      }
+      _fora=0;
     }
     if(STP){
       var dk=hx.dk;
@@ -2414,9 +2426,12 @@ if(HPER.k==="hoje"){
 itens2=withW;
 /* Lista vazia = tela limpa: o MetaTrader nao mostra icone nem "No positions". */
 if(itens2.length){
-  var _pn=itens2.length, _show=(HLZKEY===_hkey)?Math.min(HSHOW,_pn):HDEF;
+  /* HSHOW=0 quer dizer que a lista estava vazia: se agora tem linha (o bot
+     fechou operacao com o Today aberto), volta a montar do comeco. */
+  var _pn=itens2.length, _show=(HLZKEY===_hkey && HSHOW>0)?Math.min(HSHOW,_pn):Math.min(HDEF,_pn);
   HSHOW=_show; HLZKEY=_hkey;
   function _hrowPos(it2){
+    if(!it2) return '';
     if(it2.w){ var ww3=it2.w;
       return '<div class="hrow" style="cursor:default"><div class="posmid"><div class="possym">Balance</div><div class="possub">'+(ww3.id||"")+'</div></div><div class="posr"><div class="possub">'+dtParts(new Date(ww3.t))[0]+' '+dtParts(new Date(ww3.t))[1]+'</div><div class="pospl" style="color:var(--red)">-'+fnum(ww3.amt,2)+'</div></div></div>';
     }
@@ -2469,7 +2484,7 @@ function _hrowDeal(idx){
   return '<div class="hrow" data-his="'+di+'"><div class="posmid"><div class="possym">'+dd.sym+' <b class="pdir" style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+(dd.dir>0?"buy":"sell")+'</b> <b style="color:'+(dd.dir>0?"var(--price)":"var(--red)")+'">'+dd.vol.toFixed(2)+'</b></div><div class="possub">'+fnum(evDe(dd),dpOf(dd.sym))+' &#8594; '+(cvDe(dd)!=null?fnum(cvDe(dd),dpOf(dd.sym)):"&#8211;")+'</div></div><div class="posr"><div class="possub">'+dtParts(dd)[0]+' '+dtParts(dd)[1]+'</div><div class="pospl" style="color:'+(pvDe(dd)>=0?"var(--price)":"var(--red)")+'">'+fnum(pvDe(dd),2)+'</div></div></div>';
 }
 if(itens.length){
-  var _dn=itens.length, _dshow=(HLZKEY===_hkey)?Math.min(HSHOW,_dn):HDEF;
+  var _dn=itens.length, _dshow=(HLZKEY===_hkey && HSHOW>0)?Math.min(HSHOW,_dn):Math.min(HDEF,_dn);
   HSHOW=_dshow; HLZKEY=_hkey;
   var _dbuf=[]; for(i=0;i<_dshow;i++) _dbuf.push(_hrowDeal(i));
   h+=_dbuf.join("");
@@ -3828,5 +3843,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=39").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=40").catch(function(){});});}</script>
 </body></html>
