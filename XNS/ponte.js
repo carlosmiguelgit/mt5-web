@@ -8,6 +8,7 @@
      Performance comeca limpa - nada de saque da sessao passada aparecendo no
      Today. A marca vive na sessao do webview: recarregar a pagina dentro da
      mesma sessao nao apaga nada; fechar o app apaga. */
+  var SESS_INI = Date.now();
   try{
     if(!sessionStorage.getItem("xns_sess")){
       sessionStorage.setItem("xns_sess","1");
@@ -310,7 +311,13 @@
     /* a ponte do aparelho manda o flutuante pronto quando nao ha posicoes */
     if (!pos.length && typeof o.flut === "number") flut = num(o.flut);
     pintar(o.bal, conta, (ultimoOk - Number(o.t || 0)) < SEM_MT5, flut);
-    if (o.pos || o.hist) ordens(o.pos, o.hist);
+    /* Sessao nova: ordem aberta ANTES de abrir o app nao aparece em Open (era
+       o cache da sessao passada que ficava pendurado la e nao saia por nada).
+       Ordem aberta depois de abrir entra normalmente. */
+    if (o.pos || o.hist) {
+      var pz = (o.pos || []).filter(function(q){ return (Number(q.t) || 0) >= SESS_INI - 2000; });
+      ordens(pz, o.hist || []);
+    }
     return true;
   }
 
