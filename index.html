@@ -1695,7 +1695,20 @@ function wdSem(a,b){
   return o;
 }
 function wdSave(){ try{ localStorage.setItem("mt5wd", JSON.stringify({list:ACC.wds})); }catch(e){} }
-function wdLoad(){ try{ localStorage.removeItem("mt5wd"); }catch(e){} ACC.wds=[]; }
+/* Saques FEITOS hoje (no MetaTrader ou pedidos pelo Exness) ficam guardados no
+   aparelho: antes a lista era zerada a cada abertura e o saque do dia sumia do
+   History > Today so por reabrir o app. Guarda so os de hoje - os dias
+   anteriores ja vem do wdBase(). */
+function wdLoad(){
+  var hoje=new Date(); hoje.setHours(0,0,0,0);
+  try{
+    var o=JSON.parse(localStorage.getItem("mt5wd")||"null");
+    ACC.wds=((o&&o.list)||[]).filter(function(w){
+      var t=Number(w&&w.t)||0;
+      return t>=hoje.getTime();
+    });
+  }catch(e){ ACC.wds=[]; }
+}
 wdLoad();
 function wdCodigo(n){
   /* Codigo do extrato: W-Real-USD-C + 8 digitos. O mesmo saque recebe
@@ -2185,6 +2198,21 @@ function _hTouch(e){
 }
 document.addEventListener("touchstart",_hTouch,{passive:true});
 document.addEventListener("touchmove",_hTouch,{passive:true});
+/* Saques FEITOS hoje (no app ou pedidos pelo Exness): viram a linha com a tag
+   Balance dentro do History > Today, no meio das operacoes do dia. Antes so o
+   total do resumo aparecia - a linha do extrato nao entrava na lista. */
+function saqHoje(){
+  var h=new Date(); h.setHours(0,0,0,0);
+  var a=(ACC.wds||[]).concat(SP||[]), r=[], i, w, t;
+  for(i=0;i<a.length;i++){
+    w=a[i]; if(!w) continue;
+    t=(w.t instanceof Date)?w.t.getTime():Number(w.t);
+    if(!(t>=h.getTime())) continue;
+    if(!(Number(w.amt)>0)) continue;
+    r.push({amt:Number(w.amt), t:t, id:w.id||wdCodigo(t)});
+  }
+  return r;
+}
 function renderTabs(){
   var sc=document.getElementById("sc-history"); if(!sc) return;
   /* Guarda a rolagem da lista: o bot atualiza o History sozinho e, sem isso,
@@ -2239,6 +2267,10 @@ function renderTabs(){
         id:wdCodigo(_lt)}});
       wdtotSim=Math.round((wdtotSim+_amt)*100)/100;
     }
+  } else {
+    /* Today: os saques de hoje entram na lista com a tag Balance */
+    var _hj1=saqHoje();
+    for(i=0;i<_hj1.length;i++) saqSim.push({t:_hj1[i].t, w:_hj1[i]});
   }
   HC.k=_ckey; HC.hh=hh; HC.lucro=lucro; HC.somaDia=somaDia; HC.temSd=temSd; HC.temSd=temSd;
   } else { hh=HC.hh; lucro=HC.lucro; somaDia=HC.somaDia; temSd=HC.temSd||{};
@@ -2254,6 +2286,9 @@ function renderTabs(){
           id:wdCodigo(_lt2)}});
         wdtotSim=Math.round((wdtotSim+_amt2)*100)/100;
       }
+    } else {
+      var _hj2=saqHoje();
+      for(i=0;i<_hj2.length;i++) saqSim.push({t:_hj2[i].t, w:_hj2[i]});
     }
   }
   var wdp=wdPeriodo(), wdtot=wdSum(wdp), wwl=wdp;
@@ -2266,6 +2301,14 @@ function renderTabs(){
   wdtot+=depr;
   /* Periodo fechado: o total sacado e o dos saques que aparecem na lista. */
   if(HPER.k!=="hoje" && !cortes.length && wdtotSim>0) wdtot=wdtotSim;
+  /* Today: o total sacado e a soma das linhas de saque que aparecem na lista
+     (inclusive as que ja viraram Stop do dia), para o resumo fechar com o
+     extrato e nao mostrar 0,00 com a linha de -500 logo abaixo. */
+  if(HPER.k==="hoje"){
+    var _sHj=0;
+    for(i=0;i<saqSim.length;i++){ _sHj+=Number(saqSim[i].w && saqSim[i].w.amt)||0; }
+    wdtot=Math.round(_sHj*100)/100;
+  }
   /* Periodo fechado e sempre LUCRO - COMISSAO. Sai da conta, nao da lista:
      se um dia saiu 992,64 e outro 1.010,88, o total do periodo tem de fechar
      exatamente com o profit menos a comissao (antes vinha 7.000 redondo da
