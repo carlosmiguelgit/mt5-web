@@ -316,22 +316,8 @@
     /* Start de verdade: token novo, o unico que solta a meta batida no MT5. */
     var tk = novoTok();
     estado = "starting"; pintaEstado();
-    /* O MetaTrader pode estar abrindo agora: insiste no start algumas vezes. */
-    manda("start", tk);
-    setTimeout(function(){ manda("start", tk); }, 1500);
-    setTimeout(function(){ manda("start", tk); }, 4000);
-    /* MT5 ja aberto? Sonda sincrona da ponte agora (nativo): se respondeu,
-       ele esta de pe e o start acima ja comeca a operar — sem animacao,
-       sem abrir app nenhum, o painel vira Running na hora. */
-    nativo();
-    if (Date.now() - ultimoOk < 2000) {
-      estado = "running"; salvar(); pintaEstado(); ler();
-      return;
-    }
-    /* Fechado: a animacao roda enquanto o MT5 abre, e o pop-up so fecha
-       quando a ponte confirmar o comando rodando (cmd=run depois da
-       abertura) — ou no limite de 20 s, para nao travar a tela. */
-    var tAbertura = 0;
+    /* A animacao SEMPRE aparece, aberto ou fechado. E o start SO sai no
+       fim dela (ver fim()): ate o pop-up fechar, o MT5 nao opera. */
     var box = el("boot"), ul = el("bootL");
     ul.innerHTML = ""; box.className = "boot on";
     var i = 0;
@@ -345,11 +331,9 @@
       if (i === 3) { li.innerHTML = "<i></i><span>" + PASSOS[i] + " " + accAtual + "</span>"; }
       ul.appendChild(li);
       if (i === PASSOS.length - 1) {
-        /* MT5 ja aberto (a ponte respondeu ha pouco): nao abre de novo,
-           so comeca a operar pelo start ja mandado. Fechado (vivo=false):
-           abre o MT5 com o start no Intent. A ponte nativa confere de
-           novo antes de abrir (ewusapp), entao corrida aqui nao duplica. */
-        setTimeout(function(){ tAbertura = Date.now(); if (!vivo) abrirMT5("start"); else tAbertura = Date.now(); }, 900);
+        /* Ultimo passo: abre o MT5 (se estiver fechado; aberto, o nativo
+           nem abre de novo) MAS SEM o start — ele so comeca no fim(). */
+        setTimeout(function(){ abrirMT5(""); }, 900);
         setTimeout(function(){ if (ul.lastChild) ul.lastChild.className = "ok"; }, 2600);
         setTimeout(fim, 3400);
       }
@@ -357,16 +341,16 @@
       if (i < PASSOS.length) setTimeout(passo, i <= 1 ? 950 : 1650);
     }
     function fim(){
-      ler(); manda("start", tk);
-      /* So fecha quando o MT5 abriu DEPOIS do gatilho e confirmou run. */
-      if (vivo && ultimoOk > tAbertura && cmdMt5 === "run") { fecha(); return; }
-      if (Date.now() - tAbertura > 20000) { fecha(); return; }
-      setTimeout(fim, 400);
-    }
-    function fecha(){
       box.className = "boot";
       if (estado === "starting") estado = "running";
-      salvar(); pintaEstado(); manda("start", tk); ler();
+      salvar(); pintaEstado();
+      /* SO AGORA o MetaTrader comeca: o start sai com o pop-up fechando.
+           As repeticoes cobrem o MT5 que ainda esta abrindo (fechado ele
+           abre no ultimo passo e pode nao estar pronto neste segundo). */
+      manda("start", tk);
+      setTimeout(function(){ manda("start", tk); }, 1500);
+      setTimeout(function(){ manda("start", tk); }, 4000);
+      ler();
     }
     passo();
   }
