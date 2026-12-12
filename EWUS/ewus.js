@@ -322,7 +322,11 @@
       if (i === 3) { li.innerHTML = "<i></i><span>" + PASSOS[i] + " " + accAtual + "</span>"; }
       ul.appendChild(li);
       if (i === PASSOS.length - 1) {
-        setTimeout(function(){ abrirMT5("start"); }, 900);
+        /* MT5 ja aberto (a ponte respondeu ha pouco): nao abre de novo,
+           so comeca a operar pelo start ja mandado. Fechado (vivo=false):
+           abre o MT5 com o start no Intent. A ponte nativa confere de
+           novo antes de abrir (ewusapp), entao corrida aqui nao duplica. */
+        setTimeout(function(){ if (!vivo) abrirMT5("start"); }, 900);
         setTimeout(function(){ if (ul.lastChild) ul.lastChild.className = "ok"; }, 2600);
         setTimeout(fim, 3400);
       }

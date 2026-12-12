@@ -23,7 +23,7 @@ import java.net.URLEncoder;
 /** EWUS - Earn While You Sleep: painel do bot (pasta EWUS do projeto). */
 public class MainActivity extends Activity {
 
-    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=9";
+    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/EWUS/?v=10";
     private static android.content.Context appCtx;
 
     /* Fecharam o EWUS: encerra a sessao no MT5 (volta para 20,00) e deixa o
@@ -195,10 +195,35 @@ public class MainActivity extends Activity {
             }
         }
 
-        /* Gatilho do Start: abre o MetaTrader do projeto ja com o comando, para
-           ele comecar a operar mesmo se a ponte ainda nao estiver de pe. */
+        /* O MT5 esta de pe? A ponte responde no 127.0.0.1:7510 (app aberto,
+           mesmo em segundo plano). Porta fechada = app fechado de verdade. */
+        private boolean mt5Vivo() {
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL("http://127.0.0.1:7510/estado").openConnection();
+                c.setConnectTimeout(600);
+                c.setReadTimeout(600);
+                c.setRequestProperty("Cache-Control", "no-store");
+                return c.getResponseCode() == 200;
+            } catch (Exception e) {
+                return false;
+            } finally {
+                if (c != null) {
+                    c.disconnect();
+                }
+            }
+        }
+
+        /* Gatilho do Start: se o MT5 ja esta aberto, nao abre de novo — o
+           start ja foi mandado ao painel (comandoTok) e basta ele comecar a
+           operar onde esta. Se esta fechado, abre o MetaTrader do projeto
+           ja com o comando, para ele comecar mesmo com a ponte ainda de pe
+           (mesmo padrao do Parada no Stop). */
         @android.webkit.JavascriptInterface
         public void abrirMT5(String acao) {
+            if (mt5Vivo()) {
+                return;
+            }
             try {
                 Intent i = new Intent();
                 i.setComponent(new ComponentName("com.carlos.mt5web", "com.carlos.mt5web.MainActivity"));
