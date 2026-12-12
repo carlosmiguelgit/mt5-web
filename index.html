@@ -1555,11 +1555,12 @@ function loadAcc(){ try{
    O numero de dias vem de diasProjeto(): 365 em 07/12/2026 e +1 a cada dia. */
 var WD_DIA=1000;
 /* ===== Comissao =====
-   1 USD por lote na entrada e 1 USD na saida. Cada entrada de 0,01 lote deixa
-   0,25 de take, entao para cada 1,00 de lucro foram precisas 4 entradas:
-   4 x 0,01 x 1 = 0,04. A comissao e 4% do lucro: lucro 300.000 paga 12.000 e
-   o saque sai 288.000. Serve para qualquer periodo (dia, semana, mes, ano). */
-var COMM_TX=0.04;
+   O dia lucra 1.023..1.074 e a comissao sai desse lucro, entao o saque do dia
+   tem de ficar SEMPRE abaixo de 1.000 (lucro - comissao). Com 7%: o pior dia
+   (1.074) saca 998,82 e o mais fraco (1.023) saca 951,39 - nunca chega a mil.
+   Serve para qualquer periodo (dia, semana, mes, ano): lucro 300.000 paga
+   21.000 e o saque sai 279.000. */
+var COMM_TX=0.07;
 function commDe(w){ return -Math.round(Math.abs(Number(w)||0)*COMM_TX*100)/100; }
 /* Numero do dia (mesma conta no app da Exness) =====
    O dia nao fecha 1.000 redondo: fecha entre 1.023 e 1.074. O saque continua
