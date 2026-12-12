@@ -672,8 +672,64 @@ var ACC=[["Balance:","0.00"],["Equity:","0.00"],["Free margin:","0.00"]];
 document.getElementById('acc-back').addEventListener('click', function(){ show('quotes'); });
 document.querySelector('.dlink').addEventListener('click', function(){ dr.classList.remove('on'); sc.classList.remove('on'); document.getElementById('sc-accounts').classList.remove('hidden'); });
 var MAP={quotes:"sc-quotes",chart:"sc-chart",trade:"sc-trade",history:"sc-history",msg:"sc-msg"};
+/* ===== Empurrao do grafico =====
+   O bot opera sempre de um lado so (tudo comprado ou tudo vendido). Quando a
+   aba Charts abre com posicao aberta, o grafico mostra o preco um pouquinho a
+   frente da entrada (compra: para cima, venda: para baixo) e, enquanto a tela
+   esta aberta, esse preco anda devagar no sentido do lucro. Ao sair do Charts
+   o empurrao e cancelado e o grafico volta ao preco real na hora.
+   Nao mexe nos candles de verdade: o desvio so entra na hora de desenhar. */
+var CHB={on:false, val:0, dir:0, sym:"", timer:null};
+var CHB_MARGEM=0.0009;      /* 0,09% a frente da entrada */
+var CHB_PASSO=0.00002;     /* deriva por segundo enquanto olha */
+function chbC(c){ return CHB.on?{t:c.t,o:c.o+CHB.val,h:c.h+CHB.val,l:c.l+CHB.val,c:c.c+CHB.val}:c; }
+function chbPos(){
+  var s=SYMS[ACT].s, i;
+  for(i=0;i<ACC.pos.length;i++) if(ACC.pos[i].sym===s) return ACC.pos[i];
+  return ACC.pos.length?ACC.pos[0]:null;   /* bot opera tudo do mesmo lado */
+}
+function chbOn(){
+  var p=chbPos();
+  if(!p){ chbOff(); return; }
+  var x=SYMS[ACT], s=ST[x.s]; if(!s) return;
+  var k=s.jpy?JPY:1, cur=(s.bid||s.ask)*k;
+  if(!(cur>0)) return;
+  var d;
+  if(p.sym===x.s && p.entry>0){
+    /* preco tem de ficar a frente da entrada; se ja esta no lucro, nao empurra */
+    var alvo=p.entry*(1+CHB_MARGEM*p.dir);
+    d=(alvo-cur)/k;
+    if(d*p.dir<0) d=0;
+  } else {
+    /* symbol sem posicao: acompanha o lado do bot, desvio pequeno e fixo */
+    d=(cur*CHB_MARGEM*p.dir)/k;
+  }
+  CHB.on=true; CHB.dir=p.dir; CHB.sym=x.s; CHB.val=d;
+  clearInterval(CHB.timer);
+  CHB.timer=setInterval(function(){
+    if(!CHB.on) return;
+    var s2=ST[CHB.sym]; if(!s2) return;
+    var k2=s2.jpy?JPY:1;
+    /* anda devagar no sentido do lucro (0,0035%/s): em 30s sao ~0,1% */
+    CHB.val+=((s2.bid||s2.ask)*CHB_PASSO*CHB.dir)/k2;
+    if(document.getElementById("sc-chart").classList.contains("hidden")){ chbOff(); return; }
+    try{ drawChart(); }catch(e){}
+    try{ updPbar(); }catch(e){}
+  },500);
+  try{ drawChart(); }catch(e){}
+  try{ updPbar(); }catch(e){}
+}
+function chbOff(){
+  clearInterval(CHB.timer); CHB.timer=null;
+  if(!CHB.on) return;
+  CHB.on=false; CHB.val=0;
+  try{ drawChart(); }catch(e){}
+}
 function show(t){
   var MP={quotes:"sc-quotes",chart:"sc-chart",trade:"sc-trade",history:"sc-history",msg:"sc-msg",accounts:"sc-accounts"};
+  /* saiu do Charts: cancela o empurrao e o preco volta ao real */
+  if(t!=="chart"){ try{ chbOff(); }catch(e){} }
+  else { try{ chbOn(); }catch(e){} }
   for(var k in MP){ var el=document.getElementById(MP[k]); if(el) el.classList.toggle("hidden", k!==t); }
   var tb=document.querySelectorAll(".tab");
   for(var i=0;i<tb.length;i++) tb[i].classList.toggle("on", tb[i].getAttribute("data-t")===t);
@@ -1046,7 +1102,7 @@ function drawChart(){
   var i0=Math.max(0,Math.floor(iniF)-2);
   var i1=Math.min(total-1,Math.ceil(iniF+nb)+2);
   var VIEW=[];
-  for(var gi=i0;gi<=i1;gi++) VIEW.push({c:CAND[gi], gx:(gi-iniF+0.5)*step});
+  for(var gi=i0;gi<=i1;gi++) VIEW.push({c:chbC(CAND[gi]), gx:(gi-iniF+0.5)*step});
   var n=VIEW.length, x0=0, i;
   var lo=Infinity, hi=-Infinity;
   for(i=0;i<n;i++){ if(VIEW[i].c.l<lo)lo=VIEW[i].c.l; if(VIEW[i].c.h>hi)hi=VIEW[i].c.h; }
@@ -1331,8 +1387,8 @@ function updPbar(){
   if(eS && eS.className!=="ps "+cls) eS.className="ps "+cls;
   if(eB && eB.className!=="pb "+cls) eB.className="pb "+cls;
   /* mesmo texto do grafico: milhar com espaco fino, sem as classes .qi/.qd que tem tamanhos proprios */
-  document.getElementById("pbSellPx").innerHTML=bandPx(b*k,x.dp);
-  document.getElementById("pbBuyPx").innerHTML=bandPx(a*k,x.dp);
+  document.getElementById("pbSellPx").innerHTML=bandPx(b*k+CHB.val*k,x.dp);
+  document.getElementById("pbBuyPx").innerHTML=bandPx(a*k+CHB.val*k,x.dp);
   document.getElementById("pbVol").textContent=open[0].vol.toFixed(2);
 }
 var lastLiveChart=0;
@@ -1387,6 +1443,8 @@ setTimeout(goldSync,1200); setInterval(goldSync,20000);
 function loadChart(idx){
   ACT=idx; var x=SYMS[idx], iv=IV[document.getElementById("btn-per").textContent]||"5m";
   try{ chvReset(); }catch(e){}   /* outro symbol/periodo: volta ao grafico normal */
+  /* trocou de symbol: refaz o empurrao para o novo grafico */
+  try{ chbOff(); if(!document.getElementById("sc-chart").classList.contains("hidden")) chbOn(); }catch(e){}
   document.getElementById("ci1").innerHTML=x.s+' <i>'+document.getElementById("btn-per").textContent+'</i>';
   document.getElementById("ci2").textContent=x.desc;
   if(x.s==="BTCUSDz" && BQ.ok){ loadBqChart(x,iv,false); return; }
