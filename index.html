@@ -2501,9 +2501,9 @@ var TTICK={};
 /* ===== Estrategia de alavancagem (lote progressivo) =====
    ALAVANCAGEM = false -> SEMPRE lote 0,02 e meta de +0,50 por ordem, qualquer
                            que seja o saldo (modo fixo, o de antes).
-   ALAVANCAGEM = true  -> escada progressiva: comeca em 0,01 no saldo de 10 e
-                           sobe 0,01 a cada US$ 20 (10=0,01; 40=0,02;
-                           60=0,03; 80=0,04...). O take acompanha o lote pela
+   ALAVANCAGEM = true  -> escada progressiva: comeca em 0,01 nos 20 de
+                           abertura e sobe 0,01 a cada US$ 10 (20=0,01;
+                           30=0,02; 40=0,03; 50=0,04...). O take acompanha o lote pela
                            mesma regra (0,25 por 0,01): 0,01->0,25, 0,02->0,50.
                            Chegando em 1.000 de lucro o bot larga tudo e para
                            sozinho com a meta batida.
@@ -2859,12 +2859,13 @@ setInterval(function(){
    =========================================================================== */
 function botMargem(q){ return q.vol*csOf(q.sym)*q.entry*BOTCFG.margPct; }
 /* Lote progressivo (usado quando ALAVANCAGEM = true):
-   comeca em 0,01 no saldo de 20 e sobe 0,01 a cada US$ 20:
-     20 -> 0,01    40 -> 0,02    60 -> 0,03    80 -> 0,04    100 -> 0,05 ...
-   Ou seja: n = floor(saldo / 20), e o lote e n/100. */
+   comeca em 0,01 nos 20 de abertura e sobe 0,01 a cada US$ 10 de saldo:
+     20 -> 0,01    30 -> 0,02    40 -> 0,03    50 -> 0,04    60 -> 0,05 ...
+   Ou seja: n = floor((saldo - 10) / 10), e o lote e n/100.
+   Antes subia a cada 20 (so em 40 virava 0,02) e o bot andava devagar. */
 function botVolAlavancagem(){
   var bal=Math.round(ACC.bal*100)/100;
-  var n=Math.floor(bal/20);
+  var n=Math.floor((bal-10)/10);
   if(!(n>=1)) n=1;
   if(n>50) n=50;              /* teto: 0,50 (a 1.000 o bot ja para) */
   return n/100;
