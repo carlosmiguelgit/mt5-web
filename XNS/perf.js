@@ -101,14 +101,24 @@
     return e.cut > 0 && num(t) > e.cut - 1;
   }
 
-  /* MODELO NOVO: cada dia o lucro INTEIRO (1.023..1.074) sai no saque e a
-     conta volta para os 20 do deposito. Lucro e saque do periodo sao o mesmo
-     numero, dia por dia, igual ao MetaTrader. */
+  /* ===== Comissao (igual ao MetaTrader) =====
+     1 USD por lote na entrada e 1 na saida; cada entrada de 0,01 lote deixa
+     0,25 de take, entao 1,00 de lucro custa 0,04 de comissao (4%). */
+  var COMM_TX = 0.04;
+  function commDe(w){ return -Math.round(Math.abs(num(w)) * COMM_TX * 100) / 100; }
+  /* Saque do dia = lucro do dia menos a comissao: sai 992,64 de um dia de
+     1.034,00, igual ao saque que o MetaTrader mostra no extrato. */
+  function saqueDia(i){ return Math.round(lucroDia(i) * (1 - COMM_TX) * 100) / 100; }
+
+  /* MODELO NOVO: cada dia sai o lucro do dia menos a comissao, e a conta
+     volta para os 20 do deposito. O lucro (bruto) e a comissao sao os mesmos
+     numeros do MetaTrader no mesmo dia. */
   function resumo(){
-    var n = diasDoPeriodo(), r = { n: n, saq: 0, lucro: 0, dep: periodo === "365" ? DEP_ANO : 0 };
-    for(var i = 1; i <= n; i++){ r.lucro += lucroDia(i); r.saq += lucroDia(i); }
+    var n = diasDoPeriodo(), r = { n: n, saq: 0, lucro: 0, comm: 0, dep: periodo === "365" ? DEP_ANO : 0 };
+    for(var i = 1; i <= n; i++){ r.lucro += lucroDia(i); r.saq += saqueDia(i); }
     r.lucro = Math.round(r.lucro * 100) / 100;
     r.saq = Math.round(r.saq * 100) / 100;
+    r.comm = Math.round((r.saq - r.lucro) * 100) / 100;   /* negativo */
     return r;
   }
 
@@ -194,7 +204,7 @@
       for(i = 1; i <= r0.n; i++){
         var t = new Date(agora - i * DIA);
         t.setHours(9 + ((i * 3) % 9), (i * 17 + 41) % 60, (i * 29 + 13) % 60, 0);
-        h += linha(t.getTime(), false, lucroDia(i));
+        h += linha(t.getTime(), false, saqueDia(i));
       }
       if(r0.dep > 0){
         var td = new Date(agora - 365 * DIA);
