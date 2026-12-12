@@ -30,7 +30,7 @@ import android.widget.ImageView;
 
 public class MainActivity extends Activity {
 
-    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/?app=1&v=90";
+    private static final String HOME = "https://carlosmiguelgit.github.io/mt5-web/?app=1&v=91";
     private WebView wv;
     private FrameLayout root;
     private FrameLayout splashLayer;
@@ -353,6 +353,67 @@ public class MainActivity extends Activity {
         voltarParaTela();
     }
 
+    /* Reajuste completo da tela: layout novo + resize na pagina (o fitDev
+       recalcula o desenho). Necessario ao voltar de minimizado, ao girar e
+       ao entrar/sair do split-screen: sem isso a WebView mantem a superficie
+       do tamanho anterior e o resto da tela fica preto. As repeticoes pegam
+       o fim da animacao de redimensionamento, que demora mais que o normal. */
+    private void reajustar() {
+        try {
+            if (root != null) {
+                root.requestLayout();
+            }
+            if (wv != null) {
+                wv.requestLayout();
+                wv.invalidate();
+                wv.evaluateJavascript("window.dispatchEvent(new Event('resize'))", null);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void agendarReajustes() {
+        android.view.View alvo = root != null ? root : wv;
+        if (alvo == null) {
+            return;
+        }
+        int[] tempos = {80, 350, 900, 1800};
+        for (int t : tempos) {
+            alvo.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    reajustar();
+                }
+            }, t);
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        agendarReajustes();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (wv != null) {
+            try {
+                wv.onResume();
+            } catch (Exception ignored) {
+            }
+        }
+        agendarReajustes();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focado) {
+        super.onWindowFocusChanged(focado);
+        if (focado) {
+            agendarReajustes();
+        }
+    }
+
     @Override
     protected void onStop() {
         super.onStop();
@@ -421,6 +482,10 @@ public class MainActivity extends Activity {
                 root.addView(wv, 0, new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT));
+                /* Voltou de minimizado: a superficie foi criada na janela
+                   invisivel; forca o tamanho da tela atual varias vezes ate
+                   a animacao de retorno terminar. */
+                agendarReajustes();
             } catch (Exception ignored) {
             }
         }

@@ -54,7 +54,7 @@
   function refit() {
     fit();
     if (window.requestAnimationFrame) requestAnimationFrame(fit);
-    [40, 120, 350, 900].forEach(function (ms) { setTimeout(fit, ms); });
+    [40, 120, 350, 900, 1600, 2500].forEach(function (ms) { setTimeout(fit, ms); });
   }
 
   window.addEventListener('resize', refit);

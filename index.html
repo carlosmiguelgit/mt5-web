@@ -3804,7 +3804,7 @@ function fitDev(){
 function refitDev(){
   fitDev();
   if(window.requestAnimationFrame) requestAnimationFrame(fitDev);
-  [40,120,350,900].forEach(function(ms){ setTimeout(fitDev,ms); });
+  [40,120,350,900,1600,2500].forEach(function(ms){ setTimeout(fitDev,ms); });
 }
 window.addEventListener("resize",refitDev);
 window.addEventListener("orientationchange",refitDev);
@@ -3843,5 +3843,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=40").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=41").catch(function(){});});}</script>
 </body></html>
