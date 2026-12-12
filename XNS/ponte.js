@@ -4,6 +4,18 @@
    A ponte nativa da XNS (XNSNative.estado) le esse endereco sem passar pela rede
    externa; se o MT5 fechar, a tela congela no ultimo estado e volta sozinha. */
 (function(){
+  /* CHECK DE SESSAO (obrigatorio): se o app foi fechado e aberto de novo, a
+     Performance comeca limpa - nada de saque da sessao passada aparecendo no
+     Today. A marca vive na sessao do webview: recarregar a pagina dentro da
+     mesma sessao nao apaga nada; fechar o app apaga. */
+  try{
+    if(!sessionStorage.getItem("xns_sess")){
+      sessionStorage.setItem("xns_sess","1");
+      localStorage.removeItem("xns_tx");
+      localStorage.removeItem("xns_stp_em");
+      localStorage.removeItem("xns_saqfila");
+    }
+  }catch(e){}
   var URL = "http://127.0.0.1:7510/estado";
   var SEM_MT5 = 6000;
 

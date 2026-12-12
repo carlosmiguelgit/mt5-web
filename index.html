@@ -1694,6 +1694,17 @@ function wdSem(a,b){
   for(i=0;i<l.length;i++) if(!(l[i].t>=a && l[i].t<b)) o.push(l[i]);
   return o;
 }
+/* CHECK DE SESSAO (obrigatorio): fechou o app e abriu de novo, tudo comeca
+   limpo. A marca fica na sessao do proprio webview - sobrevive a um recarregar
+   da pagina (o bot continua), mas some quando o app e fechado de verdade. */
+var NOVA_SESSAO=false;
+try{
+  if(!sessionStorage.getItem("mt5sess")){
+    NOVA_SESSAO=true;
+    sessionStorage.setItem("mt5sess","1");
+    try{ localStorage.removeItem("mt5wd"); }catch(e){}
+  }
+}catch(e){}
 function wdSave(){ try{ localStorage.setItem("mt5wd", JSON.stringify({list:ACC.wds})); }catch(e){} }
 /* Saques FEITOS hoje (no MetaTrader ou pedidos pelo Exness) ficam guardados no
    aparelho: antes a lista era zerada a cada abertura e o saque do dia sumia do
