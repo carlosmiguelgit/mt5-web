@@ -3561,7 +3561,11 @@ function updRows(){
   var ab2=document.getElementById('accbal'); if(ab2) ab2.innerHTML=fnum(ACC.bal,2)+'<em>USD</em>';
   if(document.getElementById('sc-trade')){
     var mrg=0;
-    for(var j2=0;j2<ACC.pos.length;j2++){ var q2=ACC.pos[j2]; mrg+=q2.vol*csOf(q2.sym)*q2.entry*0.0025; }
+    /* Mesma alavancagem do renderTrade (1:2000). Antes esta linha usava
+       1:400 e, como ela roda a cada tique, sobrescrevia a margem certa na
+       tela: aparecia margem 225 com 127 de saldo e margem livre negativa. */
+    var _mp2=(typeof BOTCFG!=="undefined"&&BOTCFG.margPct)?BOTCFG.margPct:0.0005;
+    for(var j2=0;j2<ACC.pos.length;j2++){ var q2=ACC.pos[j2]; mrg+=q2.vol*csOf(q2.sym)*q2.entry*_mp2; }
     var eq2=ACC.bal+fl, fr2=eq2-mrg, lv2=mrg>0?(eq2/mrg*100):0;
     var sv=function(id,v){ var e=document.getElementById(id); if(e) e.textContent=fnum(v,2); };
     sv('tpv-bal',ACC.bal); sv('tpv-eq',eq2); sv('tpv-mar',mrg); sv('tpv-free',fr2); sv('tpv-lvl',lv2);
@@ -3800,5 +3804,5 @@ refitDev();
   setTimeout(conferir,100);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=37").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=38").catch(function(){});});}</script>
 </body></html>
