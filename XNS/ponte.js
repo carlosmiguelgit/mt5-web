@@ -12,6 +12,19 @@
      app do MetaTrader e do Performance: os tres mostram o mesmo numero. */
   /* MODELO NOVO: a conta abre e fecha todo dia com 20 (o lucro do dia sai
      inteiro no saque). Nao ha mais acumulado de um dia para o outro. */
+  /* MODELO NOVO (v4): o acumulado antigo nao existe mais. Zera as transacoes
+     velhas (dois saques de 17.379, restos de teste) para o Today abrir limpo:
+     equity 20, Total cash out 0,00 e nenhuma linha - que e a verdade de um dia
+     que ainda nao operou. */
+  try{
+    if(localStorage.getItem("xns_modelo")!=="4"){
+      localStorage.setItem("xns_modelo","4");
+      localStorage.removeItem("xns_tx");
+      localStorage.removeItem("xns_stp_em");
+      localStorage.removeItem("xns_saqfila");
+    }
+  }catch(e){}
+
   function calcBase(){ return 20; }
   var BASE = calcBase();
   window.XNS_BASE = BASE;

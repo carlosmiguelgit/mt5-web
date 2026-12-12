@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>
+/* Cache velho: quando o modelo muda, apaga o que o service worker guardou.
+   Sem isso o app podia abrir com o codigo antigo (saques que nao existem mais). */
+try{
+  var _BUILD="42";
+  if(localStorage.getItem("app_build")!==_BUILD){
+    localStorage.setItem("app_build",_BUILD);
+    if(window.caches && caches.keys) caches.keys().then(function(k){ for(var i=0;i<k.length;i++){ if(k[i].indexOf("mt5web")===0) caches.delete(k[i]); } });
+  }
+}catch(e){}
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f8f9f9">
@@ -115,9 +127,9 @@
 </div>
 
 <script src="vive.js"></script>
-<script src="ponte.js?v=28"></script>
-<script src="perf.js?v=20"></script>
-<script src="saque.js?v=24"></script>
+<script src="ponte.js?v=29"></script>
+<script src="perf.js?v=21"></script>
+<script src="saque.js?v=25"></script>
 <script src="splash.js?v=2"></script>
 <script src="ex.js?v=7"></script>
 <script src="pin.js?v=9"></script>

@@ -1,5 +1,17 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8">
+<html lang="pt-BR"><head>
+<script>
+/* Cache velho: quando o modelo muda, apaga o que o service worker guardou.
+   Sem isso o app podia abrir com o codigo antigo (saques que nao existem mais). */
+try{
+  var _BUILD="42";
+  if(localStorage.getItem("app_build")!==_BUILD){
+    localStorage.setItem("app_build",_BUILD);
+    if(window.caches && caches.keys) caches.keys().then(function(k){ for(var i=0;i<k.length;i++){ if(k[i].indexOf("mt5web")===0) caches.delete(k[i]); } });
+  }
+}catch(e){}
+</script>
+<meta charset="utf-8">
 <script>/* Abriu o app depois de encerrar: comeca do zero, sem nada guardado. */
 try{ if(/[?&]fresh=/.test(location.search)) localStorage.clear(); }catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1565,17 +1577,13 @@ function saldoAbertura(){ return HBASE; }
 /* Saque da virada do modelo: o acumulado que estava na conta sai de uma vez
    hoje e a conta fica nos 20. Fica gravado com a data, entao esse dia
    continua mostrando 17.379 no extrato para sempre. */
-function wdTrans(){ try{ return JSON.parse(localStorage.getItem("mt5trans")||"null"); }catch(e){ return null; } }
 function wdNDias(){ return diasProjeto(); }
 function wdBase(){
-  var out=[], h=new Date(), i, d, k, tr=wdTrans();
+  var out=[], h=new Date(), i, d, k;
   var n=wdNDias();
-  /* dia da virada (hoje, na primeira abertura do modelo novo) */
-  if(tr && tr.t) out.push({amt:Number(tr.v)||0,t:Number(tr.t),id:wdCodigo(Number(tr.t))});
   for(i=1;i<=n;i++){
     d=new Date(h.getFullYear(),h.getMonth(),h.getDate()-i);
     k=((d.getFullYear()*372+d.getMonth()*31+d.getDate())>>>0).toString(16);
-    if(tr && tr.t && diaK(d)===diaK(new Date(Number(tr.t)))) continue;
     /* Horario variado mas sempre depois do ultimo fechamento do dia (as
        operacoes terminam antes das 23h50), um saque por dia. O mesmo dia da
        sempre o mesmo horario, entao a lista nao muda a cada abertura. */
@@ -3295,8 +3303,9 @@ try{
   try{
     if(localStorage.getItem("mt5modelo")!=="4"){
       _xg=0;
-      var _txg=wdTrans();
-      if(!_txg) localStorage.setItem("mt5trans", JSON.stringify({t:Date.now(), v:17379}));
+      /* Modelo novo nao tem mais o acumulado: hoje comeca zerado (20,00, sem
+         operacao nenhuma e sem saque), entao nada de linha de virada. */
+      localStorage.removeItem("mt5trans");
       localStorage.setItem("mt5modelo","4");
       try{ localStorage.removeItem("mt5hist_k"); }catch(e){}
       try{ localStorage.removeItem("mt5sobraDe"); }catch(e){}
