@@ -1,7 +1,7 @@
 /* EWUS - Earn While You Sleep. Painel do bot, tela unica sem barra de rolagem. */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;background:#070B10}
-body{font:400 15px/1.4 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;color:#EAF1F7;
+body{font:400 16px/1.4 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;color:#EAF1F7;
   background:radial-gradient(120% 60% at 50% -10%,#123042 0%,#0A1118 45%,#070B10 100%)}
 .app{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;
   padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px)}
@@ -31,8 +31,8 @@ body{font:400 15px/1.4 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;colo
   background:linear-gradient(160deg,#0F2A33,#0B141C);box-shadow:0 0 0 1px rgba(255,255,255,.07),0 8px 22px rgba(0,224,164,.12)}
 .mark svg,.mark img{width:42px;height:42px;display:block;border-radius:13px}
 .who{flex:1;min-width:0}
-.nm{font-size:21px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pill{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#9AA6B4;
+.nm{font-size:22px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#9AA6B4;
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);padding:6px 10px;border-radius:999px}
 .pill i{width:6px;height:6px;border-radius:50%;background:#7E8B9B;display:block}
 .pill.run{color:#00E0A4;background:rgba(0,224,164,.1);border-color:rgba(0,224,164,.25)}
@@ -48,17 +48,17 @@ body{font:400 15px/1.4 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;colo
 .bal .brig{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;width:46%;max-width:150px}
 .bal .mini{min-width:0;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);
   border-radius:12px;padding:6px 8px 7px}
-.bal .mini span{display:block;font-size:10px;line-height:1.25;letter-spacing:.1px;color:#8A96A4}
-.bal .mini b{display:block;font-size:10.5px;font-weight:700;margin-top:3px;color:#EAF1F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bal .bk{font-size:11px;color:#7E8B9B;letter-spacing:.3px;text-transform:uppercase}
-.bal .bv{font-size:28px;font-weight:700;letter-spacing:-1px;margin:3px 0 2px;white-space:nowrap;
+.bal .mini span{display:block;font-size:11px;line-height:1.25;letter-spacing:.1px;color:#8A96A4}
+.bal .mini b{display:block;font-size:11.5px;font-weight:700;margin-top:3px;color:#EAF1F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bal .bk{font-size:12px;color:#7E8B9B;letter-spacing:.3px;text-transform:uppercase}
+.bal .bv{font-size:29px;font-weight:700;letter-spacing:-1px;margin:3px 0 2px;white-space:nowrap;
   font-variant-numeric:tabular-nums}
 .bal .bv.dim{color:#4E5A66}
-.bal .ba{display:flex;align-items:center;gap:8px;font-size:11px;color:#69747f;margin-top:3px}
-.bal .blab{font-size:11px;color:#7E8B9B;letter-spacing:.2px}
+.bal .ba{display:flex;align-items:center;gap:8px;font-size:12px;color:#69747f;margin-top:3px}
+.bal .blab{font-size:12px;color:#7E8B9B;letter-spacing:.2px}
 .accbtn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.055);
   border:1px solid rgba(255,255,255,.10);border-radius:999px;padding:3px 9px 3px 10px;
-  color:#C4D0DC;font-size:11.5px;font-weight:600;letter-spacing:.2px;line-height:1.4;
+  color:#C4D0DC;font-size:12.5px;font-weight:600;letter-spacing:.2px;line-height:1.4;
   font-variant-numeric:tabular-nums}
 .accbtn{margin-left:auto}
 .accbtn b{font-weight:700;color:#EAF1F7}
@@ -71,20 +71,20 @@ body{font:400 15px/1.4 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;colo
 .accc{width:100%;background:#0E151C;border-top:1px solid rgba(255,255,255,.09);
   border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));
   max-height:78vh;overflow:auto}
-.acch{font-size:13px;font-weight:700;color:#EAF1F7;margin:2px 2px 10px;letter-spacing:.2px}
+.acch{font-size:14px;font-weight:700;color:#EAF1F7;margin:2px 2px 10px;letter-spacing:.2px}
 .accl{display:flex;flex-direction:column;gap:6px}
 .accr{display:flex;align-items:center;justify-content:space-between;gap:8px;
   background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:11px;
-  padding:12px;color:#D8E3EC;font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums}
+  padding:12px;color:#D8E3EC;font-size:15.5px;font-weight:600;font-variant-numeric:tabular-nums}
 .accr.on{border-color:#00E0A4;background:rgba(0,224,164,.09);color:#fff}
-.accr small{font-size:10.5px;font-weight:700;letter-spacing:.3px;color:#00E0A4}
+.accr small{font-size:11.5px;font-weight:700;letter-spacing:.3px;color:#00E0A4}
 .accb{width:100%;margin-top:12px;background:rgba(255,255,255,.06);border:0;color:#C9D5E0;
-  font-size:13px;font-weight:600;padding:12px;border-radius:11px}
+  font-size:14px;font-weight:600;padding:12px;border-radius:11px}
 .bal .brow{display:flex;gap:16px;margin-top:11px;padding-top:11px;border-top:1px solid rgba(255,255,255,.06);
-  font-size:12px;color:#7E8B9B}
+  font-size:13px;color:#7E8B9B}
 .bal .brow b{color:#D8E3EC;font-weight:600;font-variant-numeric:tabular-nums;margin-left:2px}
 .bal .brow b.up{color:#00E0A4}.bal .brow b.dn{color:#FF5C6C}
-.plan{margin-top:1px;font-size:11px;line-height:1.2;color:#7E8B9B;white-space:nowrap;
+.plan{margin-top:1px;font-size:12px;line-height:1.2;color:#7E8B9B;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
 .plan b{font-weight:700;letter-spacing:.3px;color:#D8E3EC}
 .up{color:#00E0A4}.dn{color:#FF5C6C}
@@ -92,27 +92,27 @@ body{font:400 15px/1.4 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;colo
 .tabs{display:flex;gap:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);
   padding:4px;border-radius:13px;margin-bottom:10px}
 .tb{flex:1;height:36px;border:0;border-radius:10px;background:transparent;color:#8B97A6;
-  font:inherit;font-size:13.5px;font-weight:600}
+  font:inherit;font-size:14.5px;font-weight:600}
 .tb b{font-weight:600;opacity:.7;margin-left:3px}
 .tb.on{background:#16222C;color:#EAF1F7;box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
 
 .list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 2px 10px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
 .row{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.055)}
 .row:last-child{border-bottom:0}
-.sym{font-size:14.5px;font-weight:700;letter-spacing:.2px}
-.meta{font-size:11.5px;color:#7E8B9B;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;margin-right:6px;vertical-align:1px}
+.sym{font-size:15.5px;font-weight:700;letter-spacing:.2px}
+.meta{font-size:12.5px;color:#7E8B9B;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;margin-right:6px;vertical-align:1px}
 .tag.b{background:rgba(47,107,230,.16);color:#7FA6FF}
 .tag.s{background:rgba(229,71,60,.16);color:#FF8A84}
 .pm{margin-left:auto;text-align:right;flex:0 0 auto}
-.pl{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
-.ps{font-size:10.5px;color:#66707c;margin-top:2px}
-.empty{padding:44px 10px;text-align:center;color:#6B7581;font-size:13px;line-height:1.6}
-.empty b{display:block;color:#93A0AF;font-size:14px;margin-bottom:6px;font-weight:600}
+.pl{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.ps{font-size:11.5px;color:#66707c;margin-top:2px}
+.empty{padding:44px 10px;text-align:center;color:#6B7581;font-size:14px;line-height:1.6}
+.empty b{display:block;color:#93A0AF;font-size:15px;margin-bottom:6px;font-weight:600}
 
 .foot{display:flex;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.05)}
 .bt{flex:1;height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:#141E27;
-  color:#EAF1F7;font:inherit;font-size:14.5px;font-weight:700;letter-spacing:.1px}
+  color:#EAF1F7;font:inherit;font-size:15.5px;font-weight:700;letter-spacing:.1px}
 .bt:disabled{opacity:.38}
 .bt.go{background:linear-gradient(160deg,#00E0A4,#00B583);color:#052B22;border-color:transparent;
   box-shadow:0 10px 26px rgba(0,224,164,.24)}
@@ -131,8 +131,8 @@ body{font:400 15px/1.4 -apple-system,Roboto,"Segoe UI",system-ui,sans-serif;colo
 .blogo svg,.blogo img{width:54px;height:54px;display:block;border-radius:16px}
 .blogo{animation:pul 1.8s ease-in-out infinite}
 @keyframes pul{50%{transform:scale(1.05);box-shadow:0 0 0 8px rgba(0,224,164,.06)}}
-.bttl{text-align:center;font-size:15px;font-weight:700;margin-bottom:14px}
-.blist{list-style:none;margin:0;padding:0;font-size:13px;color:#8B97A6}
+.bttl{text-align:center;font-size:16px;font-weight:700;margin-bottom:14px}
+.blist{list-style:none;margin:0;padding:0;font-size:14px;color:#8B97A6}
 .blist li{display:flex;align-items:center;gap:9px;padding:6px 0;opacity:0;transform:translateY(4px);
   animation:in .3s ease-out forwards}
 @keyframes in{to{opacity:1;transform:none}}

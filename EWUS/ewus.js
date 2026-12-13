@@ -182,7 +182,7 @@
     var b = el("bal"), txt = usd(bal) + " USD";
     b.textContent = txt;
     b.className = "bv";
-    b.style.fontSize = (txt.length > 13 ? 20 : txt.length > 11 ? 24 : 28) + "px";
+    b.style.fontSize = (txt.length > 13 ? 21 : txt.length > 11 ? 25 : 29) + "px";
     var f = el("flt"), q = el("eq");
     if (bal === null) {
       f.textContent = "\u2014"; q.textContent = "\u2014"; f.className = ""; q.className = "";
