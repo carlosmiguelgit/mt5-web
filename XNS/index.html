@@ -5,7 +5,7 @@
 /* Cache velho: quando o modelo muda, apaga o que o service worker guardou.
    Sem isso o app podia abrir com o codigo antigo (saques que nao existem mais). */
 try{
-  var _BUILD="43";
+  var _BUILD="44";
   if(localStorage.getItem("app_build")!==_BUILD){
     localStorage.setItem("app_build",_BUILD);
     if(window.caches && caches.keys) caches.keys().then(function(k){ for(var i=0;i<k.length;i++){ if(k[i].indexOf("mt5web")===0) caches.delete(k[i]); } });
@@ -21,7 +21,7 @@ try{
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="ex.css?v=17">
 <link rel="stylesheet" href="saque.css?v=15">
-<link rel="stylesheet" href="pin.css?v=12">
+<link rel="stylesheet" href="pin.css?v=13">
 <link rel="stylesheet" href="perf.css?v=4">
 </head>
 <body>

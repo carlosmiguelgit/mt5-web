@@ -63,3 +63,17 @@
   font-size:16px;line-height:24px;font-weight:700;letter-spacing:.25px;color:#141d22;
 }
 .pinfoot .a{margin-bottom:24px}
+
+/* janela baixa (tela dividida): teclado compacto para caber inteiro.
+   Sem encolher a pagina toda (zoom.js semEncolher), e esta tela - que nao
+   rola - que se adapta: teclas menores, respiros menores, rodape no fluxo. */
+@media (max-height:560px){
+  #pin{padding-top:18px;overflow-y:auto}
+  .pintitle{margin-top:20px}
+  .pindots{margin-top:10px}
+  .pinkeys{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(4,58px);column-gap:16px;row-gap:14px;margin-top:20px}
+  .pk{width:58px;height:58px;font-size:27px}
+  .pk.bk img{width:29px;height:21px}
+  .pinfoot{position:static;margin-top:14px}
+  .pinfoot .a{margin-bottom:10px}
+}
