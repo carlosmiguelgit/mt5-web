@@ -5,6 +5,9 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.os.Handler;
+import android.os.Looper;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -31,6 +34,18 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void setBar(final boolean light) {
+                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                    @Override public void run() {
+                        getWindow().setStatusBarColor(light ? Color.rgb(0, 128, 105) : Color.rgb(11, 20, 26));
+                        getWindow().setNavigationBarColor(light ? Color.WHITE : Color.rgb(17, 27, 33));
+                        getWindow().getDecorView().setSystemUiVisibility(light ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0);
+                    }
+                });
+            }
+        }, "WATheme");
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient());
         root.addView(web, new FrameLayout.LayoutParams(
