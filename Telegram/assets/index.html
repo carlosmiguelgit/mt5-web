@@ -1029,13 +1029,12 @@ var CHAT_LINES=[];
     return p;
   }
 
-  /* 2. ritmo: rajadas de 2 a 5 mensagens em poucos minutos, depois o grupo fica
-     mudo por meia hora. Nada de uma mensagem a cada 9 minutos certinho. */
+  /* 2. ritmo: cada mensagem fica a 2 a 10 minutos da anterior, sorteado na
+     hora. Nada de rajada de 1-2 minutos nem de intervalo fixo certinho. */
   var TOTAL=175, agora=Math.floor(Date.now()/60000), tempos=[], t=agora-2;
   while(tempos.length<TOTAL){
-    var rajada=2+Math.floor(Math.random()*4);
-    for(var i=0;i<rajada && tempos.length<TOTAL;i++){ tempos.push(t); t-=1+Math.floor(Math.random()*3); }
-    t-=8+Math.floor(Math.random()*35);
+    tempos.push(t);
+    t-=2+Math.floor(Math.random()*9);
   }
   tempos.sort(function(a,b){ return a-b; });
   /* madrugada quase muda: de 2h a 5h so quem esta em outro fuso aparece */
@@ -1332,7 +1331,7 @@ var CHAT_LINES=[];
 })();
 function buildPlan(){
   if(UA.plan)return UA.plan;
-  /* o horario vem do proprio grupo: rajada fica rajada, buraco fica buraco */
+  /* o horario vem do proprio grupo: cada mensagem a 2-10 min da anterior */
   var cur=Math.floor(Date.now()/60000), anterior=null;
   UA.plan=CHAT_LINES.map(function(message,i){
     var b=typeof message.ago==='number' ? Math.min(message.ago,cur) : cur;
