@@ -17,15 +17,15 @@ public class MainActivity extends Activity {
     @Override
     public void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().setStatusBarColor(Color.rgb(0, 128, 105));
-        getWindow().setNavigationBarColor(Color.rgb(255, 255, 255));
+        getWindow().setStatusBarColor(Color.rgb(11, 20, 26));
+        getWindow().setNavigationBarColor(Color.rgb(17, 27, 33));
         getWindow().getDecorView().setSystemUiVisibility(0);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.WHITE);
+        root.setBackgroundColor(Color.rgb(11, 20, 26));
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.WHITE);
+        web.setBackgroundColor(Color.rgb(11, 20, 26));
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -44,8 +44,13 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (web != null) {
             web.evaluateJavascript(
-                    "window.__waBack ? (window.__waBack(), true) : false",
-                    null);
+                    "window.__waBack ? String(window.__waBack()) : 'false'",
+                    new android.webkit.ValueCallback<String>() {
+                        @Override
+                        public void onReceiveValue(String v) {
+                            if (v == null || !v.contains("true")) finish();
+                        }
+                    });
         } else {
             super.onBackPressed();
         }
