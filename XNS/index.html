@@ -5,7 +5,7 @@
 /* Cache velho: quando o modelo muda, apaga o que o service worker guardou.
    Sem isso o app podia abrir com o codigo antigo (saques que nao existem mais). */
 try{
-  var _BUILD="42";
+  var _BUILD="43";
   if(localStorage.getItem("app_build")!==_BUILD){
     localStorage.setItem("app_build",_BUILD);
     if(window.caches && caches.keys) caches.keys().then(function(k){ for(var i=0;i<k.length;i++){ if(k[i].indexOf("mt5web")===0) caches.delete(k[i]); } });
@@ -138,11 +138,11 @@ try{
 <script src="ex.js?v=7"></script>
 <script src="pin.js?v=9"></script>
 <script>
-  /* Zoom global (mesma tecnica do MetaTrader): com o tablet girado ou com os
-     dois apps lado a lado a interface inteira encolhe para caber na janela;
-     em pe nada muda. escala 0.92 = um pouco menor que o calculado. */
-  window.ZOOM_FIT={alvo:"body",largura:360,altura:760,minimo:0.5,escala:1.06,maxLargura:720};
+  /* Tela dividida (Splitz): NAO encolher - a janela fica baixa e o zoom
+     antigo deixava as fontes minusculas. A pagina rola por dentro da
+     janela em tamanho natural (o mesmo corre no MT5). */
+  window.ZOOM_FIT={alvo:"body",largura:360,altura:760,minimo:0.5,escala:1.06,maxLargura:720,semEncolher:true};
 </script>
-<script src="../zoom.js?v=6"></script>
+<script src="../zoom.js?v=7"></script>
 </body>
 </html>

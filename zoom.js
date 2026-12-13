@@ -12,7 +12,9 @@
    - largura/altura: desenho de referencia (celular)
    - minimo:    piso de legibilidade
    - escala:    ajuste fino (0.9 = 10% menor que o calculado)
-   - maxLargura: largura maxima do desenho (evita linha esticada) */
+   - maxLargura: largura maxima do desenho (evita linha esticada)
+   - semEncolher: true = nunca reduzir (zoom 1 sempre; a pagina ocupa a
+     janela e rola por dentro - fontes em tamanho natural no split) */
 (function () {
   var cfg = window.ZOOM_FIT || {};
   var DW = cfg.largura || 360;
@@ -21,10 +23,21 @@
   var WMAX = cfg.maxLargura || 620;
   var ESC = cfg.escala || 1;
   var SEL = cfg.alvo || 'body';
+  var SEM_ENCOLHER = !!cfg.semEncolher;
 
   function fit() {
     var el = document.querySelector(SEL);
     if (!el) return;
+    if (SEM_ENCOLHER) {
+      /* Tamanho natural sempre: em tela dividida a janela e baixa e o zoom
+         antigo encolhia a interface inteira (fonte ilegivel). A pagina ja e
+         fluida (altura 100% com rolagem interna, folhas fixas inset:0),
+         entao basta nao mexer em nada. */
+      el.style.zoom = '';
+      el.style.width = '';
+      el.style.height = '';
+      return;
+    }
     var vv = window.visualViewport;
     var w = (vv && vv.width) || window.innerWidth || document.documentElement.clientWidth || DW;
     var h = (vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || DH;
@@ -64,6 +77,9 @@
   try {
     if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
   } catch (e) {}
+  /* Split-screen / mover o divisor pode nao disparar resize na pagina
+     (WebView pausada) - o ResizeObserver pega a mudanca quando acontece. */
+  try { new ResizeObserver(function () { fit(); }).observe(document.documentElement); } catch (e) {}
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', refit);
   }
