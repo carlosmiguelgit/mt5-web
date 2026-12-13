@@ -41,7 +41,7 @@ html,body{height:100%;background:#111;font-family:RobotoM,"Segoe UI",Roboto,sans
 body{display:flex;align-items:center;justify-content:center;overflow:hidden}
 .cond{font-family:RobotoCD,RobotoCD,"Arial Narrow",Roboto,sans-serif}
 .device{width:436px;height:970px;background:var(--bg);--mif:none;position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:38px;box-shadow:0 0 0 10px #1a1a1c,0 24px 70px rgba(0,0,0,.85)}
-.device.full{border-radius:0!important;box-shadow:none!important;transform:none!important}
+.device.full{border-radius:0!important;box-shadow:none!important;transform:none!important;width:100%!important;max-width:820px;height:100%!important;margin:0 auto;flex:none}
 /* Tela larga (tablet deitado): a interface para de esticar de ponta a ponta.
    Fica centrada numa coluna confortavel, como um app de tablet. */
 .device.full.wide{max-width:820px;margin:0 auto;border-left:1px solid #17181a;border-right:1px solid #17181a}
@@ -3763,33 +3763,19 @@ function fitDev(){
   var sa=isStandalone();
   if(sa){
     d.classList.add("full");
-    /* O desenho de referencia e 436x970 (retrato de celular). A interface e
-       escalada POR INTEIRO - fonte, icone, espacamento - e precisa caber na
-       largura E na altura, nunca aumentando. Assim, com o tablet girado ou
-       com os dois apps lado a lado (janela curta e larga), o desenho encolhe
-       junto em vez de aparecer ampliado; em pe o resultado e o mesmo de
-       antes: zoom 1 e largura cheia. */
-    var DW=436, DH=970, ZMIN=0.864;
-    var zfit=Math.min(w/DW, h/DH);
-    var z;
-    if(zfit>=0.995){
-      /* ja cabe no desenho de referencia (celular em pe): nada muda */
-      z=1;
-    }else{
-      /* piso de legibilidade, mas nunca passando da largura da janela
-         (senao a interface ficaria cortada de lado) */
-      z=Math.min(w/DW, Math.max(zfit, ZMIN));
-      if(z>1) z=1;
-    }
-    /* Largura do desenho: ocupa a janela quando ela e estreita (celular em
-       pe); quando sobra largura a coluna alarga so ate 820px, para nao
-       espalhar as linhas nem esticar a interface. */
-    var dw=Math.min(Math.max(DW, w/z), 820);
-    d.style.zoom=z;
-    d.style.width=Math.round(dw)+"px";
-    d.style.height=Math.max(1,Math.round(h/z))+"px";
+    /* A interface ocupa EXATAMENTE a janela (CSS .device.full: largura 100%
+       ate 820px, altura 100%). Nada de escalar o desenho de referencia com
+       zoom: em tela dividida a altura da janela e metade da tela e o calculo
+       antigo (zoom + altura h/z) gerava uma caixa maior que a janela, que o
+       body (flex, centralizado) cortava - sobrava so uma faixa no meio e o
+       resto ficava preto. As telas internas ja sao fluidas (lista flex com
+       rolagem, tabbar absoluta embaixo), entao qualquer altura de janela
+       funciona sem escala. */
+    d.style.zoom="";
+    d.style.width="";
+    d.style.height="";
     d.style.transform="none";
-    d.classList.toggle("wide", dw>DW+1);
+    d.classList.toggle("wide", w>820);
     document.body.style.background="#000";
     return;
   }
@@ -3807,6 +3793,10 @@ window.addEventListener("orientationchange",refitDev);
 window.addEventListener("load",refitDev);
 window.addEventListener("pageshow",refitDev);
 try{ if(window.visualViewport){ window.visualViewport.addEventListener("resize",fitDev); } }catch(e){}
+/* Split-screen / mover o divisor muda o tamanho sem nem sempre disparar o
+   resize na pagina (WebView pausada) - o ResizeObserver pega a mudanca de
+   tamanho do elemento raiz quando ela acontece. */
+try{ new ResizeObserver(function(){ fitDev(); }).observe(document.documentElement); }catch(e){}
 refitDev();
 /* Splash: so libera a interface depois que o primeiro quadro esta completo */
 (function(){
