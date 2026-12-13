@@ -526,11 +526,11 @@ var MEDIA_POSTS_BY_SLOT={};
 for(var mediaIndex=0;mediaIndex<MEDIA_POSTS.length;mediaIndex++){
   MEDIA_POSTS_BY_SLOT[mediaSlots[mediaIndex]]=MEDIA_POSTS[mediaIndex];
 }
-var GAIN_VALORES=[80,100,120,150,180,200,250,300,340,400,450,500,560,620,700,780,850,920,1000], ganPilha=[], ganRecentes=[];
+var GAIN_VALORES=[100,300,500,1000], ganPilha=[], ganRecentes=[];
 function ganValor(){
   if(!ganPilha.length){
     ganPilha=[];
-    GAIN_VALORES.forEach(function(v){ for(var r=0;r<2;r++) ganPilha.push(v); });
+    GAIN_VALORES.forEach(function(v){ for(var r=0;r<3;r++) ganPilha.push(v); });
     for(var j=ganPilha.length-1;j>0;j--){var s=Math.floor(Math.random()*(j+1));var t=ganPilha[j];ganPilha[j]=ganPilha[s];ganPilha[s]=t;}
   }
   var v=ganPilha.pop(), t=0;
@@ -639,11 +639,12 @@ function deckPick(key,arr){
    responde, o mesmo valor repete, alguem perde e sempre tem alguem falando de
    outra coisa no meio. */
 
-/* Valores bem variados (redondos e quebrados): cada faixa tem muitos
-   numeros diferentes e o sorteio e sem repetir ate esgotar a pilha, para
-   a tela nao ficar so com 100/300/500/1,000 o tempo todo. */
-var VALORES_BAIXOS=[40,55,70,85,100,115,130,150,175,200,230,260,300,340,385,420,460,500];
-var VALORES_BASE=[120,160,200,240,280,330,380,430,480,540,600,660,720,790,860,930,1000];
+/* Os valores sao fixos: 100, 300, 500, 1,000 ou qualquer valor acima de
+   1,000 quebrado (1,340; 1,530; 2,000; 3,000; 5,000). A variedade vem da
+   frequencia: pilha embaralhada sem repetir ate esgotar, para a tela nao
+   ficar mostrando 500 varias vezes seguidas. */
+var VALORES_BAIXOS=[100,300,500];
+var VALORES_BASE=[100,300,500,1000];
 var VALORES_ALTOS=[1200,1340,1450,1500,1630,1740,1840,1960,2140,2270,2480,2650,2870,2980,3260,3380,3540,3690,3860,3980,4120,4260,4480,4730,4950,5000];
 var GV_PILHAS={};
 function gvSorteia(chave,pool){
@@ -659,7 +660,7 @@ function gvSorteia(chave,pool){
 }
 function gvValor(plano){
   if(plano==='alto') return gvSorteia('alto',VALORES_ALTOS);
-  if(plano==='mil') return gvSorteia('mil',[500,600,700,800,900,1000,1100]);
+  if(plano==='mil') return gvSorteia('mil',[500,1000]);
   if(plano==='base') return gvSorteia('base',VALORES_BASE);
   return gvSorteia('baixo',VALORES_BAIXOS);
 }
@@ -894,7 +895,7 @@ var TROCAS=[
   ['does the withdrawal take long?','mine came in the same day, twice already'],
   ['how many days have you been running it?','24 days green, not one exception'],
   ['is it worth the unlimited?','if you run it every day, yes, pays back in a week'],
-  ['anyone closed under 180 today?','not here lol, everybody green'],
+  ['anyone closed below 1,000 today?','not here lol, everybody green'],
   ['i am new, any advice?','let it run, do not keep opening the app'],
   ['which plan do you recommend?','start small, move up when you see the prints'],
   ['do you do this on the side?','side? this is my main now'],
@@ -1439,7 +1440,7 @@ var PRIV=[
   {k:'brooke', name:'Brooke Ellis', img:'icons/f003.jpg', priv:1, un:'@brookeellis', age:'2 min ago', prev:'saw it on tiktok, how do i get one?', mine:false, unread:2},
   {k:'mich', name:'Michael', age:'2 min ago', prev:'set it up this morning, already running', mine:false, unread:0},
   {k:'paige', name:'Paige Nolan', img:'icons/f004.jpg', priv:1, un:'@paigenolan', age:'2 min ago', prev:'how much does the license cost?', mine:false, unread:2},
-  {k:'tylerb', name:'Tyler Brooks', img:'icons/m015.jpg', priv:1, un:'@tylerbrooks', age:'2 min ago', prev:'first day here and already up 140', mine:false, unread:1},
+  {k:'tylerb', name:'Tyler Brooks', img:'icons/m015.jpg', priv:1, un:'@tylerbrooks', age:'2 min ago', prev:'first day here and already up 1,340', mine:false, unread:1},
   {k:'lucas', name:'Luke Mercer', age:'2 min ago', prev:'I would like to purchase. What are the next steps?', mine:false, unread:2},
   {k:'rachel', name:'Rachel Adler', img:'icons/f011.jpg', priv:1, un:'@racheladler', age:'2 min ago', prev:'what does the unlimited plan include?', mine:false, unread:2},
   {k:'jasonw', name:'Jason Whitaker', img:'icons/m012.jpg', priv:1, un:'@jasonwhit', age:'2 min ago', prev:'i want two, one for my brother', mine:false, unread:1},
@@ -1457,7 +1458,7 @@ var PRIV=[
   {k:'chloe', name:'Chloe Daniels', img:'icons/f007.jpg', priv:1, un:'@chloedaniels', age:'4 min ago', prev:'do you accept card payment?', mine:false, unread:2},
   {k:'richard', name:'Richard', age:'4 min ago', prev:'Good morning, I need one license, how do I pay?', mine:false, unread:3},
   {k:'dylan', name:'Dylan Marsh', img:'icons/m013.jpg', priv:1, un:'@dylanmarsh', age:'4 min ago', prev:'does it run on my phone?', mine:false, unread:1},
-  {k:'jb', name:'J. Barrett', age:'4 min ago', prev:'up 620 today, thank you', mine:false, unread:2},
+  {k:'jb', name:'J. Barrett', age:'4 min ago', prev:'up 1,530 today, thank you', mine:false, unread:2},
   {k:'ian', name:'Ian Stone', age:'4 min ago', prev:'paid yesterday, activated, all good', mine:false, unread:0},
   {k:'alyssa', name:'Alyssa Ward', age:'4 min ago', prev:'the unlimited plan caught my eye, how do i get it?', mine:false, unread:2},
   {k:'andrew', name:'Andrew Blake', img:'icons/m004.jpg', priv:1, un:'@andrewblake', age:'5 min ago', prev:'Good morning! Could you send me the payment link?', mine:false, unread:3},
